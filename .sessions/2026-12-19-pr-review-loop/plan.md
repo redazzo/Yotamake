@@ -134,7 +134,7 @@ User involvement: all of it. It costs money.
 
 ✂ **Clear context.**
 
-## S4 — The author's side of the loop (F1–F5, F8–F11, F17; A6–A10) — `todo`
+## S4 — The author's side of the loop (F1–F5, F8–F11, F17; A6–A10) — `done`
 
 Branch: the assigned branch
 Needs: S3 (S3a). Where a spike result is still open, write the fallback (for F23: the

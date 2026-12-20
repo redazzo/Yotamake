@@ -86,6 +86,8 @@ says how). Put them in the report and ask before running them (see Commands).
 - **Commits:** Conventional Commits, `type(scope): summary`.
 - **Integration:** local `git merge --no-ff` into main. In a cloud session with an assigned
   branch, push to that branch instead.
+- **Pull request review:** `none`. This repository merges locally and does not install
+  `review.yml` (it is in `.claude/yotamake/skip`).
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. `CLAUDE.md` and Markdown under `plugin/` are
   code.

@@ -80,3 +80,25 @@
   - Still open for S3b: F21 (`--effort` through `claude_args`, model in the log), F22
     (inline comments from the documented prompt), F23 (a session's comment's
     `author_association`), F24 (time and cost), the empty auth input, the App's rights.
+
+## 2026-12-20 — S4: the author's side of the loop
+
+- Assumed: D4 (`Pull request review:` line in **Branching and releases**, `none` or
+  `review workflow`), D5 (every commit answering a finding carries `pr-review`).
+- An agent wrote `plugin/reference/pr-review.md`, pointed `integrate.md` and
+  `simple-session` to it, fixed F2's wording ("the user merges"), added the fact line to
+  the template, the eval fixture and this repository's CLAUDE.md (`none`), with its
+  upgrades entry. The gate's refusal names `trivial`, `release bump`, `pr-review`, with a
+  `test-hooks.sh` case (A8). The plugin's ADR-0010 comments now name ADR-0015. The F23
+  fallback is written: if the session's `/final-review` starts no run, the user posts it.
+- Review: `/simplify` fixed a pointer to a "step 8" that `pr-review.md` does not have;
+  `/code-review` low found nothing; the design read found two: a sentence offering to tag
+  after the merge (ADR-0014 item 5 keeps tags with the user; dropped), and
+  `findings-not-acted-on.md` restating `pr-review.md`'s rule (now a link). `scripts/check`
+  passes (8/8).
+- Size: 24 files, about 210 lines; eight files are one-token ADR link swaps.
+- Left: task 8 (walk A6, A7, A9, A10 on the spike repository) goes with S3b.
+- Surprise: spec A10 deletes the branch without asking; ADR-0014 item 5 asks first. The
+  ADR wins; close-out checks A10 against it. `simple-session/SKILL.md` is 256 lines, over
+  its 250 target (253 before).
+- Next: S5.

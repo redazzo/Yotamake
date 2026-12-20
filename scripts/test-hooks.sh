@@ -213,7 +213,7 @@ expect 0 stop-check-ran.sh "$(stop s1)"                   # an older scripts/che
 expect 0 stop-check-ran.sh "$(stop s1)" CLAUDE_PROJECT_DIR="$tmp/none"   # not a repository
 unset CLAUDE_PROJECT_DIR
 
-# --- steps.mjs: the step evaluator, fed event sequences (ADR-0010) ------------------
+# --- steps.mjs: the step evaluator, fed event sequences (ADR-0015) ------------------
 # seq <name> <step>...: in a fresh repository on feat/x, with no events yet, run the steps
 # in order and check each decision. Session s1 throughout. Steps:
 #   edit[:path]         an Edit of path (default src/a.js)       rm:<path>  delete it by shell
@@ -339,7 +339,7 @@ out=$(printf '{"session_id":"s1","cwd":"%s","prompt":"x"}' "$s" | bash "$hooks/r
 [[ $st -eq 0 && -z "$out" && ! -e "$s/.git/yotamake-events" ]] ||
     { echo "FAIL record-event.sh with no events log: status $st, output '$out'"; failed=1; }
 
-# --- pre-bash-git.sh: the commit gate (ADR-0010; spec A1-A4, A9) -----------------
+# --- pre-bash-git.sh: the commit gate (ADR-0015; spec A1-A4, A9) -----------------
 cg=$tmp/commit-gate
 git init -q -b main "$cg" && mkdir -p "$cg/scripts" "$cg/src" "$cg/docs"
 printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$cg/scripts/check"
@@ -380,6 +380,10 @@ cg_edit src/a.js
 cg_expect 2 'git commit -m x -m "Review-skipped: trivial"' ': scripts/check ('
 cg_check
 cg_expect 2 'git commit -m "x Review-skipped: no"' '/simplify'
+# A8 (PR review loop): the refusal names the pr-review reason, and a fix that answers the
+# pull request review commits with it, once the check has passed.
+cg_expect 2 'git commit -m x' "'trivial', 'release bump' or 'pr-review'"
+cg_expect 0 "$(heredoc_msg 'fix(api): answer review on #12' 'Review-skipped: pr-review')"
 cg_expect 2 "echo 'Review-skipped: x'; git commit -m y" '/simplify'    # only the commit's message
 cg_expect 0 'git commit -m x -m "Review-skipped: a typo"'
 cg_expect 0 'git commit -am x --message="Review-skipped: a typo"'

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The step evaluator (ADR-0010). Hooks call it with the hook input on stdin:
+// The step evaluator (ADR-0015). Hooks call it with the hook input on stdin:
 //
 //   node steps.mjs record edit|review|prompt
 //       Append one event to the events log of the worktree it belongs to.
@@ -227,7 +227,7 @@ function readEvents(gd) {
 const findLast = (arr, from, to, f) => { for (let i = to - 1; i >= from; i--) if (f(arr[i])) return i; return -1; };
 
 // missingSteps(action, tree, ctx): the steps of the action missing in this tree, by the
-// rules in ADR-0010 (items 5 and 6). ctx: { session, message }.
+// rules in ADR-0015 (items 5 and 6). ctx: { session, message }.
 export function missingSteps(action, tree, ctx) {
   const gd = gitDir(tree);
   if (!gd) return [];

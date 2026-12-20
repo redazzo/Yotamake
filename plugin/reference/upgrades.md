@@ -20,6 +20,16 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.43.0 — Pull request review line
+
+- **Check:** `CLAUDE.md`, **Branching and releases**, has a line starting
+  `**Pull request review:**`.
+- **Apply:** add that line from the plugin's `template/CLAUDE.md` after the `Integration`
+  line, with `none`. Propose `review workflow` only when the project works through pull
+  requests and `.github/workflows/review.yml` can run there, and ask the user first: each
+  review costs money. Tell the user that `simple-session` reads it: with `review workflow`,
+  a session that opens a pull request answers the review and waits for the user to merge.
+
 ## 0.43.0 — Pull request review workflow
 
 - **Check:** `.github/workflows/review.yml` exists, or `.claude/yotamake/skip` lists it.

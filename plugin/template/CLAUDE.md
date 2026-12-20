@@ -74,6 +74,10 @@ behaviour.
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`.
 - **Commits:** Conventional Commits, `type(scope): summary`.
 - **Integration:** <!-- FILL IN: "local `git merge --no-ff` into main" (default) or "push and open a pull request" -->
+- **Pull request review:** `none`. With `review workflow`, a session that opens a pull
+  request answers the review `.github/workflows/review.yml` posts on it, and the user
+  merges. <!-- Set `review workflow` once the workflow can run: its header says what it
+  needs. -->
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. <!-- Change the paths if the docs live elsewhere,
   or if some of these files are prompts or other Markdown that acts as code. Then change the

@@ -92,7 +92,8 @@ from guesses:
 - **`.github/workflows/check.yml`** — the toolchain setup steps, or ask whether to delete it.
 - **`.github/workflows/review.yml`** — nothing to fill in. Say in the report that it reviews
   each pull request once the repository has its secret, and costs money per review; the user
-  may delete it.
+  may delete it. The `Pull request review` line in `CLAUDE.md` stays `none` unless the user
+  wants sessions to answer that review; then it says `review workflow`.
 - **`.claude/yotamake/post-edit-checks.conf`** — one fast per-file linter line per language.
 - **`.claude/yotamake/project.conf`** — the facts the hooks read, copied from what you wrote
   in `CLAUDE.md`: `main-branch` is the `Main branch` name, and the `docs` lines are the globs

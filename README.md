@@ -161,6 +161,7 @@ plugin/
   reference/harness-upgrades.md    simple-session: offer the upgrades an older harness is missing
   reference/findings-not-acted-on.md  simple-session: where a finding the branch leaves goes
   reference/integrate.md           simple-session: commit, bump, merge or open a pull request
+  reference/pr-review.md           simple-session: answer the pull request review, then the merge
   reference/missing-setup.md       simple-session: no gate, no Architecture, or a review tool missing
   install.sh                       installs template/ into a repo
   template/                        the per-repo files
@@ -276,7 +277,9 @@ get a fit read instead, which moves detail that has outgrown a doc to its owner.
 the default, says what counts as trivial, and says where findings the branch does not fix
 go. When the `Integration` line in `CLAUDE.md` says the project works
 through pull requests, the session ends by pushing and opening one instead of merging
-locally.
+locally. With `Pull request review: review workflow` as well, it does not end there: it
+answers the review `.github/workflows/review.yml` posts, then waits for you to merge
+([`pr-review.md`](./plugin/reference/pr-review.md)).
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude
