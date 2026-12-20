@@ -33,6 +33,10 @@ does it), `none` (checked; no doc needs it, and why).
 | S4 | The rule "a fix that answers the pull request review carries `Review-skipped: pr-review`" needs its row | `docs/reference/rules-and-enforcers.md` | open (S6) |
 | S4 | `pr-review.md` cleanup asks before `git branch -d` (ADR-0014 item 5); spec A10 reads as if it deletes without asking. The ADR wins | `spec.md` A10 (working file) | none (close-out: check A10 against ADR-0014 item 5) |
 | S4 | A6, A7, A9, A10 not yet walked on a live pull request (plan task 8) | `log.md` once walked | open (user, with S3b) |
+| S5 | Autopilot's end: the one question names the pull request path too; after the effort's pull request opens with the loop on, follow `pr-review.md` in the main conversation, and findings not acted on go straight to `docs/backlog.md`, since the folder is gone (F6) | `plugin/reference/autopilot.md` (intro, after "On yes"); `plugin/skills/multi-session/templates/report.md` (closing question) | done |
+| S5 | Wording that names the end of a session: with the loop on, a session that opens a pull request ends after answering the review; its `log.md` entry names the fix commits (F7) | `plugin/skills/multi-session/SKILL.md` (setups, Autopilot, "Rules for every session"); `templates/plan.md` (session task 4) | done |
+| S5 | A worktree session that opens a pull request answers its review from the worktree; `pr-review.md`'s switch to the main branch is replaced by a pull in the main worktree | `plugin/reference/parallel-sessions.md` | done |
+| S5 | Summaries of autopilot's end still say "commit and merge" only | `README.md:294` (multi-session paragraph), `site/how-it-works.html:80`; `site/get-started.html:115` ("asks once before merging") and `site/skills.html` multi-session card checked: still hold | open (S6) |
 
 ## Renames and removals
 

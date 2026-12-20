@@ -163,7 +163,7 @@ User involvement: step 8.
 
 ✂ **Clear context.**
 
-## S5 — Multi-session and autopilot (F6, F7) — `todo`
+## S5 — Multi-session and autopilot (F6, F7) — `done`
 
 Branch: the assigned branch
 Needs: S4

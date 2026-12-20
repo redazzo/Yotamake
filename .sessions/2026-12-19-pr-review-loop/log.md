@@ -102,3 +102,18 @@
   ADR wins; close-out checks A10 against it. `simple-session/SKILL.md` is 256 lines, over
   its 250 target (253 before).
 - Next: S5.
+
+## 2026-12-20 — S5: multi-session and autopilot
+
+- An agent made autopilot's closing question name the pull request path (F7), sent
+  autopilot to `pr-review.md` after the effort's pull request, with findings not acted on
+  going to the backlog since the folder is gone (F6), and aligned `multi-session`, its
+  `plan.md` and `report.md` templates, and `parallel-sessions.md`.
+- Review: `/simplify` and `/code-review` low found nothing. The design read found three,
+  all fixed: a session with the loop on ends after the merge, not when the review is
+  answered; in a worktree, remove the worktree before asking to delete the branch (git
+  refuses while it is checked out); a later pull request still merges in a moved main
+  branch and re-checks before the push (ADR-0005). `scripts/check` passes (8/8).
+- Left for S6: `README.md:294` and `site/how-it-works.html:80` still say "commit and merge"
+  only.
+- Next: S6, close-out.

@@ -64,3 +64,5 @@ setup: `git log --oneline <main-branch>..HEAD`.>
 ---
 
 **Merge `<branch>` into `<main-branch>`?** <Or: push `<branch>` and open a pull request?>
+<With `Pull request review: review workflow` in CLAUDE.md, add that the workflow will
+review the pull request and you will answer its review.>

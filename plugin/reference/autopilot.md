@@ -3,7 +3,8 @@
 The `multi-session` skill sends you here ("Autopilot") when autopilot starts or resumes.
 
 Autopilot runs every session after S0 without the user, one after another, on one mother
-branch, then writes one report and asks one question: commit and merge. ADR-0012 has the reasons. Each
+branch, then writes one report and asks one question: commit and merge, or push and open a pull
+request. ADR-0012 has the reasons. Each
 session still does the `simple-session` work and checks; what goes is the stop, the report
 and the `/clear` between sessions. Every `git merge` still prompts, the
 commit waits for the user's yes, and autopilot never pushes, merges into the main branch, tags or deploys without a
@@ -112,6 +113,12 @@ On yes, in this order:
    sessions, one line each.
 3. Bump and integrate as that step says, the bump as its own commit. It is the effort's
    only bump, the last commit on the mother branch.
+
+If that opened a pull request and the `Pull request review` line in CLAUDE.md says
+`review workflow`, `integrate.md` sends you on to `pr-review.md`: follow it here, in the
+main conversation, with no agents. The folder is gone by then, so a finding not acted on
+goes straight into `docs/backlog.md`, as `findings-not-acted-on.md` says outside an
+effort, not into the ledger.
 
 On no, leave the branch and the folder as they are, and ask what to change.
 

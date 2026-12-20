@@ -26,7 +26,9 @@ Two setups. Pick one in S0 and write it in the folder's `README.md`.
 
 - **Local** (the default): a git-ignored folder, `.scratchpad/<yyyy-mm-dd>-<slug>/`, and one
   branch per session, cut from the main branch and merged (or opened as a pull request) at
-  the end of the session.
+  the end of the session. With the project's review loop on, a session that opens a pull
+  request ends when `pr-review.md` is done: after the merge, back on the main branch
+  (`simple-session`, "On yes: commit, bump, integrate").
 - **Committed**: use this when the work runs in an ephemeral environment (a cloud container
   that is thrown away between sessions), when the environment assigns one branch to work on,
   or when other people need to follow the work. The folder is committed at
@@ -163,7 +165,8 @@ Under autopilot, "Autopilot" overrides these where it says so.
 - At the end of a session: set its status in `plan.md`, append an entry to `log.md` (what was
   done, commit hashes, what is left, anything surprising), check `docs.md` is up to date, then
   tell the user it is a good point to `/clear`. In a committed setup, commit and push those
-  updates first.
+  updates first. A session that answers a pull request review does this once the pull
+  request is merged, and its `log.md` entry names the fix commits too.
 - A session that stops partway (`simple-session`, "Do the work", its "Stop partway") can be
   split once the user says yes (record it in `decisions.md`). The work so far becomes this
   session and goes on to its report, review and commit. The rest becomes new sessions after
@@ -182,7 +185,7 @@ and follow it: when it is allowed, how to start one, and how to commit and merge
 ## Autopilot
 
 Autopilot runs every session after S0 without the user, on one mother branch, then writes one
-report and asks one question: commit and merge (ADR-0012). It is on by default from S0's
+report and asks one question: commit and merge, or open a pull request (ADR-0012). It is on by default from S0's
 approval (step 6 of "Starting a new effort"). When it starts on approval, when the user
 turns it on or resumes it ("run autopilot", "continue autopilot"), or the folder's
 `README.md` says `Autopilot: on`, read `<this skill's directory>/../../reference/autopilot.md` and follow it. It overrides "Rules for every session" and "Closing out" where it says so.
