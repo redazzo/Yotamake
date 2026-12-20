@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-11-20
+updated: 2026-12-20
 owns: [rule-enforcers]
 ---
 
@@ -28,7 +28,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 ## How to use this table
 
-- **A new or changed rule**, or a step in `plugin/hooks/steps.json` (ADR-0010), updates its
+- **A new or changed rule**, or a step in `plugin/hooks/steps.json` (ADR-0015), updates its
   row in the same branch, naming its enforcer or "Nothing".
 - **A mistake corrected twice:** find its row. If it says "Nothing" or "Review", add an
   enforcer higher up the list: a hook, then a check, then a clearer line of text. Then change

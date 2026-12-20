@@ -204,7 +204,7 @@ quote-aware reader; a sibling hook could refuse redirections and in-place edits 
 protected paths or made on the main branch. It must still let a command through when it
 cannot read it (Architecture, Boundaries). See also "A gap left in the `Stop` gate".
 
-The commit gate (ADR-0010) has the same gap, accepted when it was built: an edit made from
+The commit gate (ADR-0015) has the same gap, accepted when it was built: an edit made from
 Bash adds no edit event, so a check or review that ran before it still counts. Diffing the
 worktree on each commit would close it, at the cost of a slower hook.
 
@@ -222,7 +222,7 @@ The review of the worktree fix (0.22.1) found that `stop-check-ran.sh` finds tre
 `git worktree list`, so an edit by absolute path into a separate repository, not a worktree
 of this one, still gets past the gate. Closing it would need a per-session list of edited
 roots kept outside any one repository. A second gap it found, two sessions editing one tree,
-closed with the events log (ADR-0010): each event names its session.
+closed with the events log (ADR-0015): each event names its session.
 
 ## Two clashes `scripts/check` misses after a merge
 
@@ -265,7 +265,7 @@ Both look fixed. Delete this entry if the full run agrees.
 is closed, or the next change to `steps.json`, `steps.mjs` or the gates.
 
 No eval case checks that the hooks hold Claude to the session's order
-([ADR-0010](./decisions/0010-commit-gate-by-step-table.md)). Cases 01, 02, 13, 15 and 20
+([ADR-0015](./decisions/0015-commit-gate-and-pr-review-fixes.md)). Cases 01, 02, 13, 15 and 20
 cover parts of it: each stops before the commit, so none reaches the commit gate.
 `scripts/test-hooks.sh` tests the gates with made-up events, not with a real session. A case
 could answer yes to the commit and check that Claude ran the check and both review skills
@@ -356,7 +356,7 @@ firing.
 
 The size check and the stop partway are skill text only (ADR-0011). A non-blocking
 `PostToolUse` hook could warn once when the diff passes the limit. It would be a new kind of
-rule for the step evaluator (ADR-0010), and it would need the limit in `project.conf`, so
+rule for the step evaluator (ADR-0015), and it would need the limit in `project.conf`, so
 wait until reports show the skill text is not enough.
 
 ## A middle tier between the two session skills

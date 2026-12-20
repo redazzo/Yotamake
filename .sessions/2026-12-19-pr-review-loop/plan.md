@@ -52,7 +52,7 @@ Status values: `todo`, `in progress`, `done`, `skipped`.
 
 ## S0 — Analysis and planning — `done`
 
-## S1 — ADR-0014: the review loop — `todo`
+## S1 — ADR-0014: the review loop — `done`
 
 Branch: the assigned branch
 Needs: none

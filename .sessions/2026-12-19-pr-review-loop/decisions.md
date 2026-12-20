@@ -37,3 +37,9 @@ The user asked for recommendations, then started the plan "on that basis" (2026-
 | D5 | S4 | Which fix commits may carry `Review-skipped: pr-review`? Recommendation: every commit that answers a review finding. A fix that goes beyond its finding must be followed by the final review. | — |
 | D6 | S2 | Should the workflow skip docs-only pull requests? Recommendation: no filter in the first version; a comment in the file shows where a project adds `paths-ignore`. | — |
 | D7 | S6 | Switch this repository to pull requests once the loop works? Recommendation: not in this effort; a backlog entry with the trigger "the loop has run on three pull requests elsewhere". | — |
+
+## Settled during the run
+
+| ID | Session | Question | Answer |
+|---|---|---|---|
+| D8 | S1 | The `pr-review` trailer is an exception to ADR-0010 item 5, which has three amendments already. How to record it? | Supersede ADR-0010 with a new ADR that restates the commit gate with the exception (user, 2026-12-20). |

@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-11-20
+updated: 2026-12-20
 owns: [hooks, ask-rules]
 ---
 
@@ -18,7 +18,7 @@ The plugin's hooks live in `plugin/hooks/`, registered in `hooks.json`. Some blo
 as it happens: an edit on the main branch, an edit or read of a protected file, a git command
 with `--no-verify`. Two gate a step: the `Stop` hook and the commit gate ask one step
 evaluator, `steps.mjs`, which reads the step order from `steps.json` and the session's event
-log (ADR-0010). Beside them, the repository's `.claude/settings.json` puts risky git commands
+log (ADR-0015). Beside them, the repository's `.claude/settings.json` puts risky git commands
 under `ask` (not `git commit`, which the commit gate covers), and `.githooks/pre-commit` runs `scripts/check --staged`. A hook that cannot
 decide lets the action through.
 
@@ -47,8 +47,8 @@ keeps only its newer half once it passes 512 KB.
 
 Claude cannot end a turn with unchecked code. When Claude ends a turn, a `Stop` hook asks the
 step evaluator (`plugin/hooks/steps.mjs`), which reads the `stop` row of `steps.json`
-([ADR-0010](../decisions/0010-commit-gate-by-step-table.md)): if this session's last code edit
-came after the last passing check, the hook blocks once and tells Claude to run the check. A
+([ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md)): if this session's last
+code edit came after the last passing check, the hook blocks once and tells Claude to run the check. A
 second stop goes through, so Claude can still stop to ask a question. A turn that edited no
 code, such as a question or a docs-only change, is never blocked, and neither is a repository
 whose `scripts/check` does not write the stamp (one set up before 0.15.0). Edits a subagent
@@ -60,8 +60,8 @@ evaluator cannot read its input, the log or git, the turn ends.
 
 Claude cannot commit before the check and the review. The Bash hook asks the same evaluator
 about each `git commit`, by the `commit` row of `steps.json`
-([ADR-0010](../decisions/0010-commit-gate-by-step-table.md)). It refuses the commit, and names
-what is missing and how to fix it, unless `scripts/check` passed after the last edit, code or
+([ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md)). It refuses the commit,
+and names what is missing and how to fix it, unless `scripts/check` passed after the last edit, code or
 doc, and both `/simplify` and `/code-review` ran in the review window. A review counts when it
 came after the window's first code edit. The window starts at the later of the last commit and
 the last user prompt before the last code edit, so fixes made in the review's own turn count
@@ -154,7 +154,7 @@ What the hooks do not cover. The main-branch, protected-paths and edit-marking h
 Edit, Write and NotebookEdit only (the protected-paths hook Read too, but not Grep). The Bash
 hook above watches git commands only. A shell command gets past them: `sed -i`,
 `echo > .env`, `touch` on the opt-out file, or a code change made from the shell, which
-neither the `Stop` hook nor the commit gate sees (a known limit, ADR-0010). Claude Code's own
+neither the `Stop` hook nor the commit gate sees (a known limit, ADR-0015). Claude Code's own
 permission prompt for Bash is the guard there. The commit gate sees that a review skill was
 called, not that its findings were fixed. The `ask` rules are separate, and `git -C . commit`
 still asked in a test (one run, Claude Code 2.1.312).
@@ -177,7 +177,7 @@ still asked in a test (one run, Claude Code 2.1.312).
 |---|---|
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
 | Why stop points are `ask` rules, and `git commit` is not | [ADR-0013](../decisions/0013-commit-gated-not-prompted.md) |
-| Why the gates read a step table | [ADR-0010](../decisions/0010-commit-gate-by-step-table.md) |
+| Why the gates read a step table | [ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) |
 | Why hooks read facts from `project.conf` | [ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md) |
 | How the hooks behave in worktrees | [ADR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |
 | To change a hook | [changing-the-harness.md](../guides/changing-the-harness.md) and `scripts/test-hooks.sh` |
