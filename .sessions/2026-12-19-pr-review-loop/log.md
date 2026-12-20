@@ -64,3 +64,19 @@
 - D1: a new private scratch repository (user). Wrote `spike.md`, the steps for the user.
 - Waiting for the user's results from steps 4–9. Then: record them here, fix `review.yml`,
   check, review, commit.
+- The user went to bed and said to run the spike myself. `gh api user/repos` and
+  `gh repo create` both got HTTP 403 (the session's GitHub access cannot create
+  repositories), and there is no API key for the secret, so the live run cannot happen
+  here. Split S3 (D9): S3a now, S3b (the live run) for the user.
+- S3a results:
+  - actionlint 1.7.12 on `review.yml`: no findings.
+  - The gate step, run against a stub `gh` for 12 cases: no secret, comment without the
+    phrase, `/final-reviewer`, a fork, a draft, a closed pull request, a second
+    `/final-review`, and a body with quotes all end with "no review"; a pull request with
+    the secret, the first `/final-review`, the phrase followed by a newline, and a
+    collaborator's comment after an outsider's all go on. The body comes in through `env`,
+    so quotes in it cannot run.
+  - gh's built-in jq (gojq) supports `IN` and the `\s` regex: tested through `gh --jq`.
+  - Still open for S3b: F21 (`--effort` through `claude_args`, model in the log), F22
+    (inline comments from the documented prompt), F23 (a session's comment's
+    `author_association`), F24 (time and cost), the empty auth input, the App's rights.

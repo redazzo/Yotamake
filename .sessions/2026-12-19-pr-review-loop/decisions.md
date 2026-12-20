@@ -43,3 +43,4 @@ The user asked for recommendations, then started the plan "on that basis" (2026-
 | ID | Session | Question | Answer |
 |---|---|---|---|
 | D8 | S1 | The `pr-review` trailer is an exception to ADR-0010 item 5, which has three amendments already. How to record it? | Supersede ADR-0010 with a new ADR that restates the commit gate with the exception (user, 2026-12-20). |
+| D9 | S3 | The session cannot create the scratch repository (403) or set a secret. Stop, or split S3 and go on? | Split: S3a (local checks) now, S3b (the live run) for the user before the merge; S4 writes fallbacks for open results. Taken by Claude under the user's "keep going until the morning" (2026-12-20); the user can undo it. |

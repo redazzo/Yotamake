@@ -95,7 +95,7 @@ User involvement: none.
 
 ✂ **Clear context.**
 
-## S3 — The spike (F21–F24; A3, A4, A5) — `in progress`
+## S3 — The spike (F21–F24; A3, A4, A5) — `done` (split: S3a done, S3b below)
 
 Branch: the assigned branch
 Needs: S2
@@ -120,10 +120,25 @@ User involvement: all of step 2. It costs money.
 
 ✂ **Clear context.**
 
+## S3b — The live spike run (F21–F24; A3, A4, A5) — `todo`
+
+Branch: the assigned branch
+Needs: S3, and the user
+
+Split from S3 on 2026-12-20 (D9): this session could not create the scratch repository
+(HTTP 403) and holds no API key for the secret. The user runs `spike.md` steps 1–9; then
+record the results in `log.md`, fix `review.yml` and, if they disagree with the fallbacks
+S4 wrote, `pr-review.md`. Run before the effort's merge.
+
+User involvement: all of it. It costs money.
+
+✂ **Clear context.**
+
 ## S4 — The author's side of the loop (F1–F5, F8–F11, F17; A6–A10) — `todo`
 
 Branch: the assigned branch
-Needs: S3
+Needs: S3 (S3a). Where a spike result is still open, write the fallback (for F23: the
+user posts `/final-review` if the session's comment starts no run).
 
 Ask D4, D5 first.
 
