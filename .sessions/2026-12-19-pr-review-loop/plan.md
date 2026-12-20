@@ -95,7 +95,7 @@ User involvement: none.
 
 ✂ **Clear context.**
 
-## S3 — The spike (F21–F24; A3, A4, A5) — `todo`
+## S3 — The spike (F21–F24; A3, A4, A5) — `in progress`
 
 Branch: the assigned branch
 Needs: S2

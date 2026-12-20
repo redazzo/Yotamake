@@ -58,3 +58,9 @@
   `author_association` of a session's comment; the App token's rights; gojq's `IN`.
 - `scripts/check` passes (7/7).
 - Next: S3, the spike. It needs the user (D1).
+
+## 2026-12-20 — S3: the spike (paused for the user)
+
+- D1: a new private scratch repository (user). Wrote `spike.md`, the steps for the user.
+- Waiting for the user's results from steps 4–9. Then: record them here, fix `review.yml`,
+  check, review, commit.

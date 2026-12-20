@@ -30,7 +30,7 @@ The user asked for recommendations, then started the plan "on that basis" (2026-
 
 | ID | Session | Question (with recommendation) | Answer |
 |---|---|---|---|
-| D1 | S3 | Where does the spike run? You would add the workflow and a secret by hand, and it costs money. Recommendation: a private scratch repository you create, so failed runs leave no noise here. | — |
+| D1 | S3 | Where does the spike run? You would add the workflow and a secret by hand, and it costs money. Recommendation: a private scratch repository you create, so failed runs leave no noise here. | a new private scratch repository the user creates (user, 2026-12-20) |
 | D2 | S2 | The comment that asks for the final review. `@claude review` also starts Claude Ship's Code Review where that is on. Recommendation: `/final-review`. | assumed (2026-12-20): `/final-review` as the trigger phrase |
 | D3 | S2 | Do `--lite` installs get `review.yml`? Recommendation: yes, like `check.yml`; it does nothing without the secret. | assumed (2026-12-20): yes, `--lite` installs get `review.yml`, like `check.yml` |
 | D4 | S4 | How does a project turn the loop on? Recommendation: a new line in CLAUDE.md, **Branching and releases**, `Pull request review:` with `none` (default) or `review workflow`. Not a third `Integration` value: an assigned branch uses the pull request path whatever `Integration` says. | — |
