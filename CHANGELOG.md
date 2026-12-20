@@ -6,7 +6,7 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.43.0 — 2026-12-20
 
 - New installs and refreshes get `.github/workflows/review.yml`: it reviews each pull
   request with a pinned model and effort once the repository sets its secret (ADR-0014).
