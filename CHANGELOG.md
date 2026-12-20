@@ -6,6 +6,12 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- New installs and refreshes get `.github/workflows/review.yml`: it reviews each pull
+  request with a pinned model and effort once the repository sets its secret (ADR-0014).
+  It is project-owned; list it in `.claude/yotamake/skip` to leave it out.
+
 ## 0.42.0 — 2026-11-20
 
 - `git commit` no longer prompts: it moves from `ask` to `allow` in `.claude/settings.json`.

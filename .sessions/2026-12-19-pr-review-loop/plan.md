@@ -69,7 +69,7 @@ User involvement: none beyond approving S0.
 
 ✂ **Clear context.**
 
-## S2 — The workflow template and the installer (F12–F16, F18; A1, A2) — `todo`
+## S2 — The workflow template and the installer (F12–F16, F18; A1, A2) — `done`
 
 Branch: the assigned branch
 Needs: S1

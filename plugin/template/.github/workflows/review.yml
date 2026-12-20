@@ -1,0 +1,130 @@
+# Reviews each pull request with a pinned model and effort, once when it is opened or
+# marked ready for review, and once more when someone comments /final-review (ADR-0014 in
+# the Yotamake harness). The session that opened the pull request answers the review; you
+# merge.
+#
+# Off until you add a repository secret: ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN.
+# Without one it ends green and posts nothing. Each review costs money. The comments are
+# posted through the Claude GitHub App, so install it on the repository too.
+# This file is yours: the installer copies it once and never overwrites it. To leave it
+# out, list .github/workflows/review.yml in .claude/yotamake/skip and delete it.
+name: review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+    # To skip pull requests that change only docs, add a filter here, e.g.:
+    # paths-ignore: ['docs/**', '**/*.md']
+  issue_comment:
+    types: [created]
+
+env:
+  # The reviewer. Change the model and effort here.
+  REVIEWER: --model claude-fable-5-2 --effort high
+
+jobs:
+  review:
+    # Never pull_request_target: a pull request's own code never runs with the secret.
+    # A pull request: not a draft, and from a branch of this repository, not a fork.
+    # A comment: on a pull request, starting with /final-review, from an owner, member or
+    # collaborator. The fork and draft checks for a comment are in the "gate" step.
+    # (Unconfirmed: whether a comment posted by a Claude session's GitHub identity counts
+    # as OWNER, MEMBER or COLLABORATOR. If not, a person posts /final-review.)
+    if: >-
+      (github.event_name == 'pull_request'
+        && !github.event.pull_request.draft
+        && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && startsWith(github.event.comment.body, '/final-review')
+        && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+                    github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write # the action uses it to get the Claude GitHub App's token
+      # (Unconfirmed: the App's token may have more rights than the two lines above, such
+      # as writing contents. The prompt forbids pushing; check the App's permissions.)
+    concurrency:
+      group: review-${{ github.event.pull_request.number || github.event.issue.number }}
+    steps:
+      # Decides whether to review, before anything is checked out. Sets go=true, or
+      # nothing: no secret; or a comment that is not the phrase, is not the first
+      # /final-review on the pull request, or is on a fork's, draft or closed one.
+      - name: gate
+        id: gate
+        env:
+          HAS_SECRET: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          if [ "$HAS_SECRET" != true ]; then
+            echo "::notice::No ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret: no review."
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = issue_comment ]; then
+            if ! [[ $BODY =~ ^/final-review([[:space:]]|$) ]]; then
+              echo "::notice::The comment is not /final-review: no review."
+              exit 0
+            fi
+            info=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
+              --json isCrossRepository,isDraft,state,comments \
+              --jq '"\(.isCrossRepository) \(.isDraft) \(.state) \([.comments[]
+                    | select(.authorAssociation | IN("OWNER", "MEMBER", "COLLABORATOR"))
+                    | select(.body | test("^/final-review(\\s|$)"))] | length)"')
+            read -r cross draft state asked <<<"$info"
+            if [ "$cross" != false ] || [ "$draft" != false ] || [ "$state" != OPEN ]; then
+              echo "::notice::Pull request #$PR is from a fork, a draft or not open: no review."
+              exit 0
+            fi
+            if [ "$asked" != 1 ]; then
+              echo "::notice::A final review was already asked for on #$PR: no review."
+              exit 0
+            fi
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      # The default branch, not the pull request: its CLAUDE.md and .claude/ settings are
+      # the ones that run, so the pull request's own files never run with the secret. The
+      # reviewer reads the change with gh pr diff.
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.gate.outputs.go == 'true'
+        with:
+          # One of the two is set; the other is empty. (Unconfirmed: that the action
+          # accepts an empty value beside a set one.)
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # (Unconfirmed: --effort passed through claude_args. The action passes any CLI
+          # flag, and --effort is one, but no example of the action shows it.)
+          claude_args: |
+            ${{ env.REVIEWER }}
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
+          # (Unconfirmed: whether the review skill, /code-review, can run and post from the
+          # action. This prompt is the action's documented review form instead.)
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+
+            Review this pull request for real defects: bugs, security problems, broken
+            behaviour, and breaks of the rules in CLAUDE.md. Leave style preferences out.
+            The working directory holds the default branch, not the pull request. Read
+            the change with `gh pr diff`.
+
+            If the pull request already has review comments, this is the final review the
+            author asked for. Read the earlier comments and replies with
+            `gh pr view --comments`, check the fixes, and raise only what is still wrong
+            or is new.
+
+            Post each finding as its own inline comment on the line it is about, with
+            `mcp__github_inline_comment__create_inline_comment` (with `confirmed: true`),
+            so the author can answer it on its thread. Then post one summary comment with
+            `gh pr comment`: how many findings, or that there are none.
+            Only post GitHub comments. Do not edit files, push, approve or merge.

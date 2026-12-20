@@ -37,3 +37,24 @@
   `open` rows in `docs.md` for S4/S6. `hooks.md` must list `pr-review` (S4).
 - Surprise: the session grew to about 400 lines (two ADRs), at the size limit but prose only.
 - Next: S2.
+
+## 2026-12-20 — S2: the workflow template and the installer
+
+- An agent wrote `plugin/template/.github/workflows/review.yml` (from the action's documented
+  review example), the installer's next step, a `test-install.sh` case (A1, A2, `--lite`),
+  the 0.43.0 `upgrades.md` entry, README and `get-started.html` rows, `setup` and `doctor`
+  lines, a CHANGELOG Unreleased line, and this repository's skip entry (F14).
+- Assumed: D2 `/final-review`, D3 `--lite` gets it, D6 no path filter.
+- Review: `/simplify` and `/code-review` low found nothing. The design read found six
+  points. Fixed: the job checked out the pull request, so its `.claude/` hooks could run
+  with the secret; it now checks out the default branch and reads the change with
+  `gh pr diff`. The gate now allows one `/final-review` per pull request (counting only
+  owners', members' and collaborators' comments) and matches the phrase exactly. The
+  installer and `upgrades.md` point to the file's header instead of naming the vendor
+  secret and App. Left: secret names appear on several lines (unavoidable); the App
+  token's rights may exceed "comments only" — open for S3.
+- Unconfirmed in the file, for S3: empty auth input beside a set one; `--effort` through
+  `claude_args`; `/code-review` from the action (used the documented prompt instead); the
+  `author_association` of a session's comment; the App token's rights; gojq's `IN`.
+- `scripts/check` passes (7/7).
+- Next: S3, the spike. It needs the user (D1).

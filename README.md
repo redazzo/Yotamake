@@ -176,6 +176,7 @@ CLAUDE.md                       facts the skills read, by section name
 scripts/check                   the one gate: skills, the pre-commit hook and CI all run it
 .githooks/pre-commit            runs scripts/check --staged (fast checks only)
 .github/workflows/check.yml     runs scripts/check --all
+.github/workflows/review.yml    reviews each pull request; off until its secret is set
 .claude/settings.json           enables the plugin; "ask" rules for merge, push, …;
                                 SessionStart hooks that run the two scripts below
 .claude/yotamake/

@@ -31,11 +31,11 @@ The user asked for recommendations, then started the plan "on that basis" (2026-
 | ID | Session | Question (with recommendation) | Answer |
 |---|---|---|---|
 | D1 | S3 | Where does the spike run? You would add the workflow and a secret by hand, and it costs money. Recommendation: a private scratch repository you create, so failed runs leave no noise here. | — |
-| D2 | S2 | The comment that asks for the final review. `@claude review` also starts Claude Ship's Code Review where that is on. Recommendation: `/final-review`. | — |
-| D3 | S2 | Do `--lite` installs get `review.yml`? Recommendation: yes, like `check.yml`; it does nothing without the secret. | — |
+| D2 | S2 | The comment that asks for the final review. `@claude review` also starts Claude Ship's Code Review where that is on. Recommendation: `/final-review`. | assumed (2026-12-20): `/final-review` as the trigger phrase |
+| D3 | S2 | Do `--lite` installs get `review.yml`? Recommendation: yes, like `check.yml`; it does nothing without the secret. | assumed (2026-12-20): yes, `--lite` installs get `review.yml`, like `check.yml` |
 | D4 | S4 | How does a project turn the loop on? Recommendation: a new line in CLAUDE.md, **Branching and releases**, `Pull request review:` with `none` (default) or `review workflow`. Not a third `Integration` value: an assigned branch uses the pull request path whatever `Integration` says. | — |
 | D5 | S4 | Which fix commits may carry `Review-skipped: pr-review`? Recommendation: every commit that answers a review finding. A fix that goes beyond its finding must be followed by the final review. | — |
-| D6 | S2 | Should the workflow skip docs-only pull requests? Recommendation: no filter in the first version; a comment in the file shows where a project adds `paths-ignore`. | — |
+| D6 | S2 | Should the workflow skip docs-only pull requests? Recommendation: no filter in the first version; a comment in the file shows where a project adds `paths-ignore`. | assumed (2026-12-20): no path filter in the first version; a comment in the file shows where to add `paths-ignore` |
 | D7 | S6 | Switch this repository to pull requests once the loop works? Recommendation: not in this effort; a backlog entry with the trigger "the loop has run on three pull requests elsewhere". | — |
 
 ## Settled during the run

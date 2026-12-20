@@ -20,6 +20,15 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.43.0 — Pull request review workflow
+
+- **Check:** `.github/workflows/review.yml` exists, or `.claude/yotamake/skip` lists it.
+- **Apply:** re-run the plugin's `install.sh` on the repository. It copies
+  `.github/workflows/review.yml`. Tell the user it reviews each pull request with the model
+  and effort on its `REVIEWER` line, and does nothing until the repository has what the
+  file's header names. Each review costs money. If they do not want it, or the session cannot push files under
+  `.github/workflows/`, list the path in `.claude/yotamake/skip` and delete the file.
+
 ## 0.42.0 — Commits no longer prompt
 
 - **Check:** the `allow` list in `.claude/settings.json` has `Bash(git commit:*)` and its
