@@ -36,7 +36,7 @@ The user asked for recommendations, then started the plan "on that basis" (2026-
 | D4 | S4 | How does a project turn the loop on? Recommendation: a new line in CLAUDE.md, **Branching and releases**, `Pull request review:` with `none` (default) or `review workflow`. Not a third `Integration` value: an assigned branch uses the pull request path whatever `Integration` says. | assumed (2026-12-20): a line in CLAUDE.md, **Branching and releases**, `Pull request review:` with `none` (default) or `review workflow` |
 | D5 | S4 | Which fix commits may carry `Review-skipped: pr-review`? Recommendation: every commit that answers a review finding. A fix that goes beyond its finding must be followed by the final review. | assumed (2026-12-20): every commit that answers a review finding carries `Review-skipped: pr-review`; a fix beyond its finding is followed by the final review |
 | D6 | S2 | Should the workflow skip docs-only pull requests? Recommendation: no filter in the first version; a comment in the file shows where a project adds `paths-ignore`. | assumed (2026-12-20): no path filter in the first version; a comment in the file shows where to add `paths-ignore` |
-| D7 | S6 | Switch this repository to pull requests once the loop works? Recommendation: not in this effort; a backlog entry with the trigger "the loop has run on three pull requests elsewhere". | — |
+| D7 | S6 | Switch this repository to pull requests once the loop works? Recommendation: not in this effort; a backlog entry with the trigger "the loop has run on three pull requests elsewhere". | assumed (2026-12-20): not in this effort; a backlog entry with the trigger "the loop has run on three pull requests elsewhere" |
 
 ## Settled during the run
 

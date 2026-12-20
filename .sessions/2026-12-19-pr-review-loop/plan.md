@@ -180,7 +180,7 @@ User involvement: none.
 
 ✂ **Clear context.**
 
-## S6 — Docs, site and close-out (F19, F20) — `todo`
+## S6 — Docs, site and close-out (F19, F20) — `done`
 
 Branch: the assigned branch
 Needs: S5

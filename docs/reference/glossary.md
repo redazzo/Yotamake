@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-11-20
+updated: 2026-12-20
 owns: [domain-language]
 ---
 
@@ -71,6 +71,11 @@ where the thing is that file or folder.
   or a prose typo fix. `simple-session` says what it may skip.
 - **Side-fix:** a trivial, harmless fix outside the current task, made without asking and
   named in the report.
+- **Review loop:** with the pull request review on, the steps between opening a pull
+  request and its merge: the workflow's review, the author session's answer, and at most
+  one final review. _Avoid:_ PR bot, auto-merge.
+- **Author session:** the Claude session that opened a pull request, and answers its
+  review. _Avoid:_ poster.
 
 ## Design review
 

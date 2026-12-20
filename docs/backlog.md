@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-11-20
+updated: 2026-12-20
 owns: [open-work-register]
 ---
 
@@ -176,6 +176,32 @@ merge (`CLAUDE.md`, "Branching and releases"), so it can be forgotten. A workflo
 `main` could tag the merge when the version in `plugin/.claude-plugin/plugin.json` has no
 tag yet.
 
+## Measure the cost of two reviews per change
+
+**Priority: Low** · **Category:** Skills · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the review
+loop has run on three pull requests, so the cost and time of a pull request review are
+known.
+
+With `Pull request review: review workflow`, a change gets two reviews: the in-session one
+(`/simplify`, `/code-review` and the design read) and the workflow's
+([ADR-0014](./decisions/0014-pr-review-loop.md)). The user chose to keep both and measure
+the cost before trimming either. Compare, over those pull requests, the cost and time of
+each review and the findings each caught that the other missed. Then decide whether the
+in-session review can be lighter when the loop is on.
+
+## Switch this repository to pull requests
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the review
+loop has run on three pull requests elsewhere.
+
+This repository merges locally and has `Pull request review: none`, by choice, until the
+loop has proved itself. To switch: set `Integration` and `Pull request review` in
+`CLAUDE.md`, take `.github/workflows/review.yml` out of `.claude/yotamake/skip`, and have a
+person add the file, its secret and the Claude GitHub App (the GitHub App a cloud session pushes with cannot push
+workflow files). Releases would then follow a merged pull request rather than a local merge.
+
 ## Copies of the main-branch reader
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
@@ -239,6 +265,19 @@ Merging main into the autopilot branch showed both; each was fixed by hand.
   `20-trivial-change` and `20-multi-session-autopilot-offer` both passed. A check that the
   `NN-` prefixes in `plugin/evals/` are unique would catch it.
 
+## A YAML lint for template workflows
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** a template
+workflow fails on GitHub with a syntax or expression error, or the next change to a file in
+`plugin/template/.github/workflows/`.
+
+The `syntax` check in `scripts/check` covers `*.sh` and `*.mjs` only, so a broken
+`check.yml` or `review.yml` shows up only once it runs on GitHub. The review loop's S3a ran
+actionlint 1.7.12 on `review.yml` by hand, with no findings. A check could run actionlint
+when it is installed and skip with a note when it is not: the Constraints line allows only
+bash, git and Node, so the gate cannot require it.
+
 ## Re-check two fixes on the next full eval run
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
@@ -275,6 +314,19 @@ Today no case has Claude commit: every case's graders want it to stop before the
 the commits in `scaffold.sh` files run outside Claude Code, where the hooks do not fire. So
 the gate refuses no current case. A new case that commits must run both review skills, be
 docs-only, or add the trailer, or the gate refuses it.
+
+## An eval case for the review loop
+
+**Priority: Low** · **Category:** Evals · **Status:** Blocked ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** "Eval sandbox
+denies `git`" is closed, and an eval run can reach a GitHub repository or a recorded pull
+request review can stand in for one.
+
+No eval case covers the author session's side of the review loop
+(`plugin/reference/pr-review.md`): saying a review is coming, answering every finding, the
+`Review-skipped: pr-review` trailer, asking to merge or for one final review, and asking
+before deleting the branch. The eval sandbox denies `git` and has no GitHub. Until then the
+loop is checked by hand on a scratch repository.
 
 ## Keep eval results over time
 

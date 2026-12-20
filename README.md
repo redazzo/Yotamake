@@ -53,6 +53,14 @@ session it adds a few lines to Claude's context (the branch and whether it is th
 branch, any active multi-session effort and its next session, and the rule that every change
 runs as a session), so the method holds even when a skill does not fire.
 
+**Pull request review (optional).** The installer also copies `.github/workflows/review.yml`,
+which reviews each pull request with the model and effort named in it. It does nothing until
+you add the repository secret its header names; it also needs the Claude GitHub App to post
+its comments. The
+installer's next steps point to it. To have Claude answer that review, set
+`Pull request review: review workflow` in `CLAUDE.md` (see Review, below). To leave the file
+out, list it in the skip file and delete it.
+
 **Lite mode.** For a small repo that does not want the docs system (ADRs, records, backlog),
 run `install.sh <repo> --lite`, or ask `/yotamake:setup` for lite mode. It installs
 `CLAUDE.md`, `scripts/check`, the pre-commit hook, the hook config and settings, but nothing
@@ -149,7 +157,7 @@ plugin/
     stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
-    steps.json                     the steps each gated action needs, in order (ADR-0010)
+    steps.json                     the steps each gated action needs, in order (ADR-0015)
     steps.mjs                      the step evaluator: logs events, decides from steps.json, classifies docs
   output-styles/plain-english.md   short sentences, plain words (pick it with /output-style)
   reference/architecture-styles.md styles with the boundaries, patterns and gates each implies
@@ -291,7 +299,9 @@ without you, each in a fresh built-in agent. S0's last message lists the open de
 the recommendation autopilot will take for each. Say "approve, step through" to run the
 sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
 the whole effort, which lands as one commit. It ends with one report and one question:
-commit and merge. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
+commit and merge, or, where the project works through pull requests, commit, push and open
+one. With the pull request review on, Claude then answers that review as a single session
+does. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
 
 **Subagents.** A `multi-session` S0 hands its reading to built-in agents, one per area, so
 the main context keeps room for the plan. The review hands its design read to one agent

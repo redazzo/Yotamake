@@ -117,3 +117,20 @@
 - Left for S6: `README.md:294` and `site/how-it-works.html:80` still say "commit and merge"
   only.
 - Next: S6, close-out.
+
+## 2026-12-20 — S6: docs, site and close-out
+
+- Assumed: D7 (this repository stays on local merge; backlog entry).
+- An agent worked through `docs.md`: CLAUDE.md's Style clause and ADR-0015 links, README
+  (install paragraph, autopilot), `how-it-works.html`, `get-started.html`, the glossary's two
+  terms, four backlog entries (F18, P6, D7, F20), three CHANGELOG lines, and the record
+  `docs/records/2026/2026-12-19-pr-review-loop.md`. Criteria: A1, A2, A8 tested; A4, A5
+  partly by S3a's stub run; A3, A6, A7, A9, A10 wait for S3b.
+- Review: `/simplify` and `/code-review` low found nothing. The design read found six, all
+  fixed: a `rules-and-enforcers.md` row outside that doc's scope (removed); README and
+  `get-started.html` said the App switches the workflow off (only the secret does); the
+  record said "one commit per session" (S3 has two); the backlog's switch steps left out
+  the App; the CHANGELOG said the session asks the user for the final review (it posts it).
+  `scripts/check` passes (8/8).
+- Left for the user: S3b (`spike.md`) before the merge; then the version bump to 0.43.0,
+  the push, the pull request or merge, the tag, and deleting this folder.

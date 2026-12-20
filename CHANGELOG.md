@@ -11,6 +11,16 @@ how a release closes it.
 - New installs and refreshes get `.github/workflows/review.yml`: it reviews each pull
   request with a pinned model and effort once the repository sets its secret (ADR-0014).
   It is project-owned; list it in `.claude/yotamake/skip` to leave it out.
+- A new `CLAUDE.md` line, `Pull request review:` in **Branching and releases**, turns on the
+  review loop: with `review workflow`, a session that opens a pull request waits for that
+  review, answers every finding with a fix or a reply, pushes after your yes, then asks you
+  to merge or posts `/final-review` for one final review, and asks before deleting the branch after the merge.
+  The default, `none`, keeps today's path (`plugin/reference/upgrades.md` has the line).
+- Fix commits that answer the pull request review carry `Review-skipped: pr-review`. The
+  commit gate's refusal names it beside `trivial` and `release bump` (ADR-0015, which
+  supersedes ADR-0010).
+- Autopilot's closing question names the pull request path too. With the review loop on,
+  it answers the effort's pull request review after the pull request opens.
 
 ## 0.42.0 — 2026-11-20
 

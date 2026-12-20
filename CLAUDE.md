@@ -153,7 +153,10 @@ not list stops before any edit and is raised with the user, whoever asked for it
   `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned script in
   `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
   step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
-  step order from `plugin/hooks/steps.json` (ADR-0010). Beside the plugin, a
+  step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
+  workflows run in CI; one, `review.yml`, runs a model there to review each pull request,
+  off until the project sets its secret, and nothing local depends on it (ADR-0014).
+  Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
   publishes after CI passes.
 - **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/hooks/` edit- and
@@ -170,7 +173,7 @@ not list stops before any edit and is raised with the user, whoever asked for it
   (exit 0) when they cannot decide.
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
-  the docs classifier (`isDoc`) and its own `readFact` (ADR-0010);
+  the docs classifier (`isDoc`) and its own `readFact` (ADR-0015);
   `plugin/reference/` for text several skills need;
   `plugin/skills/multi-session/templates/` for working-folder files (`spec` uses `spec.md`);
   `generate-records-index.mjs` exports the front-matter reader `lint-docs.mjs` uses;
