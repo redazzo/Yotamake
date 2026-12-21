@@ -52,6 +52,37 @@ from a script instead (2026-12-21).
    - Q3: does the broad-review prompt return text the script can post?
    - which `--allowedTools` each run needs.
    Write the results into this file before building.
+
+## Progress
+
+- Task 1: done (user confirmed 2026-12-21; the proxy blocks the Actions API, so not checked).
+- Task 2: done. #1, #2, #3, #5 closed; #4 open.
+- Task 3: done (2026-12-21, `claude` 2.1.353, `claude-fable-5-2`, effort `high`, run from a
+  clone of `review-spike` with the pull request's branch checked out). Results:
+  - **Q1: yes.** `claude -p "/code-review high --comment 4"` posted 5 inline comments,
+    including the planted bug at `calc.js:3`. Exit 0, $0.53. The inline-comment MCP tool is
+    not there, so it posted with `gh api .../pulls/4/comments`; comments show as the person
+    whose `gh` login it is. The review runs in a subagent (`Agent`). `gh pr view` fails here
+    (GraphQL is blocked in cloud sessions); it fell back to `gh api` by itself.
+  - **Q2: yes.** With `--output-format json`, the result's `modelUsage` has one key per model
+    that ran, subagents included (here only `claude-fable-5-2`). The script fails if any key
+    is not the pin. Also there: `is_error`, `subtype`, `total_cost_usd`,
+    `permission_denials`. (Stream events carry a `<synthetic>` model too; use `modelUsage`.)
+  - **Q3: yes.** The broad prompt (below) returned clean Markdown in `result`: a verdict
+    line, then points. Exit 0, $0.28. It still repeated the planted bug once, as context.
+  - **Tools.** Code review: `Bash(gh:*) Bash(git:*) Read Grep Glob Agent Skill` was enough;
+    no denials (`ls` and `find` ran without being listed). Broad review: `Bash(gh:*)
+    Bash(git:*) Read Grep Glob`. `--max-budget-usd` caps a run.
+  - Broad prompt used: "You are reviewing pull request #N in this repository. Read the change
+    with `gh pr diff N` and `gh api repos/{owner}/{repo}/pulls/N`, and read any files you
+    need. A separate review already posts line-level bug findings, so do not repeat them line
+    by line. Look at the change as a whole: does it do what its description says, does it fit
+    the design and the rules in CLAUDE.md (if there is one), are tests and docs updated where
+    they should be, and is anything missing. Do not post anything to GitHub, edit files, push,
+    approve or merge. Reply with only the review text in Markdown, ready to post as one pull
+    request comment: a one-line verdict first, then the points, most important first. If you
+    find nothing, say so in one line."
+  - `review-spike` #4 now has the 5 probe comments; A3's run will add to them.
 4. **Rework session** (`yotamake:simple-session`, on the assigned branch):
    - Commit 1, removal: `plugin/template/.github/workflows/review.yml`, its installer next
      step and `test-install.sh` case, its `upgrades.md` entry, inventory and site rows,
