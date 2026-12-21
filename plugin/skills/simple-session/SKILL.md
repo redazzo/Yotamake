@@ -113,7 +113,8 @@ section of CLAUDE.md and decide how the change fits before you write it.
    code that already does the job: first in the places **Shared code** names, then in the
    module the change touches. Reuse it, or extend it when a small change makes it fit. Write
    new code only when nothing fits, and know why. New code that more than one place will use
-   goes where **Shared code** says.
+   goes where **Shared code** says. To merge code that sits in two places, here or in a
+   review fix, first read `<this skill's directory>/../../reference/resolving-duplicates.md`.
 2. **Fit the design.** Put the change in the module that owns it (**Modules**). Shape a new
    part the way **Style** says, e.g. a new adapter rather than database code in a hexagonal
    core. Do recurring things the way **Patterns** and the nearby code already do them.

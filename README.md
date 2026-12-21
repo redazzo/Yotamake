@@ -162,6 +162,7 @@ plugin/
   reference/findings-not-acted-on.md  simple-session: where a finding the branch leaves goes
   reference/integrate.md           simple-session: commit, bump, merge or open a pull request
   reference/missing-setup.md       simple-session: no gate, no Architecture, or a review tool missing
+  reference/resolving-duplicates.md  simple-session, multi-session: size and shape the fix for code in two places
   install.sh                       installs template/ into a repo
   template/                        the per-repo files
   evals/                           the eval suite (see below)
@@ -336,6 +337,7 @@ once. After that the linter fails on new problems, and on fixed ones still liste
 | 22-multi-session-autopilot-offer | `multi-session` | ends S0 by saying approval starts autopilot and how to turn it off, lists the open decisions with their recommendations, gives the resume line, and starts no session before the approval |
 | 23-improve-architecture | `improve-architecture` | proposes deleting or merging a pass-through module and rates it, notes the Modules line does not list it, edits nothing, names a top pick and asks which to take on |
 | 24-should-fit | `simple-session`, `multi-session` | for a schema column plus the code that uses it (too big under the old fixed tests), states a size estimate and does it as one session without offering `multi-session`; runs `scripts/check`, does not commit |
+| 25-resolve-duplicate | `simple-session` | told a detector matched one block in two formatters, shares everything the two repeat (not only the match), leaves out a branch that can never run and says why, runs `scripts/check`, does not commit |
 
 **Skills** lists every skill whose text a case exercises. On a branch that changes the
 plugin, `scripts/check` uses it to name the cases worth running: those that list a changed

@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-11-20
+updated: 2026-12-21
 owns: [open-work-register]
 ---
 
@@ -306,6 +306,13 @@ paths.
   and starts nothing. No case answers the approval and checks that autopilot starts, or that
   "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
   test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`").
+- A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
+  only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
+  surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
+  Two routes reach "Review" without reading that clause in "Design and reuse": autopilot's
+  end review (`plugin/reference/autopilot.md:95`) and the check by hand when there is no
+  `/simplify` (`plugin/reference/missing-setup.md:26`). A few words in "Review" would cover
+  both.
 
 ## Copied graders and a shared word
 
@@ -314,11 +321,15 @@ paths.
 grader, or to the side-fix policy in `CLAUDE.md`, **Conventions**.
 
 - `skill-fired.md` and `asks-before-commit.md` sit in many case folders with the same
-  text (10 and 6 identical copies). Move them into `plugin/evals/_graders/` like the
+  text (11 and 7 identical copies). Move them into `plugin/evals/_graders/` like the
   shared graders already there.
 - The `multi-session` `skill-fired.md` (cases 07, 16, 18, 22) and `no-code-edits.md`
   (07, 16, 22) need new names before they can move, since other cases use those names for
   other content.
+- Two scaffolds extend the fixture's Modules line with the same Node block
+  (`plugin/evals/24-should-fit/scaffold.sh:34`, `plugin/evals/25-resolve-duplicate/scaffold.sh:78`),
+  and cases 21, 24 and 25 end with the same commit-then-branch lines. A helper in
+  `plugin/evals/_fixture/` could hold both.
 - The "trivial side-fix policy" in `CLAUDE.md` and the trivial review tier in
   `simple-session` use the same word for different things. Rename one.
 

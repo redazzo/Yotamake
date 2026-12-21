@@ -6,6 +6,12 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- `simple-session` and `multi-session` read a new reference, `resolving-duplicates.md`, when
+  a change merges code that sits in two places: share what the callers repeat, not only the
+  matched lines, and leave out code that can never run.
+
 ## 0.42.0 — 2026-11-20
 
 - `git commit` no longer prompts: it moves from `ask` to `allow` in `.claude/settings.json`.

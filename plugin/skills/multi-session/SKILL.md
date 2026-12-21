@@ -97,10 +97,12 @@ session, offer to resume that effort instead of starting a new one.
 3. If the effort changes code, fill in the Design section of `plan.md` before cutting sessions.
    Read the **Architecture** section of CLAUDE.md (and accepted ADRs) and the code, then write:
    the style the new parts follow, the modules touched, the existing code to reuse or extend,
-   any new interfaces, and the boundaries and constraints at risk. Any plan that would break a
-   boundary or a constraint, step outside the Style, or go against an ADR, is raised as a
-   question now, as in `simple-session`, "Design and reuse". Agree the Design section with
-   the user before S1 (step 6). Each session's design step then checks its work against it.
+   any new interfaces, and the boundaries and constraints at risk. To merge code that sits in
+   two places, follow `<this skill's directory>/../../reference/resolving-duplicates.md`.
+   Any plan that would break a boundary or a constraint, step outside the Style, or go
+   against an ADR, is raised as a question now, as in `simple-session`, "Design and reuse".
+   Agree the Design section with the user before S1 (step 6). Each session's design step then
+   checks its work against it.
 
    **When the effort changes the architecture itself** (a new style, a boundary moved or
    dropped, a new kind of part), read "Choosing a style" and "Changing the style" in
