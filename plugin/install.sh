@@ -10,7 +10,8 @@
 #                  workflow.
 #                  Copied only when missing (--force overwrites). Yours to edit.
 #   Harness-owned  scripts/docs/*.mjs, .githooks/pre-commit, .claude/yotamake/version,
-#                  .claude/yotamake/set-hooks-path.sh, .claude/yotamake/session-context.sh.
+#                  .claude/yotamake/set-hooks-path.sh, .claude/yotamake/session-context.sh,
+#                  .claude/yotamake/pr-review.sh.
 #                  Always refreshed, so re-running this script updates them.
 #   Generated      docs/records/README.md: regenerated when stale, so a refreshed
 #                  generator never leaves the docs check failing.
@@ -52,7 +53,8 @@ target="$(cd "$target" && pwd)"
 today=$(date +%Y-%m-%d)
 
 managed=(scripts/docs/lint-docs.mjs scripts/docs/generate-records-index.mjs .githooks/pre-commit
-         .claude/yotamake/set-hooks-path.sh .claude/yotamake/session-context.sh)
+         .claude/yotamake/set-hooks-path.sh .claude/yotamake/session-context.sh
+         .claude/yotamake/pr-review.sh)
 is_managed() { local f; for f in "${managed[@]}"; do [[ "$1" == "$f" ]] && return 0; done; return 1; }
 
 skip_file="$target/.claude/yotamake/skip"

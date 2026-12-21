@@ -149,11 +149,13 @@ not list stops before any edit and is raised with the user, whoever asked for it
   hooks (enforcement, safe one-time setup, and context at session start), and a copy-in
   template installed by `install.sh`, whose files are either harness-owned (refreshed) or
   project-owned (copied once). Besides the plugin's hooks, the template's
-  `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned script in
-  `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
+  `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned session
+  script in `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
   step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
-  workflow runs `scripts/check` in CI. Beside the plugin, a
+  workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
+  reviews a pull request with the model and effort a project pins, off by default; the
+  author session runs it (ADR-0014). Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
   publishes after CI passes.
 - **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/hooks/` edit- and
@@ -182,7 +184,8 @@ not list stops before any edit and is raised with the user, whoever asked for it
   the project facts hooks read are in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0008).
   Skills name the `CLAUDE.md` sections they read in bold and say what to do when one is
   missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
-- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Runs on Linux
+- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. The one
+  exception is opt-in: `pr-review.sh` also needs `gh` and `claude` where a project runs it. Runs on Linux
   and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
   passes for the plugin and the marketplace.
 - **Domain language:** [docs/reference/glossary.md](./docs/reference/glossary.md).

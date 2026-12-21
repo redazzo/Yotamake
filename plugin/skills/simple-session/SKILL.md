@@ -252,5 +252,6 @@ whether to commit, push and open a pull request.
 Only after the user says yes. Read `<this skill's directory>/../../reference/integrate.md`
 and follow it: stage files by name (never `git add -A` or `--no-verify`) and commit, the
 version bump CLAUDE.md defines, then a local merge or a pull request as its `Integration`
-line says. Never deploy. With `Pull request review: review workflow`, it then sends you on
-to `pr-review.md`, beside it: answer the review, and wait for the user to merge.
+line says. Never deploy. When the `Pull request review` line names a model, it then sends
+you on to `pr-review.md`, beside it: run the review, answer it, and wait for the user to
+merge.

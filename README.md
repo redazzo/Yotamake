@@ -182,9 +182,10 @@ scripts/check                   the one gate: skills, the pre-commit hook and CI
 .claude/yotamake/
   set-hooks-path.sh             sets core.hooksPath to .githooks in a clone that lacks it
   session-context.sh            tells Claude the branch, active efforts and the session rule
+  pr-review.sh                  reviews a pull request with the pinned model; off by default
   protected-paths.conf          files Claude may not read or edit
   post-edit-checks.conf         glob → per-file check command
-  project.conf                  the main branch and doc paths, for hooks (copied from CLAUDE.md)
+  project.conf                  the main branch, doc paths and review pin (copied from CLAUDE.md)
   skip                          optional: template paths the installer must never write
   version                       the plugin version the harness files were installed from
 docs/                           README (rulebook and index), backlog, decisions, records, …
@@ -276,9 +277,11 @@ get a fit read instead, which moves detail that has outgrown a doc to its owner.
 the default, says what counts as trivial, and says where findings the branch does not fix
 go. When the `Integration` line in `CLAUDE.md` says the project works
 through pull requests, the session ends by pushing and opening one instead of merging
-locally. With `Pull request review: review workflow` as well, it does not end there: it
-answers the review `.github/workflows/review.yml` posts, then waits for you to merge
-([`pr-review.md`](./plugin/reference/pr-review.md)).
+locally. When the `Pull request review` line names a model and an effort as well (it says
+`none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which
+reviews the pull request with them and posts the review, answers that review, then waits
+for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
+script on any pull request yourself; it needs `gh` and `claude`, and each run costs money.
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude

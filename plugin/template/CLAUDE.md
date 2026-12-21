@@ -74,10 +74,12 @@ behaviour.
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`.
 - **Commits:** Conventional Commits, `type(scope): summary`.
 - **Integration:** <!-- FILL IN: "local `git merge --no-ff` into main" (default) or "push and open a pull request" -->
-- **Pull request review:** `none`. With `review workflow`, a session that opens a pull
-  request answers the review `.github/workflows/review.yml` posts on it, and the user
-  merges. <!-- Set `review workflow` once the workflow can run: its header says what it
-  needs. -->
+- **Pull request review:** `none`. With a full model ID and an effort instead (for example
+  `claude-fable-5-2, high`), a session that opens a pull request runs
+  `.claude/yotamake/pr-review.sh` to review it with them, answers that review, and the user
+  merges. `pr-review-model` and `pr-review-effort` in `.claude/yotamake/project.conf` copy
+  this line; change both together. <!-- Each review costs money. The script needs `gh` and
+  `claude`, both signed in. -->
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. <!-- Change the paths if the docs live elsewhere,
   or if some of these files are prompts or other Markdown that acts as code. Then change the

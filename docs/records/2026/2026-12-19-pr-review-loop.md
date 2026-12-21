@@ -6,8 +6,8 @@ status: current
 
 # Pull request review loop
 
-**Date:** 2026-12-19 to 2026-12-20 · **Status:** open: the live spike (S3b) failed, and a
-script replaces the workflow `review.yml` before the merge · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
+**Date:** 2026-12-19 to 2026-12-21 · **Status:** open: pull request #4 waits for the
+user's merge · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
 [ADR-0015](../../decisions/0015-commit-gate-and-pr-review-fixes.md).
 
 A project that works through pull requests got no review from the harness once the pull
@@ -16,7 +16,9 @@ pull request to be reviewed by a pinned model at high effort, answered by the se
 opened it, and merged by the user. It ran as a multi-session effort (S0 to S6) on autopilot,
 with each session's commits on the assigned branch `claude/eloquent-hopper-0ifgug`.
 
-How it works now: [`plugin/reference/pr-review.md`](../../../plugin/reference/pr-review.md) and
+How it works now: [`plugin/reference/pr-review.md`](../../../plugin/reference/pr-review.md) (the
+author session's side), the header of
+[`pr-review.sh`](../../../plugin/template/.claude/yotamake/pr-review.sh) (the review), and
 [README.md](../../../README.md), "Install" and "Review". This record holds what was built,
 in what order, and what was decided on the way.
 
@@ -119,17 +121,42 @@ The review of pull request #4 (2026-12-21) changed, with the user's answers:
   merge, and with an assigned branch opens the effort's pull request as a draft, answered
   once after close-out.
 
+## The live test failed, and a script replaced the workflow
+
+S3b ran `review.yml` on a private scratch repository (2026-12-21). Three paid runs ended
+green and posted nothing: Claude's shell could not start on the runner (the env scrub
+needed a sandbox, and `socat` was missing), the action hid the reason, and a failed review
+looked like a pass. Most open questions were about the action's parts, so the user dropped
+the workflow for a script (spec in `.sessions/`, deleted before the merge):
+
+- **`.claude/yotamake/pr-review.sh <pr> [--final]`**, harness-owned, so fixes reach users
+  on refresh. Bash, with Node for JSON. Two fresh `claude -p` runs with the pinned model
+  and effort: `/code-review <effort> --comment <pr>` posts line comments; a fixed prompt
+  returns the summary, which the script posts with `gh`. `--final` passes in the trusted
+  threads and replies.
+- **The pin moved to the project's `CLAUDE.md` line** (`Pull request review:` names a
+  model and an effort, or `none`), copied into `project.conf` as `pr-review-model` and
+  `pr-review-effort` (ADR-0008).
+- **It fails loudly:** non-zero when a run fails, returns no text, or used another model
+  than the pin, read from the run's `modelUsage`.
+- **The author session runs it** after opening the pull request and waits for it, so no
+  pull request events are needed. A person can run it on any pull request.
+
+A probe on the scratch repository first settled what the script relies on (`claude`
+2.1.353): `/code-review high --comment <pr>` works in `claude -p` and posted 5 line
+comments, the planted bug among them, through `gh api` ($0.53); `--output-format json`
+names every model that ran, subagents included, in `modelUsage`; the summary prompt
+returned postable Markdown ($0.28); and the tools each run needs.
+
+Removed in one commit (`5932b05`), built in the next: ADR-0014 rewritten in place (it was
+not merged yet), `pr-review.md` runs the script, and `scripts/test-install.sh` checks the
+script with stub `gh` and `claude`: off with `none`, the pin passed to both runs, a
+failure for another model, no text or a failed run, and the cap of a first and one final
+review with only trusted comments.
+
 ## What is left
 
-- **S3b runs before the merge.** The user runs `spike.md` steps 1–9 on a scratch repository,
-  and walks A6, A7, A9 and A10 with `claude --plugin-dir ./plugin`. Its results settle the
-  points marked "Unconfirmed" in `review.yml`: `--effort` through `claude_args` (F21),
-  inline comments from the documented prompt (F22), whether a session's comment counts as
-  a collaborator's (F23), the time and cost of one review (F24), the empty second auth
-  input, the App token's rights, whether the action refuses a bot actor (`allowed_bots`),
-  whether `--permission-mode default` denies an unlisted command, the env scrub, and a
-  `/final-review` posted before the variable or secret is set, then again after.
 - An eval case for the loop — [backlog entry](../../backlog.md#an-eval-case-for-the-review-loop)
 - Switching this repository to pull requests — [backlog entry](../../backlog.md#switch-this-repository-to-pull-requests)
 - The cost of two reviews per change — [backlog entry](../../backlog.md#measure-the-cost-of-two-reviews-per-change)
-- A YAML lint for template workflows — [backlog entry](../../backlog.md#a-yaml-lint-for-the-template-workflow)
+- A YAML lint for the template workflow — [backlog entry](../../backlog.md#a-yaml-lint-for-the-template-workflow)

@@ -9,10 +9,16 @@ how a release closes it.
 ## 0.43.0 — 2026-12-20
 
 - A new `CLAUDE.md` line, `Pull request review:` in **Branching and releases**, turns on the
-  review loop: with `review workflow`, a session that opens a pull request waits for that
-  review, answers every finding with a fix or a reply, pushes after your yes, then posts
-  `/final-review` for one final review when it pushed a fix, asks you to merge, and asks before deleting the branch after the merge.
-  The default, `none`, keeps today's path (`plugin/reference/upgrades.md` has the line).
+  review loop: with a model and an effort (for example `claude-fable-5-2, high`), a session
+  that opens a pull request runs `.claude/yotamake/pr-review.sh`, which reviews it with them
+  and posts line comments and a summary. The session answers every finding with a fix or a
+  reply, pushes after your yes, runs one final review (`--final`) when it pushed a fix,
+  asks you to merge, and asks before deleting the branch after the merge. The default,
+  `none`, keeps today's path. `project.conf` copies the line as `pr-review-model` and
+  `pr-review-effort` (`plugin/reference/upgrades.md` has both).
+- New harness-owned `.claude/yotamake/pr-review.sh <pr> [--final]`: anyone can run it on a
+  pull request. It needs `gh` and `claude`, costs money per run, and exits non-zero when a
+  run fails, posts nothing, or used another model than the pin.
 - Fix commits that answer the pull request review carry `Review-skipped: pr-review`. The
   commit gate's refusal names it beside `trivial` and `release bump` (ADR-0015, which
   supersedes ADR-0010).

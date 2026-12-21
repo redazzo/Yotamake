@@ -1,38 +1,39 @@
 # Pull request review
 
 `integrate.md` sends you here after you open a pull request, when the `Pull request review`
-line in CLAUDE.md, **Branching and releases**, says `review workflow`. The project's
-`.github/workflows/review.yml` reviews the pull request once it is opened or marked ready
-for review. You opened it, so you answer that review. The user merges.
+line in CLAUDE.md, **Branching and releases**, names a model and an effort. The project's
+`.claude/yotamake/pr-review.sh` reviews the pull request with them and posts the review.
+You opened the pull request, so you run that review and answer it. The user merges.
 
 Never merge, approve or close the pull request, and never mark it ready for review.
 
-## Say what comes next
+## Run the review
 
-Do not finish at the pull request link. Tell the user the link, that the workflow will post
-a review on it, and how you will pick the review up:
+Do not finish at the pull request link. Tell the user the link, and that you are starting
+the review, which costs money. Then, from the repository root, on the pull request's
+branch as you pushed it, run in the background:
 
-- If the environment can deliver pull request events to this session, ask it to deliver
-  this pull request's comments and reviews, and wait for them.
-- Otherwise, ask the user to tell you when the review is in.
+```bash
+.claude/yotamake/pr-review.sh <number>
+```
 
-Then end your turn. Do not poll in a loop. A draft pull request gets no review until it is
-marked ready.
+It makes two `claude` runs with the pinned model and effort: one posts line comments, the
+other a summary comment. It takes some minutes. Wait for it to end; do not poll GitHub
+meanwhile. A draft pull request is reviewed like any other.
+
+If it exits non-zero, nothing may have been posted, or only part. Tell the user its last
+lines, which say why (a run failed, used another model than the pin, returned no text, or
+`gh` or `claude` is missing or not signed in). Do not run it again without the user's yes,
+and never change the pin, `gh` or `claude` settings yourself. If it says the pull request
+already had its first review, go on to "Read the review".
 
 ## Read the review
 
-When an event arrives, or the user says the review is in, read it: one inline comment per
-finding, on the line it is about, and one summary comment that says how many findings there
-are. Use the GitHub tools the environment provides, or `gh pr view <number> --comments` and
-`gh api repos/<owner>/<repo>/pulls/<number>/comments`. Events may come one comment at a
-time: wait for the summary before you answer. If it says there are none, go on to "Merge,
-or one final review".
-
-If no review comes, the workflow may have ended without one: the pull request's checks show
-its `review` run and why. The header of `review.yml` names what the workflow needs. A run
-that stops because a bot account opened the pull request or posted the comment needs that
-bot named in the workflow, as its note on `allowed_bots` says. Tell the user what is missing;
-never set a secret, a variable or a repository setting yourself.
+Read what it posted: the line comments, one per finding on the line it is about, and the
+summary comment, marked `<!-- yotamake:pr-review first -->`. Use the GitHub tools the
+environment provides, or `gh api repos/<owner>/<repo>/pulls/<number>/comments` and
+`gh api repos/<owner>/<repo>/issues/<number>/comments`. The summary's points count as
+findings too. If there are none, go on to "Merge, or one final review".
 
 ## Answer every finding
 
@@ -67,13 +68,17 @@ avoid the prompt. Leave resolving the threads to the user.
 ## Merge, or one final review
 
 Ask the user to merge only when the review had no findings, or you pushed no fix and agreed
-with every finding you did not fix. Otherwise ask for one final review: post a comment on
-the pull request whose first line is exactly `/final-review`, and wait for it as in "Say
-what comes next". The workflow takes it only from the repository's owners, members and
-collaborators, and runs one final review per pull request (one that fails before its
-summary may run again). If no review starts, your comment
-may not count as one of theirs: ask the user to post `/final-review` themselves. If you
-cannot post comments, ask the user to post it.
+with every finding you did not fix. Otherwise run the one final review, after your replies
+are posted, as in "Run the review", with `--final`:
+
+```bash
+.claude/yotamake/pr-review.sh <number> --final
+```
+
+It gives the reviewer the threads and replies from the repository's owners, members,
+collaborators and bots only, and marks its summary `<!-- yotamake:pr-review final -->`.
+It refuses a second final review; one that failed before its summary was posted may run
+again.
 
 When the final review is in, answer it as above, from "Read the review" on. Then ask the
 user to merge, whatever its result; say what is still open, if anything, and that fixes

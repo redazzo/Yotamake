@@ -183,8 +183,8 @@ tag yet.
 loop has run on three pull requests, so the cost and time of a pull request review are
 known.
 
-With `Pull request review: review workflow`, a change gets two reviews: the in-session one
-(`/simplify`, `/code-review` and the design read) and the workflow's
+With a model named on the `Pull request review` line, a change gets two reviews: the
+in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
 ([ADR-0014](./decisions/0014-pr-review-loop.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
@@ -198,7 +198,8 @@ loop has run on three pull requests elsewhere.
 
 This repository merges locally and has `Pull request review: none`, by choice, until the
 loop has proved itself. To switch: set `Integration` and `Pull request review` in
-`CLAUDE.md`. Releases would then follow a merged pull request rather than a local merge.
+`CLAUDE.md`, and `pr-review-model` and `pr-review-effort` in `.claude/yotamake/project.conf`.
+Releases would then follow a merged pull request rather than a local merge.
 
 ## Copies of the main-branch reader
 
@@ -209,7 +210,8 @@ others.
 From the review of `project.conf` (0.35.0). The `awk` that reads `main-branch` from
 `.claude/yotamake/project.conf`, and its `sed` fallback on the `CLAUDE.md` line, are copied
 into `plugin/hooks/lib.sh`, `session-context.sh` (template and this repository) and both
-`scripts/check` copies. This is on purpose: those scripts run without the plugin
+`scripts/check` copies, and `pr-review.sh` reads its own keys the same way. This is on
+purpose: those scripts run without the plugin
 ([ADR-0008](./decisions/0008-facts-hooks-read-in-project-conf.md)). A rule in
 `scripts/consistency.mjs` could check the `awk` copies stay identical (the `sed` in
 `session-context.sh` already has a different form).
@@ -319,8 +321,8 @@ denies `git`" is closed, and an eval run can reach a GitHub repository or a reco
 request review can stand in for one.
 
 No eval case covers the author session's side of the review loop
-(`plugin/reference/pr-review.md`): saying a review is coming, answering every finding, the
-`Review-skipped: pr-review` trailer, asking to merge or for one final review, and asking
+(`plugin/reference/pr-review.md`): running the review, answering every finding, the
+`Review-skipped: pr-review` trailer, asking to merge or running one final review, and asking
 before deleting the branch. The eval sandbox denies `git` and has no GitHub. Until then the
 loop is checked by hand on a scratch repository.
 

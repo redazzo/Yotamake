@@ -114,8 +114,8 @@ On yes, in this order:
 3. Bump and integrate as that step says, the bump as its own commit. It is the effort's
    only bump, the last commit on the mother branch.
 
-If that opened a pull request and the `Pull request review` line in CLAUDE.md says
-`review workflow`, `integrate.md` sends you on to `pr-review.md`: follow it here, in the
+If that opened a pull request and the `Pull request review` line in CLAUDE.md names a
+model, `integrate.md` sends you on to `pr-review.md`: follow it here, in the
 main conversation, with no agents. The folder is gone by then, so a finding not acted on
 goes straight into `docs/backlog.md`, as `findings-not-acted-on.md` says outside an
 effort, not into the ledger.

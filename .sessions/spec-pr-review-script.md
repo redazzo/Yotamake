@@ -91,6 +91,16 @@ from a script instead (2026-12-21).
   line entry, template `CLAUDE.md` line, the CHANGELOG 0.43.0 bullet ("waits for that
   review"), the glossary's review-loop entry, the backlog entries "Two reviews" and "Switch
   this repository to pull requests", ADR-0014 (drop the rework note), the record.
+- **Session B (script): done, committed and pushed** (2026-12-21). `pr-review.sh`, the
+  `pr-review-model`/`pr-review-effort` keys, the stub-based tests (A1, A2, A4, the A3
+  refusals), the skill and doc rewrites listed above. Review done: the runs also get a
+  `--disallowedTools` list (no edits, commits, pushes, merges, approvals or closes; `gh api`
+  stays, since the code review posts with it), and ADR-0014 amends ADR-0008 items 1 and 4.
+  **Next: the live A3 run** on `review-spike` #4. The user said yes (2026-12-21): add
+  `redazzo/review-spike` to the session (push access), clone it, check out #4's head, copy
+  in `pr-review.sh`, pin `pr-review-model claude-fable-5-2` and `pr-review-effort high` in
+  its `project.conf`, run the script, then `--final`, then `--final` again (must refuse).
+  Write the results (cost, models in `modelUsage`, what was posted) here and in the record.
 4. **Rework session** (`yotamake:simple-session`, on the assigned branch):
    - Commit 1, removal: `plugin/template/.github/workflows/review.yml`, its installer next
      step and `test-install.sh` case, its `upgrades.md` entry, inventory and site rows,

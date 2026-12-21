@@ -47,7 +47,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0011](./0011-session-sized-by-review-revert-and-decisions.md) | A session is sized by review, revert and decisions, with context as a backstop | Accepted |
 | [0012](./0012-autopilot-one-commit-per-effort.md) | Autopilot runs an approved effort in subagents, and commits and reviews it once | Accepted |
 | [0013](./0013-commit-gated-not-prompted.md) | `git commit` is gated by the hook, not prompted; other stop points keep their `ask` rules | Accepted |
-| [0014](./0014-pr-review-loop.md) | An opt-in workflow reviews each pull request, the author session answers it, and the user merges | Accepted |
+| [0014](./0014-pr-review-loop.md) | An opt-in script reviews each pull request, the author session answers it, and the user merges | Accepted |
 | [0015](./0015-commit-gate-and-pr-review-fixes.md) | A plugin hook refuses `git commit` until the check and the review are done, and a fix that answers a pull request review may skip the review | Accepted |
 
 ### Superseded and withdrawn

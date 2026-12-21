@@ -94,7 +94,10 @@ from guesses:
 - **`.claude/yotamake/project.conf`** — the facts the hooks read, copied from what you wrote
   in `CLAUDE.md`: `main-branch` is the `Main branch` name, and the `docs` lines are the globs
   of the `Docs-only` line (one per line; a glob with no `/` matches only root files; a `!`
-  line is an exception). `CLAUDE.md` stays the source: when the two differ, change the conf.
+  line is an exception), and `pr-review-model` and `pr-review-effort` are the model and
+  effort of the `Pull request review` line (`pr-review-model none` when it says `none`).
+  Keep that line `none` unless the user asks for pull request reviews: each costs money.
+  `CLAUDE.md` stays the source: when the two differ, change the conf.
 
 Leave a placeholder in place, and list it in the report, wherever the repository does not
 answer the question.
