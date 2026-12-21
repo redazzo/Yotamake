@@ -29,15 +29,17 @@ time: wait for the summary before you answer. If it says there are none, go on t
 or one final review".
 
 If no review comes, the workflow may have ended without one: the pull request's checks show
-its `review` run and why. The header of `review.yml` names what the workflow needs. Tell the
-user what is missing; never set a secret or change a repository setting yourself.
+its `review` run and why. The header of `review.yml` names what the workflow needs. A run
+that stops because a bot account opened the pull request or posted the comment needs that
+bot named in the workflow, as its note on `allowed_bots` says. Tell the user what is missing;
+never set a secret, a variable or a repository setting yourself.
 
 ## Answer every finding
 
 Each finding gets a fix or a reply on its thread saying why not:
 
-- **Fix it**, keeping to what the finding asks. Note any fix that goes beyond its finding:
-  it changes more than the finding is about. That needs the final review (below).
+- **Fix it**, keeping to what the finding asks. Every pushed fix gets the final review
+  (below).
 - **Do not fix it** when you judge it wrong, or when it lies outside this pull request's
   concern. A real problem outside the concern is also a finding not acted on: write it
   where `findings-not-acted-on.md`, beside this file, says, in this branch.
@@ -64,17 +66,18 @@ avoid the prompt. Leave resolving the threads to the user.
 
 ## Merge, or one final review
 
-Ask the user to merge, unless a fix went beyond its finding, or you did not fix a finding
-because you disagreed with it. Then ask for one final review instead: post a comment on the
-pull request whose first line is exactly `/final-review`, and wait for it as in "Say what
-comes next". The workflow runs it only for the first such comment from the repository's
-owners, members and collaborators. If no review starts, your comment may not count as one
-of theirs: ask the user to post `/final-review` themselves. If you cannot post comments,
-ask the user to post it.
+Ask the user to merge only when the review had no findings, or you pushed no fix and agreed
+with every finding you did not fix. Otherwise ask for one final review: post a comment on
+the pull request whose first line is exactly `/final-review`, and wait for it as in "Say
+what comes next". The workflow takes it only from the repository's owners, members and
+collaborators, and runs one final review per pull request (one that fails before its
+summary may run again). If no review starts, your comment
+may not count as one of theirs: ask the user to post `/final-review` themselves. If you
+cannot post comments, ask the user to post it.
 
 When the final review is in, answer it as above, from "Read the review" on. Then ask the
-user to merge, whatever its result; say what is still open, if anything. Never ask for a
-second final review.
+user to merge, whatever its result; say what is still open, if anything, and that fixes
+made for the final review are not reviewed again. Never ask for a second final review.
 
 ## After the merge
 

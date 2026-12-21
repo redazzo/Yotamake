@@ -155,7 +155,7 @@ not list stops before any edit and is raised with the user, whoever asked for it
   step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
   workflows run in CI; one, `review.yml`, runs a model there to review each pull request,
-  off until the project sets its secret, and nothing local depends on it (ADR-0014).
+  off until the project turns it on, and nothing local depends on it (ADR-0014).
   Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
   publishes after CI passes.

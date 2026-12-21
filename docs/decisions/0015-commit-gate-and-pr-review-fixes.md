@@ -8,7 +8,7 @@ status: current
 
 - **Status:** Accepted (2026-12-20)
 - **Date:** 2026-12-20
-- **Work record:** none
+- **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
 - **Supersedes:** [ADR-0010](./0010-commit-gate-by-step-table.md) and its three amendments
   (2026-11-20: a subagent's hand-back is not a prompt; autopilot reviews once per effort;
   the `ask` rule on `git commit` is gone). This ADR restates the commit gate as it stands
@@ -18,7 +18,7 @@ status: current
   as ADR-0010 did: `plugin/hooks/steps.mjs` is a second reader of `project.conf` inside
   the plugin, in Node. See "Readers" below.
 - **Builds on:** [ADR-0014](./0014-pr-review-loop.md) (the review loop: the author session
-  answers the pull request review, and a fix beyond its finding is followed by the final
+  answers the pull request review, and every pushed fix is followed by the final
   review); [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (autopilot's local setup
   reviews once per effort); [ADR-0013](./0013-commit-gated-not-prompted.md) (`git commit` is
   allowed, with no `ask` rule behind the gate); [ADR-0008](./0008-facts-hooks-read-in-project-conf.md)
@@ -122,8 +122,8 @@ Claude Code reports to it.
      - `pr-review`: a commit that answers a finding of the pull request review
        (ADR-0014). The in-session review already ran on the branch before the pull request
        was opened, and the pull request review is the review this commit answers. This is
-       the one exception to item 5 this ADR adds. A fix that goes beyond its finding is
-       followed by the final review, as ADR-0014 item 3 says. The gate does not check that
+       the one exception to item 5 this ADR adds. A fix answering the first review is followed
+       by the final review, as ADR-0014 item 3 says. The gate does not check that
        a `pr-review` commit only answers findings; it trusts the trailer.
 8. **Where.** In the plugin's `pre-bash-git.sh`, which already recognises a `git commit`.
    It refuses with exit 2 and names the missing step on stderr, as the other hooks do. The
@@ -144,7 +144,7 @@ decide, nothing else stops the commit but the pre-commit hook. ADR-0013 accepts 
   and the main-branch rule in `pre-bash-git.sh` are the hook checks on a commit; the skills
   ask the user before it.
 - [ADR-0014](./0014-pr-review-loop.md): the `pr-review` reason (item 7) and the final
-  review that follows a fix beyond its finding.
+  review that follows every pushed fix.
 - [ADR-0008](./0008-facts-hooks-read-in-project-conf.md): events are runtime state in the
   git dir, not facts. They do not go in `project.conf`.
 - **Readers (amends ADR-0008 item 4).** The evaluator reads `project.conf` (`docs`,

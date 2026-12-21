@@ -8,7 +8,7 @@ status: current
 
 - **Status:** Accepted (2026-12-20)
 - **Date:** 2026-12-20
-- **Work record:** none
+- **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md) (the workflow
   is a project-owned template file, copied once, with the skip file to leave it out);
   [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md) (skills learn that the
@@ -45,7 +45,8 @@ only in prose.
 Some facts about the action are not confirmed by its docs: that it takes an effort flag,
 that the review skill can post inline comments from it, which `author_association` a comment
 from a cloud session's GitHub identity gets, and what one review costs. A spike on a scratch
-repository settles them before the skills describe the loop.
+repository settles them before the loop is released; the skills describe the loop
+from the docs, with a fallback where a fact is open.
 
 ## Decision
 
@@ -59,10 +60,12 @@ fix commits.
 
 1. **An opt-in workflow runs the review.** The template ships a project-owned
    `.github/workflows/review.yml`, handled as `check.yml` is: copied once, never
-   overwritten, left out when the skip file lists it. It ends green and posts nothing when
-   the project has not set its secret. So the file comes with every install, but the
-   project opts in twice: by setting the secret, and by the line that turns on the skills'
-   part. The skills follow the loop only when a line in a
+   overwritten, left out when the skip file lists it. It runs only when the repository
+   variable `PR_REVIEW` is `on`, a switch nothing else uses, and ends green and posts
+   nothing without its secret. A secret alone does not turn it on, since a repository may
+   hold one with the same name for something else. So the file comes with every install,
+   but the project opts in twice: by setting the variable and the secret, and by the line
+   that turns on the skills' part. The skills follow the loop only when a line in a
    named `CLAUDE.md` section turns it on; it is off by default, and the
    local merge stays the default integration.
 2. **The model and effort are pinned in that file.** They sit on one visible line of the
@@ -73,8 +76,10 @@ fix commits.
 3. **When it runs: at most two reviews per pull request.** The workflow reviews a pull
    request when it is opened or marked ready for review, not on each push, and skips
    drafts. It runs once more when an allowed person comments the trigger phrase (item 7).
-   The author session asks for that final review at most once, and only when a fix went
-   beyond its finding or it disagreed with one.
+   The author session asks for that final review whenever it pushed a fix in answer to
+   the first review, or disagreed with a finding. The workflow runs one final review per
+   pull request that finishes: a run that fails before its summary may run again. Fixes
+   made after the final review get no third review; that is the cap.
 4. **The author session answers.** The session that opened the pull request picks the
    review up when the environment delivers pull request events, or when the user says it
    is in. It answers every finding with a fix or a reply on the finding's thread saying why
@@ -94,12 +99,17 @@ fix commits.
    or `steps.json` row changes, and the check is still required. The gate's refusal message
    names the new reason beside the other two.
 7. **Security.** The workflow:
-   - runs on the `pull_request` event, never `pull_request_target`, so a pull request's own
-     code never runs with the secret;
+   - runs on the `pull_request` event, never `pull_request_target`, and checks out the
+     default branch, so the code and `.claude/` settings that run with the secret never come
+     from the pull request. A pull request that edits the workflow file runs its own
+     version, so a change to that file needs a person's review;
    - skips pull requests from forks, including, for a comment, a check that the pull request
      comes from the same repository before anything is checked out;
-   - has read-only access to the repository contents, and write access only to pull request
-     comments;
+   - asks for read-only access to the repository contents and write access to pull request
+     comments, and lets the reviewer run only the tools it lists, denying the rest. The
+     token the action posts with may hold more rights; the spike checks them;
+   - gives the final review only comments from owners, members, collaborators and bots, so
+     text from anyone else never reaches a run that holds the secret;
    - accepts the trigger comment only from the repository's owners, members and
      collaborators; a comment from anyone else, or without the phrase, starts nothing.
 
@@ -128,16 +138,18 @@ fix commits.
     yet measured; it is measured before either is trimmed.
   - Each push of fix commits prompts the user.
   - The commit gate trusts the trailer: it does not check that a `pr-review` commit only
-    answers review findings. A fix that goes further must be followed by the final review.
+    answers review findings. The final review covers the fixes answering the first
+    review; fixes answering the final review are reviewed by no one.
+  - A pull request with fixes costs a second paid review.
   - Pull requests from forks get no review.
-  - The workflow brings a GitHub Action into the template. It runs only in CI and only with
-    the secret set; nothing local depends on it, so the harness itself still needs only
+  - The workflow brings a GitHub Action into the template. It runs only in CI and only once
+    the project turns it on; nothing local depends on it, so the harness itself still needs only
     bash, git and Node.
   - The loop's text rests on facts the spike settles. What the spike disproves changes the
     workflow and the skill text, not this decision.
 - **Invariants this protects:** only the user merges; the model and effort live in the
-  project-owned workflow, never in the plugin; a pull request's code never runs with the
-  secret; at most two reviews per pull request; `git push` still prompts; the commit gate's
+  project-owned workflow, never in the plugin; the code checked out with the secret never comes
+  from the pull request; at most two finished reviews per pull request; `git push` still prompts; the commit gate's
   logic and step table do not change.
 
 ## References

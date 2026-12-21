@@ -54,8 +54,9 @@ D8; D9 was taken by Claude under the user's "keep going".
   secret. **No path filter (D6):** a comment in the file shows where to add one.
 - **A `Pull request review:` line turns the loop on (D4)**, not a third `Integration` value:
   an assigned branch takes the pull request path whatever `Integration` says.
-- **Every commit that answers a finding carries `Review-skipped: pr-review` (D5).** A fix that
-  goes beyond its finding is followed by the final review.
+- **Every commit that answers a finding carries `Review-skipped: pr-review` (D5).** A fix
+  answering the first review is followed by the final review (changed after the pull request
+  review, below).
 - **The workflow checks out the default branch, not the pull request**, and reads the change
   with `gh pr diff`, so the pull request's own `.claude/` hooks never run with the secret
   (S2 review).
@@ -96,6 +97,30 @@ D8; D9 was taken by Claude under the user's "keep going".
 | A8 | `scripts/test-hooks.sh` |
 | A10 | `pr-review.md` says it, asking first as ADR-0014 item 5 requires. The walk waits for S3b |
 
+## After the pull request review
+
+The review of pull request #4 (2026-12-21) changed, with the user's answers:
+
+- **A repository variable turns the workflow on** (`PR_REVIEW` set to `on`), not the secret
+  alone: a repository that already holds a secret with the same name would otherwise get paid
+  reviews after a harness refresh.
+- **Every fix answering the first review gets the final review**, not only a fix that went
+  beyond its finding. Fixes answering the final review are not reviewed again: the cap.
+- **The final review counts only a review that ran:** its summary comment carries a marker,
+  so a `/final-review` that started nothing does not use it up.
+- **The final review gets the first review's threads and the author's replies** from a step
+  that keeps only comments from owners, members, collaborators and bots. The reviewer no
+  longer reads comments itself.
+- **`--permission-mode default`**, so a tool the list does not allow is denied, and
+  `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, so commands the reviewer runs do not see the key.
+- **ADR-0014's security wording** now says what the workflow does, not more: the checkout,
+  not the workflow file, never comes from the pull request, and the App token's rights are
+  for the spike to check.
+- **Multi-session:** a local session records its open pull request in `plan.md`, so
+  resuming picks up the review; a committed setup writes its updates before asking for the
+  merge, and with an assigned branch opens the effort's pull request as a draft, answered
+  once after close-out.
+
 ## What is left
 
 - **S3b runs before the merge.** The user runs `spike.md` steps 1–9 on a scratch repository,
@@ -103,7 +128,9 @@ D8; D9 was taken by Claude under the user's "keep going".
   points marked "Unconfirmed" in `review.yml`: `--effort` through `claude_args` (F21),
   inline comments from the documented prompt (F22), whether a session's comment counts as
   a collaborator's (F23), the time and cost of one review (F24), the empty second auth
-  input, and the App token's rights.
+  input, the App token's rights, whether the action refuses a bot actor (`allowed_bots`),
+  whether `--permission-mode default` denies an unlisted command, the env scrub, and a
+  `/final-review` posted before the variable or secret is set, then again after.
 - An eval case for the loop — [backlog entry](../../backlog.md#an-eval-case-for-the-review-loop)
 - Switching this repository to pull requests — [backlog entry](../../backlog.md#switch-this-repository-to-pull-requests)
 - The cost of two reviews per change — [backlog entry](../../backlog.md#measure-the-cost-of-two-reviews-per-change)

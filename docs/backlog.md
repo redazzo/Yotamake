@@ -199,7 +199,7 @@ loop has run on three pull requests elsewhere.
 This repository merges locally and has `Pull request review: none`, by choice, until the
 loop has proved itself. To switch: set `Integration` and `Pull request review` in
 `CLAUDE.md`, take `.github/workflows/review.yml` out of `.claude/yotamake/skip`, and have a
-person add the file, its secret and the Claude GitHub App (the GitHub App a cloud session pushes with cannot push
+person add the file, the `PR_REVIEW` variable, its secret and the Claude GitHub App (the GitHub App a cloud session pushes with cannot push
 workflow files). Releases would then follow a merged pull request rather than a local merge.
 
 ## Copies of the main-branch reader

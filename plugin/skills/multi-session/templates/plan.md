@@ -4,7 +4,8 @@
 (or, on an assigned branch, one set of commits), sized by `simple-session`, "Check the size".
 Order: <why this order>.
 
-Status values: `todo`, `in progress`, `done`, `skipped`.
+Status values: `todo`, `in progress`, `waiting for review: <link>` (an open pull request
+with the review loop on), `done`, `skipped`.
 
 ## Design
 

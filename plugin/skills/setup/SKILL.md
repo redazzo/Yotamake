@@ -91,7 +91,7 @@ from guesses:
   check.
 - **`.github/workflows/check.yml`** — the toolchain setup steps, or ask whether to delete it.
 - **`.github/workflows/review.yml`** — nothing to fill in. Say in the report that it reviews
-  each pull request once the repository has its secret, and costs money per review; the user
+  each pull request once the repository turns it on as its header says, and costs money per review; the user
   may delete it. The `Pull request review` line in `CLAUDE.md` stays `none` unless the user
   wants sessions to answer that review; then it says `review workflow`.
 - **`.claude/yotamake/post-edit-checks.conf`** — one fast per-file linter line per language.

@@ -9,12 +9,13 @@ how a release closes it.
 ## 0.43.0 — 2026-12-20
 
 - New installs and refreshes get `.github/workflows/review.yml`: it reviews each pull
-  request with a pinned model and effort once the repository sets its secret (ADR-0014).
+  request with a pinned model and effort once the repository turns it on: the variable `PR_REVIEW` set to `on`, and a
+  secret (ADR-0014).
   It is project-owned; list it in `.claude/yotamake/skip` to leave it out.
 - A new `CLAUDE.md` line, `Pull request review:` in **Branching and releases**, turns on the
   review loop: with `review workflow`, a session that opens a pull request waits for that
-  review, answers every finding with a fix or a reply, pushes after your yes, then asks you
-  to merge or posts `/final-review` for one final review, and asks before deleting the branch after the merge.
+  review, answers every finding with a fix or a reply, pushes after your yes, then posts
+  `/final-review` for one final review when it pushed a fix, asks you to merge, and asks before deleting the branch after the merge.
   The default, `none`, keeps today's path (`plugin/reference/upgrades.md` has the line).
 - Fix commits that answer the pull request review carry `Review-skipped: pr-review`. The
   commit gate's refusal names it beside `trivial` and `release bump` (ADR-0015, which

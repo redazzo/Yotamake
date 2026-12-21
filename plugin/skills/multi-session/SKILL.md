@@ -28,14 +28,19 @@ Two setups. Pick one in S0 and write it in the folder's `README.md`.
   branch per session, cut from the main branch and merged (or opened as a pull request) at
   the end of the session. With the project's review loop on, a session that opens a pull
   request ends when `pr-review.md` is done: after the merge, back on the main branch
-  (`simple-session`, "On yes: commit, bump, integrate").
+  (`simple-session`, "On yes: commit, bump, integrate"). When the pull request opens, set
+  the session's status in `plan.md` to `waiting for review: <link>`, so a resume picks the
+  review up instead of starting the session again.
 - **Committed**: use this when the work runs in an ephemeral environment (a cloud container
   that is thrown away between sessions), when the environment assigns one branch to work on,
   or when other people need to follow the work. The folder is committed at
   `.sessions/<yyyy-mm-dd>-<slug>/`, outside `docs/` so the docs linter does not treat it as
   docs. If the environment assigns a branch, every session is one or more commits on that
   branch instead of a branch of its own; push after each session so the next container
-  finds the work.
+  finds the work. With an assigned branch and the review loop on, open the effort's pull
+  request as a draft: a draft gets no review, so the sessions' pushes start none. After
+  close-out, ask the user to mark it ready; the effort answers its review once, then, with
+  the folder already gone (as `autopilot.md`'s end says).
 
 If it is not clear which applies, ask in S0 and record the answer in `decisions.md`.
 
@@ -49,8 +54,10 @@ The user resumes with: **"Read <folder>/README.md and start the next session."**
    An effort started before the ledger existed has no `docs.md`: copy the template now, and
    fill it from `log.md` and the diffs of the sessions already done, before going on.
 3. Read only the parts of `findings.md` the current session names.
-4. Start the first session in `plan.md` whose status is not `done` and whose `Needs:`
-   sessions are all `done`. Skip one marked `in progress` in another worktree (see "Running
+4. A session whose status says `waiting for review` has an open pull request: pick its
+   review up as `<this skill's directory>/../../reference/pr-review.md` says, on that session's branch: from
+   "Read the review" if the review is in, else from "Say what comes next". Otherwise start the first session in `plan.md` whose status is not
+   `done` and whose `Needs:` sessions are all `done`. Skip one marked `in progress` in another worktree (see "Running
    sessions in parallel"). Ask its questions from `decisions.md` before doing anything else,
    unless they already have answers. If the user resumes autopilot, follow "Autopilot"
    instead.
@@ -165,8 +172,9 @@ Under autopilot, "Autopilot" overrides these where it says so.
 - At the end of a session: set its status in `plan.md`, append an entry to `log.md` (what was
   done, commit hashes, what is left, anything surprising), check `docs.md` is up to date, then
   tell the user it is a good point to `/clear`. In a committed setup, commit and push those
-  updates first. A session that answers a pull request review does this once the pull
-  request is merged, and its `log.md` entry names the fix commits too.
+  updates first. A session that answers its own pull request's review writes them before it
+  asks the user to merge, naming the fix commits too: in a committed setup they go in the
+  branch's last push, since after the merge the session is on the main branch.
 - A session that stops partway (`simple-session`, "Do the work", its "Stop partway") can be
   split once the user says yes (record it in `decisions.md`). The work so far becomes this
   session and goes on to its report, review and commit. The rest becomes new sessions after

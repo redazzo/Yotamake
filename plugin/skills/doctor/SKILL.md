@@ -77,7 +77,8 @@ Each check gets one of three results:
      `/yotamake:setup`.
 
    On the same line, say whether `.github/workflows/review.yml` is there. It reviews pull
-   requests only once the repository has its secret, which this skill cannot see; its
+   requests only once the repository turns it on with a variable and a secret, which
+   this skill cannot see; its
    absence is not a warning.
 
 6. **Project facts.** Read `.claude/yotamake/project.conf` (one `key value` per line, `#`
