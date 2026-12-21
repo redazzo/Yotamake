@@ -7,6 +7,11 @@ status: current
 # ADR-0014: An opt-in workflow reviews each pull request, the author session answers it, and the user merges
 
 - **Status:** Accepted (2026-12-20)
+- **Rework, before release:** the live test of the workflow failed (2026-12-21), so the
+  template no longer ships `review.yml`. A script will run the review instead; this ADR is
+  rewritten for it before the merge
+  ([spec](../../.sessions/spec-pr-review-script.md)). Until then, read the workflow parts
+  below as replaced.
 - **Date:** 2026-12-20
 - **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md) (the workflow

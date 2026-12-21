@@ -83,6 +83,14 @@ from a script instead (2026-12-21).
     request comment: a one-line verdict first, then the points, most important first. If you
     find nothing, say so in one line."
   - `review-spike` #4 now has the 5 probe comments; A3's run will add to them.
+- Task 4 split in two sessions (user, 2026-12-21). **Session A (removal): done**
+  (`review.yml`, its installer step and test, upgrades entry, inventory and site rows, setup
+  and doctor lines, README and CHANGELOG text, the skip line; a status note on ADR-0014).
+  The installer test now checks `check.yml` the same way. **Session B (script)** also
+  rewrites these, left by A: README "Review" paragraph, `pr-review.md`, `upgrades.md` 0.43.0
+  line entry, template `CLAUDE.md` line, the CHANGELOG 0.43.0 bullet ("waits for that
+  review"), the glossary's review-loop entry, the backlog entries "Two reviews" and "Switch
+  this repository to pull requests", ADR-0014 (drop the rework note), the record.
 4. **Rework session** (`yotamake:simple-session`, on the assigned branch):
    - Commit 1, removal: `plugin/template/.github/workflows/review.yml`, its installer next
      step and `test-install.sh` case, its `upgrades.md` entry, inventory and site rows,

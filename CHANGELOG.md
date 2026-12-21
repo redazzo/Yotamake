@@ -8,10 +8,6 @@ how a release closes it.
 
 ## 0.43.0 — 2026-12-20
 
-- New installs and refreshes get `.github/workflows/review.yml`: it reviews each pull
-  request with a pinned model and effort once the repository turns it on: the variable `PR_REVIEW` set to `on`, and a
-  secret (ADR-0014).
-  It is project-owned; list it in `.claude/yotamake/skip` to leave it out.
 - A new `CLAUDE.md` line, `Pull request review:` in **Branching and releases**, turns on the
   review loop: with `review workflow`, a session that opens a pull request waits for that
   review, answers every finding with a fix or a reply, pushes after your yes, then posts

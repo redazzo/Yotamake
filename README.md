@@ -53,14 +53,6 @@ session it adds a few lines to Claude's context (the branch and whether it is th
 branch, any active multi-session effort and its next session, and the rule that every change
 runs as a session), so the method holds even when a skill does not fire.
 
-**Pull request review (optional).** The installer also copies `.github/workflows/review.yml`,
-which reviews each pull request with the model and effort named in it. It does nothing until
-you turn it on as its header says: the repository variable `PR_REVIEW` set to `on`, and a
-secret. It also needs the Claude GitHub App to post its comments. The
-installer's next steps point to it. To have Claude answer that review, set
-`Pull request review: review workflow` in `CLAUDE.md` (see Review, below). To leave the file
-out, list it in the skip file and delete it.
-
 **Lite mode.** For a small repo that does not want the docs system (ADRs, records, backlog),
 run `install.sh <repo> --lite`, or ask `/yotamake:setup` for lite mode. It installs
 `CLAUDE.md`, `scripts/check`, the pre-commit hook, the hook config and settings, but nothing
@@ -185,7 +177,6 @@ CLAUDE.md                       facts the skills read, by section name
 scripts/check                   the one gate: skills, the pre-commit hook and CI all run it
 .githooks/pre-commit            runs scripts/check --staged (fast checks only)
 .github/workflows/check.yml     runs scripts/check --all
-.github/workflows/review.yml    reviews each pull request; off until turned on
 .claude/settings.json           enables the plugin; "ask" rules for merge, push, …;
                                 SessionStart hooks that run the two scripts below
 .claude/yotamake/

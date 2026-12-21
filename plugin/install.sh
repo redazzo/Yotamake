@@ -6,8 +6,8 @@
 # The method (skills, hooks, output style) comes from the yotamake plugin. This
 # script installs the files each repository keeps for itself, from template/:
 #
-#   Project-owned  CLAUDE.md, scripts/check, docs/, .claude/yotamake/*.conf, the CI and
-#                  pull request review workflows.
+#   Project-owned  CLAUDE.md, scripts/check, docs/, .claude/yotamake/*.conf, the CI
+#                  workflow.
 #                  Copied only when missing (--force overwrites). Yours to edit.
 #   Harness-owned  scripts/docs/*.mjs, .githooks/pre-commit, .claude/yotamake/version,
 #                  .claude/yotamake/set-hooks-path.sh, .claude/yotamake/session-context.sh.
@@ -250,8 +250,6 @@ for f in CLAUDE.md scripts/check; do is_optout "$f" || fill+="${fill:+ and }$f";
 [[ -n "$fill" ]] && steps+=("Fill in every FILL IN comment in $fill.")
 is_optout .github/workflows/check.yml ||
     steps+=("Add your toolchain setup to .github/workflows/check.yml (or delete it).")
-is_optout .github/workflows/review.yml ||
-    steps+=("Optional: to review each pull request, set up what the header of .github/workflows/review.yml names (or delete it).")
 is_optout .claude/yotamake/post-edit-checks.conf ||
     steps+=("Uncomment the lines in .claude/yotamake/post-edit-checks.conf that fit the project.")
 steps+=("Run: scripts/check --all")

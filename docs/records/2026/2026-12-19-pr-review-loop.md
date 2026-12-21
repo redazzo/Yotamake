@@ -6,8 +6,8 @@ status: current
 
 # Pull request review loop
 
-**Date:** 2026-12-19 to 2026-12-20 · **Status:** open: the live spike (S3b) runs before the
-merge · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
+**Date:** 2026-12-19 to 2026-12-20 · **Status:** open: the live spike (S3b) failed, and a
+script replaces the workflow `review.yml` before the merge · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
 [ADR-0015](../../decisions/0015-commit-gate-and-pr-review-fixes.md).
 
 A project that works through pull requests got no review from the harness once the pull
@@ -16,9 +16,7 @@ pull request to be reviewed by a pinned model at high effort, answered by the se
 opened it, and merged by the user. It ran as a multi-session effort (S0 to S6) on autopilot,
 with each session's commits on the assigned branch `claude/eloquent-hopper-0ifgug`.
 
-How it works now: [`plugin/reference/pr-review.md`](../../../plugin/reference/pr-review.md)
-(the author session's side), the header of
-[`review.yml`](../../../plugin/template/.github/workflows/review.yml) (the workflow), and
+How it works now: [`plugin/reference/pr-review.md`](../../../plugin/reference/pr-review.md) and
 [README.md](../../../README.md), "Install" and "Review". This record holds what was built,
 in what order, and what was decided on the way.
 
@@ -134,4 +132,4 @@ The review of pull request #4 (2026-12-21) changed, with the user's answers:
 - An eval case for the loop — [backlog entry](../../backlog.md#an-eval-case-for-the-review-loop)
 - Switching this repository to pull requests — [backlog entry](../../backlog.md#switch-this-repository-to-pull-requests)
 - The cost of two reviews per change — [backlog entry](../../backlog.md#measure-the-cost-of-two-reviews-per-change)
-- A YAML lint for template workflows — [backlog entry](../../backlog.md#a-yaml-lint-for-template-workflows)
+- A YAML lint for template workflows — [backlog entry](../../backlog.md#a-yaml-lint-for-the-template-workflow)

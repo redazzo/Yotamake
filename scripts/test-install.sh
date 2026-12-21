@@ -228,23 +228,23 @@ installer_hooks_path_notes() {
     ! grep -q 'core.hooksPath' <<<"$("$plugin/install.sh" "$r")"
 }
 
-# review.yml is project-owned, like check.yml: copied with a next step that points to
-# its header, also by --lite; kept when changed; neither copied nor named when skip lists it.
-review_workflow_copied_once() {
-    local r=$tmp/review f=.github/workflows/review.yml out
+# check.yml is project-owned: copied with its next step, also by --lite; kept when changed;
+# neither copied nor named when skip lists it.
+check_workflow_copied_once() {
+    local r=$tmp/ci f=.github/workflows/check.yml out
     git init -q -b main "$r"
     out=$("$plugin/install.sh" "$r")
     cmp -s "$plugin/template/$f" "$r/$f"
-    grep -q 'header of .github/workflows/review.yml' <<<"$out"
+    grep -q "toolchain setup to $f" <<<"$out"
     test -e "$lite/$f"
     echo '# ours' >> "$r/$f"
     "$plugin/install.sh" "$r" >/dev/null
     grep -qx '# ours' "$r/$f"
-    r=$tmp/review-skip && git init -q -b main "$r" && mkdir -p "$r/.claude/yotamake"
+    r=$tmp/ci-skip && git init -q -b main "$r" && mkdir -p "$r/.claude/yotamake"
     echo "$f" > "$r/.claude/yotamake/skip"
     out=$("$plugin/install.sh" "$r")
     test ! -e "$r/$f"
-    ! grep -q 'header of .github/workflows/review.yml' <<<"$out"
+    ! grep -q "toolchain setup to $f" <<<"$out"
 }
 
 export GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1
@@ -268,7 +268,7 @@ step "a skipped hooks-path script leaves only its hook entry out" \
 step "a skipped session-context script leaves only its hook entry out" \
     skipped_script_leaves_only_its_hook_out session-context.sh set-hooks-path.sh
 step "the installer's hooks-path notes are unchanged" installer_hooks_path_notes
-step "review.yml is copied once, kept when changed, and left out when skipped" \
-    review_workflow_copied_once
+step "check.yml is copied once, kept when changed, and left out when skipped" \
+    check_workflow_copied_once
 
 exit $failed
