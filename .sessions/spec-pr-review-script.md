@@ -1,0 +1,87 @@
+# Spec: the pull request review runs from a script, not CI
+
+Written 2026-12-21 as a handoff before a `/clear`. Branch `claude/eloquent-hopper-0ifgug`,
+draft pull request https://github.com/redazzo/Yotamake/pull/4 (version 0.43.0, unreleased).
+
+## Why
+
+The live test of `review.yml` (S3b, on the private repository `redazzo/review-spike`) failed:
+three paid runs ended green and posted nothing. Claude's shell could not start on the runner
+(the env scrub required a sandbox, and `socat` was missing), the action hid the reason, and a
+failed review looked like a pass. Most open questions were about the action's parts (sandbox,
+App token rights, bot-actor check). The user chose to drop the CI workflow and run the review
+from a script instead (2026-12-21).
+
+## Decisions (user, 2026-12-21)
+
+- **A bash script, with a few lines of Node for JSON.** No Python, no `jq`: CLAUDE.md,
+  Constraints, allows only bash, git and Node 18+.
+- **Harness-owned**, so fixes reach users on refresh: `.claude/yotamake/pr-review.sh
+  <pr-number> [--final]`, installed by `install.sh` like the other harness-owned scripts.
+- **The pin lives in the project:** the CLAUDE.md line `Pull request review:` gives the model
+  and effort (for example `claude-fable-5-2, high`; `none` turns it off), copied into
+  `.claude/yotamake/project.conf` as other hook facts are (ADR-0008). The plugin stays generic.
+- **Two fresh `claude -p` runs**, each with `--model` and `--effort` from the pin and only the
+  tools it needs:
+  1. code review: `/code-review <effort> --comment <pr>` (inline comments);
+  2. broad review: a fixed prompt; Claude returns text and the script posts it as the
+     summary comment with `gh`. With `--final`, the script passes in the threads and replies
+     from owners, members, collaborators and bots only, and marks the summary as the final
+     review.
+- **Fails loudly:** non-zero exit if a run fails, posts nothing, or ran another model than
+  the pin.
+- **Who runs it:** the author session, after opening the pull request, in the background;
+  `pr-review.md` keeps the answering part. A person can run it on any pull request.
+- **Kept from the CI design:** at most two reviews (first, and one final after fixes that
+  answer the first), the user merges, `Review-skipped: pr-review` on fix commits (ADR-0015),
+  ask before deleting the branch, the multi-session and autopilot changes.
+
+## Tasks, in order
+
+1. **GitHub cleanup (user):** on `review-spike`, set `PR_REVIEW` off and delete the
+   `ANTHROPIC_API_KEY` secret. Check this is done before step 2.
+2. **Close `review-spike` pull requests A, B, C, E** (#1, #2, #3, #5); keep D (#4). Needs
+   `redazzo/review-spike` added to the session (`add_repo`, push access for comments). The
+   user said yes.
+3. **Probe** on `review-spike` pull request #4 (the planted `average` bug in `calc.js`),
+   from the cloud session (nested `claude` is signed in, OAuth). Costs a few dollars; the
+   user said yes. Settle:
+   - Q1: does `/code-review high --comment <pr>` work in `claude -p` and post inline
+     comments?
+   - Q2: does `--output-format json` name the model that ran, so the script can check it?
+   - Q3: does the broad-review prompt return text the script can post?
+   - which `--allowedTools` each run needs.
+   Write the results into this file before building.
+4. **Rework session** (`yotamake:simple-session`, on the assigned branch):
+   - Commit 1, removal: `plugin/template/.github/workflows/review.yml`, its installer next
+     step and `test-install.sh` case, its `upgrades.md` entry, inventory and site rows,
+     `setup` and `doctor` lines, `PR_REVIEW` text in README and CHANGELOG, the `review.yml`
+     line in this repository's `.claude/yotamake/skip`.
+   - Commit 2, the script: `pr-review.sh`, its `install.sh` entry (harness-owned) and a
+     `test-install.sh` case; the `Pull request review:` line's new value format in the
+     template CLAUDE.md, the eval fixture and this repository's CLAUDE.md (`none` here), and
+     `project.conf`; `pr-review.md`'s "Say what comes next" and "Read the review" for the
+     script (it posts; the session waits for it, no events needed); ADR-0014 rewritten in
+     place for the script (unmerged, so allowed); README, CHANGELOG, glossary, record,
+     site pages the check names; a `upgrades.md` entry only if a project-owned file
+     changes.
+   - Then `scripts/check`, the review, and ask before the push.
+5. **Pull request #4:** keep the review threads and replies. Post one comment saying the CI
+   approach was dropped after the spike, linking the issues, and what replaces it. Update
+   the description after the rework. The user resolves threads.
+6. **Delete this file** in the last commit before the merge.
+
+## Done when
+
+- A1: `install.sh` installs and refreshes `pr-review.sh`; with the CLAUDE.md line `none`,
+  the script exits 0 and does nothing (test in `test-install.sh`).
+- A2: the script reads model and effort from `project.conf` and passes both to every
+  `claude` run; it fails if a run used another model (probe Q2 decides how).
+- A3: on `review-spike` #4 the script posts inline comments and one summary; `--final`
+  posts one final review that sees the threads; a second `--final` refuses.
+- A4: a run that posts nothing exits non-zero.
+- A5: `review.yml` and every `PR_REVIEW` mention are gone from the branch;
+  `scripts/check` passes.
+
+Resume with: **"Read .sessions/spec-pr-review-script.md and continue from the first task
+not done."**
