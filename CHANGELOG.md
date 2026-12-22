@@ -6,6 +6,23 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.45.0 — 2026-12-23
+
+- New skill `status`: ask "how is the effort going?" or type `/yotamake:status` to see what
+  waits on you, each effort's sessions, the agents that ran, and the steps missing before a
+  commit in each worktree. It only reads (ADR-0017).
+- Ask it for the live page to see the same in your browser, kept up to date. The page is served
+  on your machine only. It stops when you ask, by itself after 30 minutes with no page in
+  view, or when the Claude Code session that started it ends.
+- The skill also gives you the command to run either view in a second terminal, for example
+  while autopilot is busy. Autopilot says how to follow the run when it starts.
+- To show agent runs, the plugin now logs each start and stop of an agent to `yotamake-runs` in
+  the repository's git directory: ids, agent type, worktree and time, and no conversation text.
+  No gate reads it (ADR-0016). Agents that ran before this release are not in it.
+- At session start, the next session of an effort is named correctly when an earlier status has
+  text after it, such as `` `done` (split) ``, or is `skipped`. Re-run `/yotamake:setup` in a
+  repository to get this fix.
+
 ## 0.44.0 — 2026-12-22
 
 - `simple-session` and `multi-session` read a new reference, `resolving-duplicates.md`, when

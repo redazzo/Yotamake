@@ -26,6 +26,7 @@ Skills:
 - `new-migration`: scaffold a timestamped migration file (manual: `/yotamake:new-migration`).
 - `setup`: install or refresh the per-repo files (manual: `/yotamake:setup`).
 - `doctor`: check the harness works in this repo, read-only (manual: `/yotamake:doctor`).
+- `status`: show where efforts, agents and gate steps stand, read-only; start the live page.
 - `drawio`: draw.io diagrams.
 <!-- /inventory -->
 
@@ -37,7 +38,7 @@ Hooks:
 - `pre-bash-git.sh`: blocks --no-verify, git commit on the main branch, and a commit before the check and review.
 - `post-edit-check.sh`: runs a fast per-file check after each edit.
 - `post-edit-mark.sh`: logs each edit (code or doc) for the step evaluator.
-- `record-event.sh`: logs review skill calls and user prompts for the step evaluator.
+- `record-event.sh`: logs review skill calls and user prompts for the step evaluator, and agent starts and stops.
 - `stop-check-ran.sh`: blocks the end of a turn once when scripts/check has not passed since.
 - `session-upgrades.sh`: at session start, tells Claude when the repo's harness is older than the plugin.
 - `lib.sh`: shared by the hooks: reads the hook input and project.conf, finds the gate files.

@@ -226,9 +226,18 @@ unset CLAUDE_PROJECT_DIR
 #   allow:<action>      the evaluator lets the action through
 #   refuse:<action>=<s> it names the missing steps <s> (a comma list)
 # A step ending in +agent comes from a subagent (agent_id set; A8).
+# Each sequence also runs a second time, in the background, with an agent start or stop
+# logged before every step: the decisions must be the same (ADR-0016). wait_seqs collects those.
 steps_mjs=$hooks/steps.mjs
+seq_pids=()
 seq() {
-    local name=$1 r step agent extra out action want msg="" n=0 f; shift
+    run_seq "" "$@"
+    ( failed=0; run_seq runs "$@"; exit $failed ) &
+    seq_pids+=($!)
+}
+wait_seqs() { local p; for p in "${seq_pids[@]}"; do wait "$p" || failed=1; done; }
+run_seq() {
+    local runs=$1 name=$2${1:+ (with run events)} r step agent extra out action want msg="" n=0 f; shift 2
     r=$(mktemp -d "$tmp/seq.XXXX")
     git init -q -b main "$r" && mkdir -p "$r/scripts"
     printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$r/scripts/check"
@@ -239,6 +248,11 @@ seq() {
         [[ $step == *+agent ]] && { agent=a1; step=${step%+agent}; }
         sj() { printf '{"session_id":"s1","cwd":"%s"%s%s}' "$r" \
             "${agent:+,\"agent_id\":\"$agent\",\"agent_type\":\"general-purpose\"}" "$1"; }
+        if [[ -n $runs ]]; then
+            f=SubagentStart; ((n % 2)) || f=SubagentStop
+            printf '{"session_id":"s1","cwd":"%s","agent_id":"r1","agent_type":"Explore","hook_event_name":"%s"}' "$r" $f |
+                bash "$hooks/record-event.sh" run
+        fi
         case $step in
             edit|edit:*) f=src/a.js; [[ $step == edit:* ]] && f=${step#edit:}
                 mkdir -p "$(dirname "$r/$f")" && echo "$n" >> "$r/$f"
@@ -268,6 +282,8 @@ seq() {
             *) echo "FAIL seq '$name': unknown step $step"; failed=1 ;;
         esac
     done
+    [[ -z $runs || $(wc -l < "$r/.git/yotamake-runs") -eq $n ]] ||
+        { echo "FAIL seq '$name': not every run event was logged"; failed=1; }
 }
 seq "check after edit" edit refuse:commit=check,simplify,code-review refuse:stop=check \
     check allow:stop refuse:commit=simplify,code-review review:simplify review:code-review allow:commit
@@ -300,16 +316,23 @@ seq "a subagent's edit and review count for the commit, not the stop" prompt edi
 seq "no events: nothing to decide" allow:commit allow:stop
 seq "an unreadable log lets everything through" edit corrupt allow:commit allow:stop
 seq "no merge base lets the commit through" prompt edit check nobase allow:commit
+wait_seqs
 # Unreadable input: record and decide print nothing, exit 0 and write no log.
 s=$(mktemp -d "$tmp/seq.XXXX") && git init -q "$s" && mkdir "$s/scripts" &&
     printf 'yotamake-check-passed\n' > "$s/scripts/check"
-for args in "record edit" "record review" "record prompt" "decide stop" "decide commit" "decide nothing" "nothing"; do
+for args in "record edit" "record review" "record prompt" "record run" "decide stop" "decide commit" "decide nothing" "nothing"; do
     out=$(cd "$s" && printf 'not json' | node "$steps_mjs" $args 2>&1); st=$?
     [[ $st -eq 0 && -z "$out" ]] || { echo "FAIL steps.mjs $args on bad input: status $st, output '$out'"; failed=1; }
 done
-[[ -e "$s/.git/yotamake-events" ]] && { echo "FAIL steps.mjs wrote events from bad input"; failed=1; }
+[[ -e "$s/.git/yotamake-events" || -e "$s/.git/yotamake-runs" ]] && { echo "FAIL steps.mjs wrote events from bad input"; failed=1; }
 out=$(cd "$s" && printf '{"session_id":"s1","prompt":"x"}' | node "$steps_mjs" record prompt && cat .git/yotamake-events)
 grep -q '"event":"prompt"' <<<"$out" || { echo "FAIL steps.mjs record prompt without cwd: '$out'"; failed=1; }
+# The status view imports it: that runs nothing, whatever the process's first argument is.
+for arg in "" "/no/such/path"; do
+    out=$(MJS=$steps_mjs node --input-type=module -e 'const path = process.env.MJS;
+if (typeof (await import(path)).judge !== "function") console.log("no export");' ${arg:+"$arg"} 2>&1 < /dev/null) && [[ -z "$out" ]] ||
+        { echo "FAIL importing steps.mjs with first argument '$arg': '$(head -c 300 <<<"$out")'"; failed=1; }
+done
 # The docs classifier: the default rule and project.conf globs.
 out=$(STEPS_MJS=$steps_mjs node --input-type=module -e '
 const { isDoc } = await import("file://" + process.env.STEPS_MJS);
@@ -338,6 +361,96 @@ s=$(mktemp -d "$tmp/seq.XXXX") && git init -q "$s" && mkdir "$s/scripts" &&
 out=$(printf '{"session_id":"s1","cwd":"%s","prompt":"x"}' "$s" | bash "$hooks/record-event.sh" prompt 2>&1); st=$?
 [[ $st -eq 0 && -z "$out" && ! -e "$s/.git/yotamake-events" ]] ||
     { echo "FAIL record-event.sh with no events log: status $st, output '$out'"; failed=1; }
+
+# --- record-event.sh run: the run log (ADR-0016; spec A1, A2) ----------------------
+rl=$tmp/run-log rw=$tmp/run-log-wt
+git init -q -b main "$rl" && mkdir -p "$rl/scripts" "$rl/sub"
+printf '# yotamake-check-passed\n' > "$rl/scripts/check"
+git -C "$rl" add -A && git -C "$rl" -c user.name=t -c user.email=t@t commit -q -m init
+git -C "$rl" worktree add -q --detach "$rw"
+runs=$rl/.git/yotamake-runs
+# rl_run <event> <cwd> [more JSON fields]: a hook call; it must exit 0 and print nothing.
+rl_run() {
+    local out st
+    out=$(printf '{"session_id":"s1","cwd":"%s","hook_event_name":"%s"%s}' "$2" "$1" "${3:-}" |
+        bash "$hooks/record-event.sh" run 2>&1); st=$?
+    [[ $st -eq 0 && -z "$out" ]] || { echo "FAIL record-event.sh run ($1 $2): status $st, output '$out'"; failed=1; }
+}
+# rl_expect <name> <lines>: the whole log, with each valid time as T.
+rl_expect() {
+    local got
+    got=$(sed -E 's/"t":"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z"/"t":"T"/' "$runs" 2>/dev/null)
+    [[ "$got" == "$2" ]] || { echo "FAIL run log, $1: got '$got'"; failed=1; }
+}
+ag=',"agent_id":"a1","agent_type":"Explore"'
+task_stop() { printf ',"tool_name":"TaskStop","tool_input":{"task_id":"%s"},"tool_response":{"task_id":"%s","task_type":"%s"}%s' "$1" "$1" "$2" "${3:-}"; }
+start_line='{"event":"start","t":"T","session":"s1","agent":"a1","type":"Explore","worktree":"'$rl'"}'
+stop_line=${start_line/start/stop}
+# A start and a stop, from a subfolder too; no conversation text is kept.
+rl_run SubagentStart "$rl/sub" "$ag"
+rl_run SubagentStop "$rl" "$ag"',"last_assistant_message":"secret \"cwd\":\"/x\"","agent_transcript_path":"/t/secret"'
+want=$start_line$'\n'$stop_line
+rl_expect "start and stop" "$want"
+# From a linked worktree: the same log, naming that worktree.
+rl_run SubagentStart "$rw" "$ag"
+want+=$'\n'${start_line/"$rl"/$rw}
+rl_expect "linked worktree" "$want"
+# TaskStop: the agent stopped, not the one that called it.
+rl_run PostToolUse "$rl" "$(task_stop b2 local_agent ',"agent_id":"a1","agent_type":"Explore"')"
+want+=$'\n''{"event":"stop","t":"T","session":"s1","agent":"b2","worktree":"'$rl'"}'
+rl_expect "TaskStop of an agent" "$want"
+# Not a run: another kind of task (one whose text names an agent too), no agent id, other events.
+rl_run PostToolUse "$rl" "$(task_stop b3 local_bash)"
+rl_run PostToolUse "$rl" "$(task_stop b3 local_bash ',"note":"local_agent SubagentStop"')"
+rl_run PostToolUse "$rl" ',"tool_name":"TaskStop","tool_response":"local_agent"'
+rl_run PostToolUse "$rl" ',"tool_name":"Agent","tool_response":{"task_id":"b3","task_type":"local_agent"}'
+rl_run SubagentStart "$rl"
+rl_run SubagentStart "$rl" ',"agent_id":{"x":1}'
+rl_run Stop "$rl" "$ag"',"note":"SubagentStop"'
+rl_expect "events that are not runs" "$want"
+# The worktree is gone when its agent stops: the project directory's repository gets the stop.
+CLAUDE_PROJECT_DIR=$rl rl_run SubagentStop "$tmp/no-such-worktree" "$ag"
+want+=$'\n'$stop_line
+rl_expect "a stop from a removed worktree" "$want"
+[[ -e "$rl/.git/yotamake-events" ]] && { echo "FAIL a run event went to yotamake-events"; failed=1; }
+# No stamp in scripts/check: no log, by the shell check and by steps.mjs.
+s=$(mktemp -d "$tmp/seq.XXXX") && git init -q "$s"
+rl_run SubagentStart "$s" "$ag"
+printf '{"cwd":"%s","hook_event_name":"SubagentStart"%s}' "$s" "$ag" | node "$steps_mjs" record run
+rl_run SubagentStart "$tmp" "$ag"                             # not in a repository
+[[ -e "$s/.git/yotamake-runs" ]] && { echo "FAIL a run was logged in a repository without the stamp"; failed=1; }
+# rl_parallel <prefix>: 24 agents start at the same moment.
+rl_parallel() {
+    local i pids=()
+    for ((i = 0; i < 24; i++)); do rl_run SubagentStart "$rl" ",\"agent_id\":\"$1$i\"" & pids+=($!); done
+    wait "${pids[@]}"
+}
+# rl_whole <name> <old lines> <prefix>: over both files, every line parses, and each old line
+# and each of the 24 starts is there once.
+rl_whole() {
+    node -e '
+const fs = require("fs"), [, f, old, prefix] = process.argv;
+const read = (p) => { try { return fs.readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
+const all = [...read(f + ".1"), ...read(f)].map((e) => e.agent).sort();
+const want = [...Array(+old).fill("old"), ...Array.from({ length: 24 }, (_, i) => prefix + i)].sort();
+if (all.join() !== want.join()) { console.log(`${all.length} lines, want ${want.length}`); process.exit(1); }
+' "$runs" "$2" "$3" 2>&1 || { echo "FAIL run log, $1"; failed=1; }
+}
+rm "$runs"; rl_parallel p
+rl_whole "parallel starts" 0 p
+# The same while the log passes its size limit: a rotation loses and splits no line.
+fill() { node -e 'const l = JSON.stringify({ event: "start", agent: "old", pad: "x".repeat(970) }) + "\n"; process.stdout.write(l.repeat(+process.argv[1]))' "$1"; }
+old=$((512 * 1024 / $(fill 1 | wc -c)))
+fill $old > "$runs"; rl_parallel q
+rl_whole "parallel starts during a rotation" $old q
+[[ -s "$runs.1" && ! -e "$runs.lock" ]] || { echo "FAIL the full run log was not rotated, or its lock was left"; failed=1; }
+# A lock left by a dead process: the run is still logged, and the event after it rotates.
+rm "$runs.1"; fill $((old + 1)) > "$runs"; touch -t 202001010000 "$runs.lock"
+rl_run SubagentStart "$rl" "$ag"
+[[ ! -e "$runs.1" && ! -e "$runs.lock" && $(wc -l < "$runs") -eq $((old + 2)) ]] ||
+    { echo "FAIL run log with a stale lock"; failed=1; }
+rl_run SubagentStop "$rl" "$ag"
+[[ $(wc -l < "$runs.1") -eq $((old + 3)) && ! -e "$runs" ]] || { echo "FAIL the run log did not rotate after a stale lock"; failed=1; }
 
 # --- pre-bash-git.sh: the commit gate (ADR-0015; spec A1-A4, A9) -----------------
 cg=$tmp/commit-gate
@@ -516,6 +629,11 @@ printf '## S1 — Only — `done`\n' > "$c/.sessions/2026-01-02-b/plan.md"
 ctx_has "names an effort's next session" '^  \.scratchpad/2026-01-01-a: next is S2 — Second \(F2\)$'
 ctx_has "names a committed effort that is all done" '^  \.sessions/2026-01-02-b: every session is done'
 ctx_lacks "skips a folder without plan.md" 'no-plan'
+mkdir "$c/.scratchpad/2026-01-03-c"
+printf '## S1 — A — `done` (split: S1a done, S1b below)\n## S2 — B — `skipped`\n## S3 — C — `in progress` (since Monday)\n' \
+    > "$c/.scratchpad/2026-01-03-c/plan.md"
+ctx_has "reads a status with text after it, and skipped" '^  \.scratchpad/2026-01-03-c: next is S3 — C$'
+rm -r "$c/.scratchpad/2026-01-03-c"
 for i in 1 2 3 4 5 6 7; do mkdir -p "$c/.scratchpad/x$i" && cp "$c/.sessions/2026-01-02-b/plan.md" "$c/.scratchpad/x$i/"; done
 lines=$(cd "$c/sub" && bash "$scx" | wc -l)
 [[ $lines -le 10 ]] || { echo "FAIL session-context.sh prints $lines lines with many efforts"; failed=1; }
@@ -616,7 +734,9 @@ const has = (ev, hook, tool) => (h[ev] || []).some((e) =>
     (e.matcher === undefined || new RegExp("^(" + e.matcher + ")$").test(tool)) &&
     e.hooks.some((k) => k.command.includes(hook)));
 const want = [["PreToolUse", "pre-edit-protect.sh", "Read"], ["PreToolUse", "record-event.sh\" review", "Skill"],
-    ["UserPromptExpansion", "record-event.sh\" review"], ["UserPromptSubmit", "record-event.sh\" prompt"]];
+    ["UserPromptExpansion", "record-event.sh\" review"], ["UserPromptSubmit", "record-event.sh\" prompt"],
+    ["SubagentStart", "record-event.sh\" run"], ["SubagentStop", "record-event.sh\" run"],
+    ["PostToolUse", "record-event.sh\" run", "TaskStop"]];
 for (const t of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) {
     for (const k of ["pre-edit-protect.sh", "pre-edit-main-branch.sh"]) want.push(["PreToolUse", k, t]);
     for (const k of ["post-edit-check.sh", "post-edit-mark.sh"]) want.push(["PostToolUse", k, t]);
@@ -627,7 +747,7 @@ process.exit(miss.length ? 1 : 0);' "$hooks/hooks.json" || failed=1
 
 # --- Every hook lets the edit through when it cannot read the tool call ---------
 for hook in pre-edit-protect.sh pre-edit-main-branch.sh pre-bash-git.sh post-edit-check.sh post-edit-mark.sh stop-check-ran.sh \
-    "record-event.sh review" "record-event.sh prompt"; do  # steps.mjs: above
+    "record-event.sh review" "record-event.sh prompt" "record-event.sh run"; do  # steps.mjs: above
     echo 'not json' | bash "$hooks"/$hook >/dev/null 2>&1 ||
         { echo "FAIL $hook: unreadable input should exit 0"; failed=1; }
 done

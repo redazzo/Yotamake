@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-23
 owns: [open-work-register]
 ---
 
@@ -118,6 +118,58 @@ after the report"), and in "Do the work": changes after the report, review fixes
 go through step 3 before the edit, as any new code does. An eval case could plant a review
 comment whose obvious fix bypasses an owning module, and grade where the fix lands.
 
+## The size pause does not fit local autopilot
+
+**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
+**Next review date:** 2027-01-22 · **Added:** 2026-12-22 · **Trigger to act:** fired on
+2026-12-22 (below); act on the next change to `autopilot.md` or to how sessions are sized.
+
+Under autopilot a session that passes the `Session size` limit pauses and asks the user. In the
+[agent run status effort](./records/2026/2026-12-22-agent-run-status.md) S3 (about 900 changed
+lines) and S4 (about 630) both paused at the 400-line limit. Each time the only split on offer
+was code from its own tests and docs, and the user said to finish as one session. In the local setup
+sessions are not reviewed, committed or reverted alone
+([ADR-0012](./decisions/0012-autopilot-one-commit-per-effort.md)), so the pause gains little.
+Of the last 60 merges into main, 8 changed more than 400 lines (counted 2026-12-22).
+
+Proposal:
+
+- S0 estimates each session's lines, so approving the plan approves the sizes.
+- Under local autopilot, size alone is logged. It pauses only past about twice the estimate.
+- Code is never split from its tests.
+- The limit of 400 stays for sessions reviewed one at a time, and for committed setups.
+
+Open question: a limit for the whole effort, since its one review reads the whole diff. This
+needs a new ADR superseding
+[ADR-0011](./decisions/0011-session-sized-by-review-revert-and-decisions.md), which has two
+amendments already. "The size check can misjudge a change" is about how good the signals and the
+default limit are; this entry is about what autopilot does when one fires.
+
+## Make the final pull request review optional
+
+**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
+**Next review date:** 2027-01-23 · **Added:** 2026-12-23 · **Trigger to act:** fired on 2026-12-23
+(below).
+
+With the review loop on, any pushed fix brings one final review of the whole pull request
+(`plugin/reference/pr-review.md`, "Merge, or one final review"). On #5 the first review cost
+$13.42 on about 2,200 lines. Its fixes were 94 lines, most of them docs and tests, and a final
+review would probably have cost about the same. The user skipped it.
+
+Make it depend on the fixes, by three things:
+
+- **Complexity:** do they change logic, a gate, an interface or anything about security, or only docs,
+  tests and wording?
+- **Size:** how many changed lines, beside the pull request itself.
+- **Testing:** does each fix have a test that failed first, and do all checks pass?
+
+The session rates the three in a line each, recommends running or skipping the final review with its
+likely cost, and the user decides. A skip is written on the pull request. Also consider a final
+review that reads only the fixes, which would cost less. This changes ADR-0014, which says that a
+pushed fix is followed by the final review, and ADR-0015 leans on that for the `pr-review`
+trailer. Settle first whether that needs a new ADR (`docs/decisions/README.md`, "Supersede or
+amend"). See also "Measure the cost of two reviews per change".
+
 ## LLM judges fail case 23 on text that meets them
 
 **Priority: Medium** · **Category:** Evals · **Status:** Blocked ·
@@ -211,6 +263,11 @@ the cost before trimming either. Compare, over those pull requests, the cost and
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on.
 
+First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
+the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
+in-session review had fixed two defects. The most useful was an old copy of an effort shown as
+the current one, which the in-session review missed.
+
 ## Switch this repository to pull requests
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
@@ -270,6 +327,54 @@ The review of the worktree fix (0.22.1) found that `stop-check-ran.sh` finds tre
 of this one, still gets past the gate. Closing it would need a per-session list of edited
 roots kept outside any one repository. A second gap it found, two sessions editing one tree,
 closed with the events log (ADR-0015): each event names its session.
+
+## Trimming the events log can lose an event
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** a gate misses an
+edit or a review while `yotamake-events` is near 512 KB, or the next change to `append` in
+`plugin/hooks/steps.mjs`.
+
+Past 512 KB, `append` reads the events log, drops the older half and writes the rest back. An
+event that another process adds in between is lost, so an edit or a review could go missing when
+agents work in parallel. Found by reading, not seen. The same method lost lines in a test of the run
+log, which now rotates by rename (`appendRun`). The gates read the whole events log, so a rename
+alone would not do here: they would have to read both files, or `append` needs a lock.
+
+## An agent that is interrupted or fails may show as running
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status view shows an
+agent as `running` that has ended, or the next paid probe of the hooks.
+
+From the pull request review of the status view (#5). The probe behind ADR-0016 did not try an agent
+the user interrupts, one that fails, or a session that crashes. If no `SubagentStop` fires, the
+run shows as `running` until its Claude session is gone, and without `claude agents --json`
+until the log rotates. Probe these cases as S1 of that effort did, then record the stop another
+way or show the run's age as a warning.
+
+## Try the scripts on macOS
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** a Mac is at hand, CI gets a
+macOS runner, or a macOS user reports a fault.
+
+The Constraints promise macOS, but CI runs on Ubuntu only. Try first the `awk` in
+`session-context.sh`, which runs at each session start in every installed repository, then
+`scripts/check --all`.
+
+## No check runs the status page's script
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status page
+shows something wrong while the `status` check passes, or the next change to the script in
+`plugin/status/page.html`.
+
+`scripts/test-status.sh` checks that the script parses and has no `innerHTML`, and tests the data
+it asks for. It does not run the script, so a fault in drawing or updating the page shows only to a
+person. It was driven by hand in headless Chromium, and looked at in Firefox and Chrome. The
+Constraints allow only bash, git and Node, so a check could run the script in Node on a small fake
+DOM, or use Chromium where it is installed and skip with a note where it is not.
 
 ## Two clashes `scripts/check` misses after a merge
 
@@ -384,6 +489,11 @@ paths.
 - `simple-session`'s pull-request path has no eval case.
 - `doctor` has no eval case. A fixture with `core.hooksPath` unset and `FILL IN` left in
   `CLAUDE.md` could check that it names both and edits nothing.
+- `status` has no eval case. One could ask "how is the effort going?" in a repository with an effort,
+  and check that Claude runs the status command and starts neither the page nor a session. A
+  second could ask for "git status" and check that the skill does not fire. The first needs
+  `git` (see "Eval sandbox denies `git`"). In four live runs (2026-12-22) the skill fired where the
+  session-start hook had named the effort; without that hook, Haiku ran `git status` instead.
 - `setup`'s install step has no eval case (the eval sandbox keeps `.claude/` read-only).
   `scripts/test-install.sh` covers `install.sh` itself.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
@@ -442,7 +552,8 @@ plus other code, and so on) are gone. A session is now sized by review, revert a
 decisions, against the `Session size` line
 ([ADR-0011](./decisions/0011-session-sized-by-review-revert-and-decisions.md)). The signals
 are still a judgment. A session report now gives the estimate beside the real size (not for
-trivial changes). Keep collecting misjudged cases, and tune the default limit or
+trivial changes). What autopilot does when the limit is passed is in "The size pause does not fit
+local autopilot". Keep collecting misjudged cases, and tune the default limit or
 the signals from them. Case 03 covers the too-big path, and case 24 a change the old tests wrongly called too big.
 
 ## Size warning hook

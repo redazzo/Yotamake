@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status</title>
+<style>
+/* The colours of site/style.css; this page loads nothing. */
+:root {
+  --bg: #f7f5f0; --surface: #fff; --surface-2: #efece4; --ink: #1c1b18; --muted: #5d5a52; --line: #dcd7cb;
+  --accent: #b23a0a; --accent-soft: #fbe6d9; --pass: #166534; --fail: #b91c1c;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151412; --surface: #1d1c19; --surface-2: #262420; --ink: #ece8de; --muted: #a39e93; --line: #34312b;
+    --accent: #fb923c; --accent-soft: #3a2416; --pass: #4ade80; --fail: #f87171;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: anywhere;
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+header, main { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 28px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+h2 { margin: 32px 0 10px; font-size: 18px; }
+h3 { margin: 0; padding: 12px 16px; font-size: 16px; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+.path, .id { font: 14px/1.6 var(--mono); }
+.path, .muted, .note { color: var(--muted); }
+.muted, .note { font-size: 14.5px; }
+#live { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+#live div { max-width: 900px; margin: 0 auto; padding: 8px 20px; font-size: 14.5px; }
+#live b { color: var(--pass); }
+#live.old { background: var(--accent-soft); border-color: var(--accent); }
+#live.old b { color: var(--accent); }
+main { padding-bottom: 48px; }
+main.old { filter: grayscale(1); }
+.card { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.card li { padding: 9px 16px; border-top: 1px solid var(--line); }
+.card > ul:first-child > li:first-child { border-top: 0; }
+.waits { border-color: var(--accent); border-left-width: 4px; }
+.row { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.session { grid-template-columns: 3em minmax(0, 1fr) auto; }
+.now { background: var(--accent-soft); box-shadow: inset 4px 0 var(--accent); }
+.now .title { font-weight: 650; }
+.tag { padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); font-size: 13.5px; white-space: nowrap; }
+.good { color: var(--pass); }
+.busy { color: var(--accent); border-color: currentColor; }
+.bad { color: var(--fail); border-color: currentColor; }
+@media (max-width: 560px) {
+  header, main, #live div { padding-left: 14px; padding-right: 14px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .session { grid-template-columns: 3em minmax(0, 1fr); }
+  .session .end { grid-column: 2; }
+  .row .tag { justify-self: start; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name">Status</h1>
+  <p class="path" id="root"></p>
+</header>
+<div id="live"><div><span role="status"><b id="state">Loading</b> <span id="why"></span></span> <span id="when"></span></div></div>
+<main id="main"><noscript>This page needs JavaScript. The status command prints the same as text.</noscript></main>
+<script>
+'use strict';
+// Draws what /data says (view.mjs), again and again. Text from the repository only ever
+// becomes text nodes and attribute values set here, never markup.
+const EVERY_MS = 2000;
+const LATE_MS = 5000;
+const GIVE_UP_MS = 30000;
+const $ = (id) => document.getElementById(id);
+
+// el(tag, attributes, ...children): an element. `key` names a row, so that patch can find it.
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (v) node.setAttribute(k === 'key' ? 'data-key' : k, v);
+  node.append(...children.flat().filter(Boolean));
+  return node;
+}
+
+// patch(old, now): makes the children of `old` like those of `now`, touching only what
+// differs and never moving a node, so scroll, focus and selected text stay.
+function patch(old, now) {
+  let at = old.firstChild;
+  for (const want of [...now.childNodes]) {
+    const key = want.dataset?.key;
+    let same = at;
+    while (same && (same.nodeName !== want.nodeName || same.dataset?.key !== key)) same = same.nextSibling;
+    if (!same) { old.insertBefore(want, at); continue; }
+    while (at !== same) { const gone = at; at = at.nextSibling; gone.remove(); }
+    at = same.nextSibling;
+    if (same.isEqualNode(want)) continue;
+    if (same.nodeType === Node.TEXT_NODE) { same.data = want.data; continue; }
+    for (const { name } of [...same.attributes]) if (!want.hasAttribute(name)) same.removeAttribute(name);
+    for (const { name, value } of want.attributes) if (same.getAttribute(name) !== value) same.setAttribute(name, value);
+    patch(same, want);
+  }
+  while (at) { const gone = at; at = at.nextSibling; gone.remove(); }
+}
+
+const tag = (text, tone) => el('span', { class: `tag ${tone ?? ''}` }, text);
+const notes = (lines) => lines.map((l) => el('li', { class: 'note', key: l }, l));
+const section = (id, title, ...children) => el('section', { key: id, 'aria-labelledby': id }, el('h2', { id }, title), ...children);
+const card = (...items) => el('div', { class: 'card' }, el('ul', null, ...items));
+
+function effort(e) {
+  return el('div', { class: 'card', key: e.folder },
+    el('h3', null, el('span', { class: 'id' }, e.folder), el('br'), el('span', { class: 'muted' }, e.summary)),
+    el('ul', null, e.sessions.map((s) => el('li', { class: `row session ${s.mark ? 'now' : ''}`, key: s.id, 'aria-current': s.mark && 'step' },
+      el('span', { class: 'id' }, s.id),
+      el('span', null, el('span', { class: 'title' }, s.title), s.note && el('span', { class: 'muted' }, ` ${s.note}`)),
+      el('span', { class: 'end' }, s.mark && el('strong', null, s.mark === 'now' ? 'Now ' : 'Next '), tag(s.status, s.tone)))),
+    notes(e.notes)));
+}
+
+function draw(v) {
+  const name = v.root.split('/').pop();
+  $('name').textContent = name;
+  $('root').textContent = v.root;
+  document.title = `${v.waiting.length ? `(${v.waiting.length}) ` : ''}${name} status`;
+  const waiting = v.waiting.map((w) => el('li', { key: `${w.what} ${w.where} ${w.text}` },
+    el('strong', null, w.what), w.where && el('span', { class: 'muted' }, ` (${w.where})`), el('br'), w.text));
+  patch($('main'), el('main', null,
+    section('waiting', 'Waiting on you', waiting.length
+      ? el('div', { class: 'card waits' }, el('ul', null, waiting)) : card(notes(['nothing']))),
+    section('efforts', 'Efforts', v.efforts.length ? v.efforts.map(effort) : card(notes(['none']))),
+    section('runs', 'Agent runs', card(v.runs.rows.map((r) => el('li', { class: 'row', key: `${r.agent} ${r.start}` },
+      tag(r.state, r.tone), el('span', null, `${r.type} `, el('span', { class: 'id' }, r.agent), r.notes.length ? el('span', { class: 'muted' }, ` ${r.notes.join(', ')}`) : null),
+      el('span', { class: 'muted' }, r.when))), notes(v.runs.notes))),
+    section('worktrees', 'Worktrees', card(v.worktrees.map((w) => el('li', { key: w.path },
+      el('strong', null, w.branch), w.current && ' (here)', ` ${w.files}`, el('p', { class: 'path' }, w.path), w.gate.map((l) => el('p', null, l)))))),
+    section('activity', 'Recent activity', card(v.activity.length ? v.activity.map((a) => el('li', { class: 'row', key: `${a.t} ${a.kind} ${a.text}` },
+      el('span', null, a.kind), el('span', { class: 'id' }, a.text ?? ''), el('span', { class: 'muted' }, a.when))) : notes(['none'])))));
+}
+
+// say(live, state, why): the line at the top. A screen reader announces the state and why,
+// and only when they change; the time changes with every answer.
+let shown = null;
+function say(live, state, why = '') {
+  for (const [id, text] of [['state', state], ['why', why]]) if ($(id).textContent !== text) $(id).textContent = text;
+  $('when').textContent = live ? `Updated ${shown.toLocaleTimeString()}` : shown ? `What you see is from ${shown.toLocaleString()}.` : '';
+  $('live').className = $('main').className = live ? '' : 'old';
+}
+
+async function ask() {
+  const late = setTimeout(() => say(false, 'Not live.', 'The server is slow to answer.'), LATE_MS);
+  try {
+    let res;
+    try { res = await fetch(`data${location.search}`, { signal: AbortSignal.timeout(GIVE_UP_MS) }); } catch (e) {
+      return say(false, 'Not live.', e.name === 'TimeoutError' ? 'The server does not answer.' : 'The server has stopped. Start it again in the terminal and open the new address.');
+    }
+    if (res.status === 403) return say(false, 'Not live.', 'This address is no longer valid. Open the one the command printed last.');
+    if (!res.ok) return say(false, 'Not live.', 'The server cannot read the repository.');
+    const v = await res.json();
+    shown = new Date(v.at);
+    draw(v);
+    say(true, 'Live.');
+  } catch (e) {
+    say(false, 'Not live.', `This page failed: ${e.message}`);
+  } finally { clearTimeout(late); }
+}
+
+// One request at a time. A hidden page does not ask, so a forgotten tab does not keep the
+// server up; it asks again as soon as it is seen.
+let timer = null;
+let asking = false;
+async function loop() {
+  clearTimeout(timer);
+  if (asking || document.hidden) return;
+  asking = true;
+  await ask();
+  asking = false;
+  timer = setTimeout(loop, EVERY_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !asking && shown) say(false, 'Updating.');
+  loop();
+});
+loop();
+</script>
+</body>
+</html>

@@ -49,6 +49,8 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0013](./0013-commit-gated-not-prompted.md) | `git commit` is gated by the hook, not prompted; other stop points keep their `ask` rules | Accepted |
 | [0014](./0014-pr-review-loop.md) | An opt-in script reviews each pull request, the author session answers it, and the user merges | Accepted |
 | [0015](./0015-commit-gate-and-pr-review-fixes.md) | A plugin hook refuses `git commit` until the check and the review are done, and a fix that answers a pull request review may skip the review | Accepted |
+| [0016](./0016-agent-run-log.md) | Hooks log each agent run in a file of its own, one per repository | Accepted |
+| [0017](./0017-local-status-view.md) | A read-only viewer on the user's own machine shows where the work stands | Accepted |
 
 ### Superseded and withdrawn
 

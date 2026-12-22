@@ -1,8 +1,8 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-20
-owns: [hooks, ask-rules]
+updated: 2026-12-22
+owns: [hooks, ask-rules, run-log]
 ---
 
 # Hooks
@@ -18,7 +18,8 @@ The plugin's hooks live in `plugin/hooks/`, registered in `hooks.json`. Some blo
 as it happens: an edit on the main branch, an edit or read of a protected file, a git command
 with `--no-verify`. Two gate a step: the `Stop` hook and the commit gate ask one step
 evaluator, `steps.mjs`, which reads the step order from `steps.json` and the session's event
-log (ADR-0015). Beside them, the repository's `.claude/settings.json` puts risky git commands
+log (ADR-0015). One only records: it logs each start and stop of an agent, for the status view
+(ADR-0016). Beside them, the repository's `.claude/settings.json` puts risky git commands
 under `ask` (not `git commit`, which the commit gate covers), and `.githooks/pre-commit` runs `scripts/check --staged`. A hook that cannot
 decide lets the action through.
 
@@ -26,6 +27,8 @@ decide lets the action through.
   Edit / Write ──► post-edit-mark ──►  yotamake-events  ◄── record-event (reviews, prompts)
   scripts/check passes ──────────────► yotamake-check-passed
   end of turn, git commit ──► steps.mjs (steps.json + events + stamp) ──► block or allow
+
+  agent starts, stops ──► record-event ──► yotamake-runs (no gate reads it)
 ```
 
 ## How it works
@@ -42,6 +45,32 @@ marked as one. The hook reads which files are docs from the `docs` globs in
 ([ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md)); without them it uses the
 default rule (files under `docs/`, and Markdown at the root other than `CLAUDE.md`). The log
 keeps only its newer half once it passes 512 KB.
+
+### The run log
+
+When an agent (a subagent) starts or stops, `record-event.sh run` adds one JSON line to
+`yotamake-runs` ([ADR-0016](../decisions/0016-agent-run-log.md)). The file is
+in the common git directory, which all worktrees share, so the runs of an isolated agent
+outlive its worktree. Like the other events, runs are logged only where `scripts/check`
+writes the stamp. No gate reads this log, so it cannot change what a gate decides.
+
+```json
+{"event":"start","t":"2026-12-22T09:15:02.123Z","session":"<session id>","agent":"<agent id>","type":"Explore","worktree":"/path/to/worktree"}
+{"event":"stop","t":"2026-12-22T09:17:40.456Z","session":"<session id>","agent":"<agent id>","type":"Explore","worktree":"/path/to/worktree"}
+```
+
+- **What writes a line:** `SubagentStart` writes a `start`, and `SubagentStop` a `stop`. An
+  agent stopped with the `TaskStop` tool fires no `SubagentStop`, so the end of that tool call
+  writes the `stop`. That line has no `type`. A `TaskStop` of anything else, such as a
+  background shell command, writes nothing.
+- **How to read it:** a run goes from a start to the next stop with the same `agent`. A resumed
+  agent keeps its id, so a later start is a new run. Take the worktree from the start: a stop
+  names the folder its hook ran in, which can be another one.
+- **What it leaves out:** the agent's messages, its transcript path and its task description.
+- **Size:** once the file passes 512 KB it is renamed to `yotamake-runs.1`, replacing the older
+  one, and the next line starts a new file. A run can start in one and stop in the other, so
+  read both, `.1` first. Agents start in parallel, so the file is never rewritten in place:
+  that could lose a line another agent was adding.
 
 ### The Stop gate
 
@@ -161,13 +190,17 @@ permission prompt for Bash is the guard there. The commit gate sees that a revie
 called, not that its findings were fixed. The `ask` rules are separate, and `git -C . commit`
 still asked in a test (one run, Claude Code 2.1.312).
 
+The run log holds only what Claude Code reports to hooks. An agent that ends any other way
+leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that
+fails, and a session that crashes with agents running.
+
 ## Key files
 
 | File | What it holds |
 |---|---|
 | `plugin/hooks/hooks.json` | Which hook runs on which tool call or session event |
 | `plugin/hooks/steps.json` | The steps each gated action needs, in order |
-| `plugin/hooks/steps.mjs` | The step evaluator: logs events, decides, classifies docs |
+| `plugin/hooks/steps.mjs` | The step evaluator: logs events and agent runs, decides, classifies docs |
 | `plugin/hooks/lib.sh` | Shared by the bash hooks: reads the hook input and `project.conf` |
 | `.claude/settings.json` | The `ask` and `allow` rules, and the project `SessionStart` hooks |
 | `.claude/yotamake/protected-paths.conf` | Files Claude may not read or edit |
@@ -179,6 +212,7 @@ still asked in a test (one run, Claude Code 2.1.312).
 |---|---|
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
 | Why stop points are `ask` rules, and `git commit` is not | [ADR-0013](../decisions/0013-commit-gated-not-prompted.md) |
+| Why agent runs have a log of their own | [ADR-0016](../decisions/0016-agent-run-log.md) |
 | Why the gates read a step table | [ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) |
 | Why hooks read facts from `project.conf` | [ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md) |
 | How the hooks behave in worktrees | [ADR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |

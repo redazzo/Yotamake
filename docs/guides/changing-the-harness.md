@@ -1,14 +1,14 @@
 ---
 kind: guide
 status: current
-updated: 2026-11-18
+updated: 2026-12-22
 ---
 
 # Changing the harness
 
-Three rules for keeping this repository in step when you change the plugin's template, a
-`CLAUDE.md` section name, or a pointer between skills. `CLAUDE.md` points here.
-`scripts/check` enforces all three, so a miss shows up as a `FAIL` line. The other rules for
+Four rules for keeping this repository in step when you change the plugin's template, a
+working-folder template, a `CLAUDE.md` section name, or a pointer between skills. `CLAUDE.md`
+points here. `scripts/check` enforces all four, so a miss shows up as a `FAIL` line. The other rules for
 changing the plugin (tests, version bump, release, site pages) stay in `CLAUDE.md`, because
 most plugin branches need them.
 
@@ -22,6 +22,14 @@ missing.
 When you change a project-owned file, add an entry to `plugin/reference/upgrades.md`: how to
 check it is applied, and how to apply it. Older installs get the change from there.
 `scripts/check` (`upgrades`) fails when the entry is missing.
+
+## Working-folder templates
+
+The status view and `session-context.sh` read `plan.md`, `decisions.md` and the `Autopilot:` line
+of `README.md` by their format (ADR-0017). When you change one of these in
+`plugin/skills/multi-session/templates/`, change its readers too: `plugin/status/collect.mjs` and,
+for `plan.md`, the template's `session-context.sh`. `scripts/check` (`status`) reads the
+templates with both, and fails when they no longer fit.
 
 ## Section names
 

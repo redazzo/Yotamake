@@ -30,8 +30,8 @@ how it is split.
 
 - `plugin/template/` is what the installer copies: harness-owned files (listed in
   `install.sh` as `managed`) are refreshed on every run, project-owned ones copied once.
-- Before you change a project-owned template file, rename a `CLAUDE.md` section, or point at
-  another skill's step, read
+- Before you change a project-owned template file or a working-folder template, rename a
+  `CLAUDE.md` section, or point at another skill's step, read
   [docs/guides/changing-the-harness.md](./docs/guides/changing-the-harness.md).
 
 **Docs:** [docs/README.md](./docs/README.md) (index — start here; explains the four kinds of
@@ -69,8 +69,8 @@ It prints one `PASS`/`FAIL` line per check. A person can skip the git hook once 
 **Test-first:** `no`. With `yes`, `simple-session` writes a failing test before a change in
 behaviour.
 
-For a hook change, add its case to `scripts/test-hooks.sh`. For an installer change, add one
-to `scripts/test-install.sh`.
+For a hook change, add its case to `scripts/test-hooks.sh`; for an installer change, to
+`scripts/test-install.sh`; for the status view, to `scripts/test-status.sh`.
 
 The eval cases are not in the gate: they cost money. On a branch that changes the plugin,
 `scripts/check` ends with a note naming the cases that cover the change (`README.md`, Evals,
@@ -146,20 +146,24 @@ against an accepted ADR, or bring in a way of doing things that **Style** or **P
 not list stops before any edit and is raised with the user, whoever asked for it.
 
 - **Style:** a Claude Code plugin: declarative Markdown skills (the method), small shell
-  hooks (enforcement, safe one-time setup, and context at session start), and a copy-in
-  template installed by `install.sh`, whose files are either harness-owned (refreshed) or
-  project-owned (copied once). Besides the plugin's hooks, the template's
+  hooks (enforcement, safe one-time setup, context at session start, and a log of agent runs,
+  ADR-0016), and a copy-in template installed by `install.sh`, whose files are either
+  harness-owned (refreshed) or project-owned (copied once). Besides the plugin's hooks, the template's
   `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned session
   script in `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
   step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
   workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
   reviews a pull request with the model and effort a project pins, off by default; the
-  author session runs it (ADR-0014). Beside the plugin, a
+  author session runs it (ADR-0014). A read-only local viewer in dependency-free Node shows
+  where the work stands, in the terminal or on a page served only on 127.0.0.1; the user or a
+  skill starts it, never a hook (ADR-0017). Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
   publishes after CI passes.
 - **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/hooks/` edit- and
-  read-time enforcement; `plugin/install.sh` and `plugin/template/` the per-repository files;
+  read-time enforcement, and the log of agent runs; `plugin/status/` the local viewer: one
+  collector, and the command and page that show its model; `plugin/install.sh` and
+  `plugin/template/` the per-repository files;
   `plugin/reference/` material skills read on demand (style catalogue, upgrades);
   `plugin/evals/` the eval suite and its fixture; `scripts/` this repository's own checks;
   `site/` the landing site (static HTML, published to GitHub Pages; it sums up and links
@@ -172,7 +176,9 @@ not list stops before any edit and is raised with the user, whoever asked for it
   (exit 0) when they cannot decide.
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
-  the docs classifier (`isDoc`) and its own `readFact` (ADR-0015);
+  the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);
+  `plugin/status/collect.mjs` for the status model, the only reader of efforts, both logs and
+  `claude agents --json` for a view;
   `plugin/reference/` for text several skills need;
   `plugin/skills/multi-session/templates/` for working-folder files (`spec` uses `spec.md`);
   `generate-records-index.mjs` exports the front-matter reader `lint-docs.mjs` uses;
