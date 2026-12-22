@@ -6,7 +6,7 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.44.0 — 2026-12-22
 
 - `simple-session` and `multi-session` read a new reference, `resolving-duplicates.md`, when
   a change merges code that sits in two places: share what the callers repeat, not only the
