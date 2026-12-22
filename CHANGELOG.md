@@ -6,7 +6,7 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.45.0 — 2026-12-22
 
 - New skill `status`: ask "how is the effort going?" or type `/yotamake:status` to see what
   waits on you, each effort's sessions, the agents that ran, and the steps missing before a
