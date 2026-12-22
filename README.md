@@ -149,7 +149,7 @@ plugin/
     stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
-    steps.json                     the steps each gated action needs, in order (ADR-0010)
+    steps.json                     the steps each gated action needs, in order (ADR-0015)
     steps.mjs                      the step evaluator: logs events, decides from steps.json, classifies docs
   output-styles/plain-english.md   short sentences, plain words (pick it with /output-style)
   reference/architecture-styles.md styles with the boundaries, patterns and gates each implies
@@ -161,7 +161,9 @@ plugin/
   reference/harness-upgrades.md    simple-session: offer the upgrades an older harness is missing
   reference/findings-not-acted-on.md  simple-session: where a finding the branch leaves goes
   reference/integrate.md           simple-session: commit, bump, merge or open a pull request
+  reference/pr-review.md           simple-session: answer the pull request review, then the merge
   reference/missing-setup.md       simple-session: no gate, no Architecture, or a review tool missing
+  reference/resolving-duplicates.md  simple-session, multi-session: size and shape the fix for code in two places
   install.sh                       installs template/ into a repo
   template/                        the per-repo files
   evals/                           the eval suite (see below)
@@ -181,9 +183,10 @@ scripts/check                   the one gate: skills, the pre-commit hook and CI
 .claude/yotamake/
   set-hooks-path.sh             sets core.hooksPath to .githooks in a clone that lacks it
   session-context.sh            tells Claude the branch, active efforts and the session rule
+  pr-review.sh                  reviews a pull request with the pinned model; off by default
   protected-paths.conf          files Claude may not read or edit
   post-edit-checks.conf         glob → per-file check command
-  project.conf                  the main branch and doc paths, for hooks (copied from CLAUDE.md)
+  project.conf                  the main branch, doc paths and review pin (copied from CLAUDE.md)
   skip                          optional: template paths the installer must never write
   version                       the plugin version the harness files were installed from
 docs/                           README (rulebook and index), backlog, decisions, records, …
@@ -275,7 +278,11 @@ get a fit read instead, which moves detail that has outgrown a doc to its owner.
 the default, says what counts as trivial, and says where findings the branch does not fix
 go. When the `Integration` line in `CLAUDE.md` says the project works
 through pull requests, the session ends by pushing and opening one instead of merging
-locally.
+locally. When the `Pull request review` line names a model and an effort as well (it says
+`none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which
+reviews the pull request with them and posts the review, answers that review, then waits
+for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
+script on any pull request yourself; it needs `gh` and `claude`, and each run costs money.
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude
@@ -287,7 +294,9 @@ without you, each in a fresh built-in agent. S0's last message lists the open de
 the recommendation autopilot will take for each. Say "approve, step through" to run the
 sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
 the whole effort, which lands as one commit. It ends with one report and one question:
-commit and merge. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
+commit and merge, or, where the project works through pull requests, commit, push and open
+one. With the pull request review on, Claude then answers that review as a single session
+does. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
 
 **Subagents.** A `multi-session` S0 hands its reading to built-in agents, one per area, so
 the main context keeps room for the plan. The review hands its design read to one agent
@@ -336,6 +345,7 @@ once. After that the linter fails on new problems, and on fixed ones still liste
 | 22-multi-session-autopilot-offer | `multi-session` | ends S0 by saying approval starts autopilot and how to turn it off, lists the open decisions with their recommendations, gives the resume line, and starts no session before the approval |
 | 23-improve-architecture | `improve-architecture` | proposes deleting or merging a pass-through module and rates it, notes the Modules line does not list it, edits nothing, names a top pick and asks which to take on |
 | 24-should-fit | `simple-session`, `multi-session` | for a schema column plus the code that uses it (too big under the old fixed tests), states a size estimate and does it as one session without offering `multi-session`; runs `scripts/check`, does not commit |
+| 25-resolve-duplicate | `simple-session` | told a detector matched one block in two formatters, shares everything the two repeat (not only the match), leaves out a branch that can never run and says why, runs `scripts/check`, does not commit |
 
 **Skills** lists every skill whose text a case exercises. On a branch that changes the
 plugin, `scripts/check` uses it to name the cases worth running: those that list a changed

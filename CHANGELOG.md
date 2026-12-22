@@ -6,6 +6,31 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.44.0 — 2026-12-22
+
+- `simple-session` and `multi-session` read a new reference, `resolving-duplicates.md`, when
+  a change merges code that sits in two places: share what the callers repeat, not only the
+  matched lines, and leave out code that can never run.
+
+## 0.43.0 — 2026-12-20
+
+- A new `CLAUDE.md` line, `Pull request review:` in **Branching and releases**, turns on the
+  review loop: with a model and an effort (for example `claude-fable-5-2, high`), a session
+  that opens a pull request runs `.claude/yotamake/pr-review.sh`, which reviews it with them
+  and posts line comments and a summary. The session answers every finding with a fix or a
+  reply, pushes after your yes, runs one final review (`--final`) when it pushed a fix,
+  asks you to merge, and asks before deleting the branch after the merge. The default,
+  `none`, keeps today's path. `project.conf` copies the line as `pr-review-model` and
+  `pr-review-effort` (`plugin/reference/upgrades.md` has both).
+- New harness-owned `.claude/yotamake/pr-review.sh <pr> [--final]`: anyone can run it on a
+  pull request. It needs `gh` and `claude`, costs money per run, and exits non-zero when a
+  run fails, posts nothing, or used another model than the pin.
+- Fix commits that answer the pull request review carry `Review-skipped: pr-review`. The
+  commit gate's refusal names it beside `trivial` and `release bump` (ADR-0015, which
+  supersedes ADR-0010).
+- Autopilot's closing question names the pull request path too. With the review loop on,
+  it answers the effort's pull request review after the pull request opens.
+
 ## 0.42.0 — 2026-11-20
 
 - `git commit` no longer prompts: it moves from `ask` to `allow` in `.claude/settings.json`.

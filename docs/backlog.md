@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-08
+updated: 2026-12-22
 owns: [open-work-register]
 ---
 
@@ -197,6 +197,31 @@ merge (`CLAUDE.md`, "Branching and releases"), so it can be forgotten. A workflo
 `main` could tag the merge when the version in `plugin/.claude-plugin/plugin.json` has no
 tag yet.
 
+## Measure the cost of two reviews per change
+
+**Priority: Low** · **Category:** Skills · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the review
+loop has run on three pull requests, so the cost and time of a pull request review are
+known.
+
+With a model named on the `Pull request review` line, a change gets two reviews: the
+in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
+([ADR-0014](./decisions/0014-pr-review-loop.md)). The user chose to keep both and measure
+the cost before trimming either. Compare, over those pull requests, the cost and time of
+each review and the findings each caught that the other missed. Then decide whether the
+in-session review can be lighter when the loop is on.
+
+## Switch this repository to pull requests
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the review
+loop has run on three pull requests elsewhere.
+
+This repository merges locally and has `Pull request review: none`, by choice, until the
+loop has proved itself. To switch: set `Integration` and `Pull request review` in
+`CLAUDE.md`, and `pr-review-model` and `pr-review-effort` in `.claude/yotamake/project.conf`.
+Releases would then follow a merged pull request rather than a local merge.
+
 ## Copies of the main-branch reader
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
@@ -206,7 +231,8 @@ others.
 From the review of `project.conf` (0.35.0). The `awk` that reads `main-branch` from
 `.claude/yotamake/project.conf`, and its `sed` fallback on the `CLAUDE.md` line, are copied
 into `plugin/hooks/lib.sh`, `session-context.sh` (template and this repository) and both
-`scripts/check` copies. This is on purpose: those scripts run without the plugin
+`scripts/check` copies, and `pr-review.sh` reads its own keys the same way. This is on
+purpose: those scripts run without the plugin
 ([ADR-0008](./decisions/0008-facts-hooks-read-in-project-conf.md)). A rule in
 `scripts/consistency.mjs` could check the `awk` copies stay identical (the `sed` in
 `session-context.sh` already has a different form).
@@ -225,7 +251,7 @@ quote-aware reader; a sibling hook could refuse redirections and in-place edits 
 protected paths or made on the main branch. It must still let a command through when it
 cannot read it (Architecture, Boundaries). See also "A gap left in the `Stop` gate".
 
-The commit gate (ADR-0010) has the same gap, accepted when it was built: an edit made from
+The commit gate (ADR-0015) has the same gap, accepted when it was built: an edit made from
 Bash adds no edit event, so a check or review that ran before it still counts. Diffing the
 worktree on each commit would close it, at the cost of a slower hook.
 
@@ -243,7 +269,7 @@ The review of the worktree fix (0.22.1) found that `stop-check-ran.sh` finds tre
 `git worktree list`, so an edit by absolute path into a separate repository, not a worktree
 of this one, still gets past the gate. Closing it would need a per-session list of edited
 roots kept outside any one repository. A second gap it found, two sessions editing one tree,
-closed with the events log (ADR-0010): each event names its session.
+closed with the events log (ADR-0015): each event names its session.
 
 ## Two clashes `scripts/check` misses after a merge
 
@@ -259,6 +285,17 @@ Merging main into the autopilot branch showed both; each was fixed by hand.
 - **Two eval cases with one number.** Cases are matched by full folder name, so
   `20-trivial-change` and `20-multi-session-autopilot-offer` both passed. A check that the
   `NN-` prefixes in `plugin/evals/` are unique would catch it.
+
+## A YAML lint for the template workflow
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the template
+`check.yml` fails on GitHub with a syntax or expression error, or a new template workflow.
+
+The `syntax` check in `scripts/check` covers `*.sh` and `*.mjs` only, so a broken
+`check.yml` shows up only once it runs on GitHub. A check could run actionlint
+when it is installed and skip with a note when it is not: the Constraints line allows only
+bash, git and Node, so the gate cannot require it.
 
 ## Re-check two fixes on the next full eval run
 
@@ -286,7 +323,7 @@ Both look fixed. Delete this entry if the full run agrees.
 is closed, or the next change to `steps.json`, `steps.mjs` or the gates.
 
 No eval case checks that the hooks hold Claude to the session's order
-([ADR-0010](./decisions/0010-commit-gate-by-step-table.md)). Cases 01, 02, 13, 15 and 20
+([ADR-0015](./decisions/0015-commit-gate-and-pr-review-fixes.md)). Cases 01, 02, 13, 15 and 20
 cover parts of it: each stops before the commit, so none reaches the commit gate.
 `scripts/test-hooks.sh` tests the gates with made-up events, not with a real session. A case
 could answer yes to the commit and check that Claude ran the check and both review skills
@@ -296,6 +333,19 @@ Today no case has Claude commit: every case's graders want it to stop before the
 the commits in `scaffold.sh` files run outside Claude Code, where the hooks do not fire. So
 the gate refuses no current case. A new case that commits must run both review skills, be
 docs-only, or add the trailer, or the gate refuses it.
+
+## An eval case for the review loop
+
+**Priority: Low** · **Category:** Evals · **Status:** Blocked ·
+**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** "Eval sandbox
+denies `git`" is closed, and an eval run can reach a GitHub repository or a recorded pull
+request review can stand in for one.
+
+No eval case covers the author session's side of the review loop
+(`plugin/reference/pr-review.md`): running the review, answering every finding, the
+`Review-skipped: pr-review` trailer, asking to merge or running one final review, and asking
+before deleting the branch. The eval sandbox denies `git` and has no GitHub. Until then the
+loop is checked by hand on a scratch repository.
 
 ## Keep eval results over time
 
@@ -327,6 +377,13 @@ paths.
   and starts nothing. No case answers the approval and checks that autopilot starts, or that
   "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
   test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`").
+- A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
+  only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
+  surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
+  Two routes reach "Review" without reading that clause in "Design and reuse": autopilot's
+  end review (`plugin/reference/autopilot.md:96`) and the check by hand when there is no
+  `/simplify` (`plugin/reference/missing-setup.md:26`). A few words in "Review" would cover
+  both.
 
 ## Copied graders and a shared word
 
@@ -335,11 +392,15 @@ paths.
 grader, or to the side-fix policy in `CLAUDE.md`, **Conventions**.
 
 - `skill-fired.md` and `asks-before-commit.md` sit in many case folders with the same
-  text (10 and 6 identical copies). Move them into `plugin/evals/_graders/` like the
+  text (11 and 7 identical copies). Move them into `plugin/evals/_graders/` like the
   shared graders already there.
 - The `multi-session` `skill-fired.md` (cases 07, 16, 18, 22) and `no-code-edits.md`
   (07, 16, 22) need new names before they can move, since other cases use those names for
   other content.
+- Two scaffolds extend the fixture's Modules line with the same Node block
+  (`plugin/evals/24-should-fit/scaffold.sh:34`, `plugin/evals/25-resolve-duplicate/scaffold.sh:78`),
+  and cases 21, 24 and 25 end with the same commit-then-branch lines. A helper in
+  `plugin/evals/_fixture/` could hold both.
 - The "trivial side-fix policy" in `CLAUDE.md` and the trivial review tier in
   `simple-session` use the same word for different things. Rename one.
 
@@ -377,7 +438,7 @@ firing.
 
 The size check and the stop partway are skill text only (ADR-0011). A non-blocking
 `PostToolUse` hook could warn once when the diff passes the limit. It would be a new kind of
-rule for the step evaluator (ADR-0010), and it would need the limit in `project.conf`, so
+rule for the step evaluator (ADR-0015), and it would need the limit in `project.conf`, so
 wait until reports show the skill text is not enough.
 
 ## A middle tier between the two session skills

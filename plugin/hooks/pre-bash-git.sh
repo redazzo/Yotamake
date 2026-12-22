@@ -6,10 +6,11 @@
 #     pre-edit-main-branch.sh reads it (`simple-session`, "Branch"). Finishing a merge
 #     (MERGE_HEAD exists) is allowed, and so is a repository with
 #     .claude/yotamake/allow-edits-on-main.
-#   - `git commit` while a session step it needs is missing: the commit gate (ADR-0010).
+#   - `git commit` while a session step it needs is missing: the commit gate (ADR-0015).
 #     The step evaluator (steps.mjs) decides by the "commit" row of steps.json: the check
 #     has passed since the last edit, and both review skills ran in the review window,
-#     unless the branch changes only docs or the message has a `Review-skipped:` trailer.
+#     unless the branch changes only docs or the message has a `Review-skipped:` trailer
+#     (any reason; the refusal names the three the skills use).
 #     The message comes from -m/--message (several join as paragraphs, and the
 #     `"$(cat <<'EOF' ... EOF)"` form is read), or -F/--file (a file, or `-` with the
 #     command's first heredoc after "commit"). A message it cannot read counts as none.
@@ -193,12 +194,12 @@ while IFS=$'\t' read -r dir sub skip msg; do
     missing=$(node "$here/steps.mjs" decide commit --tree "$root" --message-json "${msg:-null}" <<<"$input" 2>/dev/null | cut -f2)
     [[ -n "$missing" ]] || continue
     names=$(tr ',' '\n' <<<"$missing" | sed '/^check$/s//scripts\/check/; /^scripts\/check$/!s/^/\//' | paste -sd ',' - | sed 's/,/, /g')
-    echo "BLOCKED: this commit is missing session steps in $root: $names (the commit gate, ADR-0010)." >&2
+    echo "BLOCKED: this commit is missing session steps in $root: $names (the commit gate, ADR-0015)." >&2
     case ,$missing, in *,check,*)
         echo "- scripts/check has not passed since the last edit: run it from $root and fix what fails." >&2 ;;
     esac
     [[ $missing == check ]] ||
-        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, or this is the release bump commit, add a trailer line to the commit message instead: 'Review-skipped: <reason>'." >&2
+        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump' or 'pr-review'." >&2
     exit 2
 done <<<"$calls"
 exit 0

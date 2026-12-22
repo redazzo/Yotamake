@@ -11,3 +11,6 @@ when there is no `docs/backlog.md`, or when the user has limited which files may
 Inside a `multi-session` effort, add them to the ledger's Backlog line instead; close-out
 writes the entry. Write the ones you know before a `scripts/check` run, so that run covers
 them; one written after the last run means running it again before the report.
+
+A finding from a pull request review also gets a reply on its thread: see `pr-review.md`,
+beside this file, "Answer every finding".

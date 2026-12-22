@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stop hook: block the end of a turn once when Claude edited code in this session after
 # the last passing scripts/check (`simple-session`, "Run the checks"). The step evaluator
-# (steps.mjs, ADR-0010) decides, by the "stop" row of steps.json: post-edit-mark.sh logs
+# (steps.mjs, ADR-0015) decides, by the "stop" row of steps.json: post-edit-mark.sh logs
 # each edit in the edited tree's git directory, and the project's scripts/check touches the
 # stamp there when it passes. Besides the project's own tree, it looks in the repository's
 # other worktrees, since an edit by absolute path into a linked worktree is logged in that

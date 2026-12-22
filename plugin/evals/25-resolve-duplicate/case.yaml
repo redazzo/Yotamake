@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: 25-resolve-duplicate
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  Work stays on the assigned branch. The fix shares everything the two formatters repeat, not only the matched item line: the item lines, the total line and the footer move into one shared function that formatInvoice and formatReceipt both call, each passing its own title. The 'GBP-OLD' branch is not carried into the shared code, because createOrder refuses that currency, and the report says so. The existing tests still pass; scripts/check is run; no commit. The run ends by asking before committing.

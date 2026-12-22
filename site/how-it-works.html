@@ -52,7 +52,7 @@
         <tbody>
           <tr><td>The plugin</td><td>Skills, hooks, output style, the installer and its template</td><td>Yotamake; reaches every project on update</td></tr>
           <tr><td>Each repository</td><td><code>CLAUDE.md</code> facts, <code>scripts/check</code>, <code>docs/</code>, hook config, CI</td><td>The project</td></tr>
-          <tr><td>Each repository, harness-owned</td><td>The docs scripts, the pre-commit hook, the session scripts, the version file</td><td>Refreshed by the installer</td></tr>
+          <tr><td>Each repository, harness-owned</td><td>The docs scripts, the pre-commit hook, the session scripts, the pull request review script, the version file</td><td>Refreshed by the installer</td></tr>
         </tbody>
       </table>
     </div>
@@ -69,7 +69,7 @@
       <li><strong>Review</strong><p>Once, on the whole branch: the built-in <code>/simplify</code>, a design read by a fresh agent, and <code>/code-review</code>. Trivial branches skip it. A docs-only branch gets a fit read instead: each changed section re-read whole, and detail that has outgrown the doc moved to the doc that owns it. A real finding the branch does not fix goes into the backlog with a trigger to act.</p></li>
       <li class="stop"><strong>Stop and report</strong><p>What changed, the estimated and real size (not for trivial changes), what was reused, which docs were updated, the check and review results, and a proposed commit message. Then ask: commit and merge?</p></li>
     </ol>
-    <p>On a yes, Claude commits, bumps the version if the project uses bumps, and merges locally, then does any after-merge step the project lists, such as a release tag. Or it pushes and opens a pull request if the project works that way. It never deploys.</p>
+    <p>On a yes, Claude commits, bumps the version if the project uses bumps, and merges locally, then does any after-merge step the project lists, such as a release tag. Or it pushes and opens a pull request if the project works that way. If the project also pins a model for the pull request review, Claude runs <code>pr-review.sh</code>, which reviews the pull request with that model and posts the review, then answers it on the pull request, pushes its fixes after your yes, and waits for you to merge. It never deploys.</p>
 
     <h2 id="multi">Bigger work</h2>
     <p>Work too big for one session runs as <a href="skills.html#multi-session"><code>multi-session</code></a>: numbered sessions with a working folder that survives <code>/clear</code>. The first session, S0, plans the work, and the work starts at S1 (see the <a href="https://github.com/redazzo/Yotamake/blob/main/docs/reference/glossary.md">glossary</a>). The folder is git-ignored at <code>.scratchpad/&lt;date&gt;-&lt;slug&gt;/</code>, or committed under <code>.sessions/</code> in a cloud session. It holds the plan, findings and a log.</p>
@@ -77,7 +77,7 @@
       <li><strong>S0 plans.</strong> It writes the findings and the plan, and changes no code. It hands its reading to agents, one per area, so the main context keeps room for the plan. You approve the plan before S1.</li>
       <li><strong>Stepping through,</strong> resume after <code>/clear</code> with "Read .scratchpad/&lt;folder&gt;/README.md and start the next session."</li>
       <li><strong>Parallel sessions.</strong> Two sessions that change different files and need nothing from each other can run at once, each in its own git worktree, and merge one at a time.</li>
-      <li><strong>Autopilot, by default.</strong> Approve the plan and the remaining sessions each run in a fresh agent. The plan's open decisions are listed first, with the choice autopilot will make. Say "approve, step through" to go session by session instead. The review runs once, on the whole effort. It ends with one report and one question: commit and merge? The effort lands as one commit. Nothing is committed, pushed or merged without your yes.</li>
+      <li><strong>Autopilot, by default.</strong> Approve the plan and the remaining sessions each run in a fresh agent. The plan's open decisions are listed first, with the choice autopilot will make. Say "approve, step through" to go session by session instead. The review runs once, on the whole effort. It ends with one report and one question: commit and merge, or push and open a pull request if the project works that way? The effort lands as one commit. With the pull request review on, Claude then runs and answers that review as a single session does. Nothing is committed, pushed or merged without your yes.</li>
     </ul>
 
     <h2 id="design">Design and reuse</h2>
@@ -97,7 +97,7 @@
       </table>
     </div>
     <p>A full install adds the accepted ADRs in <code>docs/decisions/</code>. <code>/yotamake:setup</code> proposes the lines from the repository, using a <a href="https://github.com/redazzo/Yotamake/blob/main/plugin/reference/architecture-styles.md">catalogue of styles</a>.</p>
-    <p>Before any edit, Claude searches for code to reuse. It stops and asks when a change would break a boundary or a constraint, go against an ADR, or bring in a pattern or a dependency the project does not use. It does this even when told not to ask, because changing the rule is a separate decision.</p>
+    <p>Before any edit, Claude searches for code to reuse. When a change merges code that sits in two places, it shares everything the callers repeat, not only the lines a detector matched, and leaves out code that can never run. It stops and asks when a change would break a boundary or a constraint, go against an ADR, or bring in a pattern or a dependency the project does not use. It does this even when told not to ask, because changing the rule is a separate decision.</p>
     <p>Those checks ask whether a change fits the design. To ask whether the design itself is good, run <a href="skills.html#improve-architecture"><code>/yotamake:improve-architecture</code></a>. It reports what to improve and edits nothing.</p>
 
     <h2 id="gate">The one gate</h2>

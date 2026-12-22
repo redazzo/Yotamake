@@ -20,6 +20,21 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.43.0 — Pull request review line
+
+- **Check:** `CLAUDE.md`, **Branching and releases**, has a line starting
+  `**Pull request review:**`, and `.claude/yotamake/project.conf` has a
+  `pr-review-model` line.
+- **Apply:** add that line from the plugin's `template/CLAUDE.md` after the `Integration`
+  line, with `none`, and add `pr-review-model none` to `project.conf`, with the
+  template's comment lines for both keys. Propose a model and an effort only when the
+  project works through pull requests, and ask the user first: each review costs money.
+  Then the `CLAUDE.md` line names both (for example `<model-id>, high`), and
+  `project.conf` has `pr-review-model` and `pr-review-effort` to match. Tell the user
+  that `simple-session` reads it: with a model named, a session that opens a pull request
+  runs `.claude/yotamake/pr-review.sh` (the installer adds it), answers the review, and
+  waits for the user to merge.
+
 ## 0.42.0 — Commits no longer prompt
 
 - **Check:** the `allow` list in `.claude/settings.json` has `Bash(git commit:*)` and its
