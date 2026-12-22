@@ -13,7 +13,7 @@ nothing, and it does not start, resume or stop a session or an agent.
 Run this from any folder of the repository:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/status/cli.mjs"
+node "<this skill's directory>/../../status/cli.mjs"
 ```
 
 - Pass on what it prints. Put what is under "Waiting on you" first, then answer what the user
@@ -33,13 +33,14 @@ Start the page only when the user asks for it. You may say that it exists.
    Otherwise run the command above with `--serve` added, as a background task.
 2. Read the task's output and give the user the full address it prints, with its token. The
    page opens only in a browser on this machine, and the address should not be shared.
-3. Say how it stops: the user asks you to stop it, or it stops by itself after 30 minutes
-   with no page in view. To stop it, stop that background task and nothing else.
+3. Say how it stops: when the user asks you to stop it, by itself after 30 minutes with no page
+   in view, or when this Claude Code session ends. To stop it, stop that background task and
+   nothing else.
 
 To run it without Claude, for example while autopilot is busy, give the user this command for
-a second terminal, with the repository's full path filled in. Ctrl-C stops it there. Without
+a second terminal, with both full paths filled in. Ctrl-C stops it there. Without
 `--serve` it prints the status once.
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/status/cli.mjs" "<full path of the repository>" --serve
+node "<this skill's directory>/../../status/cli.mjs" "<full path of the repository>" --serve
 ```

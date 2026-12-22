@@ -77,7 +77,8 @@ It resolves to `null` outside a git working tree, and prints nothing.
 
 - An effort is a folder with a `plan.md` under `.scratchpad/` or `.sessions/`, in any worktree.
   A folder found in several worktrees is one effort. The copy whose plan changed last is
-  shown, and `copies` names those whose plan differs.
+  shown, and `copies` names those whose plan differs. A committed plan changed at its commit,
+  one with uncommitted edits when its file did.
 - A session is a heading such as ``## S3b — Title — `todo` ``. Text after the status, or after a
   known status inside the backticks, is its `note`.
 - `next` is the first session that is not `done` or `skipped`.
@@ -130,6 +131,14 @@ real one: it says that the missing steps and the uncommitted files are not known
 
 ## Known gaps
 
+- `next` is by status alone. `multi-session` also reads `Needs:`, and skips a session in progress
+  in another worktree, so it can pick a later one.
+- An agent that ends without a stop the hooks see shows as `running` until its Claude session is
+  gone. Not tested: an agent the user interrupts, and one that fails.
+- The page stops when Claude Code ends the background task it runs in, as at the end of the
+  session. An unattended session (`claude -p`, CI, cloud) also has a time limit on background
+  tasks; a local one has none (Claude Code docs, 2026-12-22). Started in a terminal, the page does
+  not depend on Claude Code.
 - The log has an agent's type, not its task, so a run does not say which session it belongs to.
 - A headless session (`claude -p`) is in the list of sessions while it runs, so its agents show as
   `running`, confirmed. Seen once, with Claude Code 2.1.354; an older version may differ.

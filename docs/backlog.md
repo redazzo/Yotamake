@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-23
 owns: [open-work-register]
 ---
 
@@ -145,6 +145,31 @@ needs a new ADR superseding
 amendments already. "The size check can misjudge a change" is about how good the signals and the
 default limit are; this entry is about what autopilot does when one fires.
 
+## Make the final pull request review optional
+
+**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
+**Next review date:** 2027-01-23 · **Added:** 2026-12-23 · **Trigger to act:** fired on 2026-12-23
+(below).
+
+With the review loop on, any pushed fix brings one final review of the whole pull request
+(`plugin/reference/pr-review.md`, "Merge, or one final review"). On #5 the first review cost
+$13.42 on about 2,200 lines. Its fixes were 94 lines, most of them docs and tests, and a final
+review would probably have cost about the same. The user skipped it.
+
+Make it depend on the fixes, by three things:
+
+- **Complexity:** do they change logic, a gate, an interface or anything about security, or only docs,
+  tests and wording?
+- **Size:** how many changed lines, beside the pull request itself.
+- **Testing:** does each fix have a test that failed first, and do all checks pass?
+
+The session rates the three in a line each, recommends running or skipping the final review with its
+likely cost, and the user decides. A skip is written on the pull request. Also consider a final
+review that reads only the fixes, which would cost less. This changes ADR-0014, which says that a
+pushed fix is followed by the final review, and ADR-0015 leans on that for the `pr-review`
+trailer. Settle first whether that needs a new ADR (`docs/decisions/README.md`, "Supersede or
+amend"). See also "Measure the cost of two reviews per change".
+
 ## LLM judges fail case 23 on text that meets them
 
 **Priority: Medium** · **Category:** Evals · **Status:** Blocked ·
@@ -238,6 +263,11 @@ the cost before trimming either. Compare, over those pull requests, the cost and
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on.
 
+First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
+the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
+in-session review had fixed two defects. The most useful was an old copy of an effort shown as
+the current one, which the in-session review missed.
+
 ## Switch this repository to pull requests
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
@@ -310,6 +340,28 @@ event that another process adds in between is lost, so an edit or a review could
 agents work in parallel. Found by reading, not seen. The same method lost lines in a test of the run
 log, which now rotates by rename (`appendRun`). The gates read the whole events log, so a rename
 alone would not do here: they would have to read both files, or `append` needs a lock.
+
+## An agent that is interrupted or fails may show as running
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status view shows an
+agent as `running` that has ended, or the next paid probe of the hooks.
+
+From the pull request review of the status view (#5). The probe behind ADR-0016 did not try an agent
+the user interrupts, one that fails, or a session that crashes. If no `SubagentStop` fires, the
+run shows as `running` until its Claude session is gone, and without `claude agents --json`
+until the log rotates. Probe these cases as S1 of that effort did, then record the stop another
+way or show the run's age as a warning.
+
+## Try the scripts on macOS
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** a Mac is at hand, CI gets a
+macOS runner, or a macOS user reports a fault.
+
+The Constraints promise macOS, but CI runs on Ubuntu only. Try first the `awk` in
+`session-context.sh`, which runs at each session start in every installed repository, then
+`scripts/check --all`.
 
 ## No check runs the status page's script
 

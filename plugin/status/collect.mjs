@@ -101,6 +101,16 @@ function readEffort(folder, dir, copies) {
   };
 }
 
+// planChanged(dir): when the plan in dir last changed, in ms: its commit, or its file when it
+// has an edit that is not committed. git dates a file at checkout, so the file alone would put
+// an old plan in a new worktree first. Runs no git command that writes an index.
+function planChanged(dir) {
+  const id = git(dir, 'hash-object', 'plan.md');
+  const committed = id !== null && id === git(dir, 'rev-parse', '-q', '--verify', 'HEAD:./plan.md');
+  const t = committed && git(dir, 'log', '-1', '--format=%ct', '--', 'plan.md');
+  return t ? Number(t) * 1000 : mtime(path.join(dir, 'plan.md')) ?? 0;
+}
+
 // readEfforts(trees): every folder with a plan.md under .scratchpad/ or .sessions/ in any
 // worktree. A folder found in several (.sessions/ is committed) is one effort: the copy
 // whose plan changed last, with the places where the plan differs in `copies`.
@@ -112,16 +122,16 @@ function readEfforts(trees) {
       try { names = fs.readdirSync(path.join(tree, base)); } catch {}
       for (const name of names) {
         const dir = path.join(tree, base, name);
-        const t = mtime(path.join(dir, 'plan.md'));
         const key = `${base}/${name}`;
-        if (t !== null) found.set(key, [...(found.get(key) ?? []), { dir, t }]);
+        if (mtime(path.join(dir, 'plan.md')) !== null) found.set(key, [...(found.get(key) ?? []), dir]);
       }
     }
   }
   return [...found].sort(([a], [b]) => (a < b ? -1 : 1)).map(([folder, dirs]) => {
-    const [{ dir }, ...rest] = dirs.sort((a, b) => b.t - a.t);
+    if (dirs.length === 1) return readEffort(folder, dirs[0], []);
+    const [dir, ...rest] = dirs.map((d) => ({ d, t: planChanged(d) })).sort((a, b) => b.t - a.t).map((x) => x.d);
     const plan = (d) => readText(path.join(d, 'plan.md')).text;
-    return readEffort(folder, dir, rest.map((r) => r.dir).filter((d) => plan(d) !== plan(dir)));
+    return readEffort(folder, dir, rest.filter((d) => plan(d) !== plan(dir)));
   });
 }
 

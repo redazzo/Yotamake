@@ -16,7 +16,8 @@ fail() { echo "FAIL $1"; failed=1; }
 
 # The PATH has only the programs the command may need, so the real claude is never run.
 mkdir "$tmp/bin" "$tmp/tmp"
-for p in node git; do ln -s "$(command -v $p)" "$tmp/bin/$p"; done
+# node by its real path: a version manager puts a script there that needs more programs.
+ln -s "$(node -p process.execPath)" "$tmp/bin/node"; ln -s "$(command -v git)" "$tmp/bin/git"
 status() { PATH=$tmp/bin TMPDIR=$tmp/tmp node "$cli" "$@"; }
 # fake_claude <shell code>: what `claude` does; no_claude: there is none.
 fake_claude() { printf '#!/bin/sh\nPATH=/usr/bin:/bin\necho "$*" >> "%s/calls"\n%s\n' "$tmp" "$1" > "$tmp/bin/claude"; chmod +x "$tmp/bin/claude"; }
@@ -84,6 +85,19 @@ touch -t 202001010000 "$r/.sessions/both/plan.md"
 want "one effort in two worktrees" "$r" 'm.efforts.length === 2 && m.efforts[1].sessions[0].status === "done" && m.efforts[1].copies.length === 1'
 rm -r "$r/.sessions" "$w/.sessions"
 
+# git dates a file at checkout, so a worktree made later has the newer file and may have the
+# older plan. Committed copies go by their commit; an uncommitted edit goes by its file.
+c=$tmp/committed
+git init -q -b main "$c" && mkdir -p "$c/.sessions/x"
+at() { GIT_COMMITTER_DATE="$1" GIT_AUTHOR_DATE="$1" commit "$c" plan; }
+printf '## S1 — A — `todo`\n' > "$c/.sessions/x/plan.md"; at 2020-01-01T00:00:00Z
+printf '## S1 — A — `done`\n' > "$c/.sessions/x/plan.md"; at 2020-01-02T00:00:00Z
+touch -t 202001020000 "$c/.sessions/x/plan.md"
+git -C "$c" worktree add -q -b old "$tmp/committed-old" HEAD~1
+want "a later checkout of an older plan" "$c" 'm.efforts.length === 1 && m.efforts[0].sessions[0].status === "done" && m.efforts[0].copies.length === 1'
+printf '## S1 — A — `in progress`\n' > "$tmp/committed-old/.sessions/x/plan.md"
+want "an uncommitted edit is the newest" "$c" 'm.efforts[0].sessions[0].status === "in progress"'
+
 # --- What waits on the user comes first (A7) -----------------------------------
 mkdir "$r/.scratchpad/odd"
 cat > "$r/.scratchpad/odd/plan.md" <<'P'
@@ -144,6 +158,13 @@ same_next() { # <name> <the next session, or none>; the plan is on stdin
     want "$1" "$n" "(m.efforts[0].next ?? 'none') === '$2'"
 }
 same_next "next in the real plan" S3b < "$here/fixtures/status/plan.md"
+# The templates multi-session copies, as they are: a change of format shows here.
+templates=$here/../plugin/skills/multi-session/templates
+same_next "next in the plan template" S0 < "$templates/plan.md"
+cp "$templates/decisions.md" "$n/.scratchpad/p/"
+sed 's/.*"\(Autopilot: on (\)<yyyy-mm-dd>\(), mother branch\).*/\12026-01-01\2/' "$templates/README.md" > "$n/.scratchpad/p/README.md"
+want "the templates" "$n" 'm.efforts[0].problems.length === 0 && m.efforts[0].sessions.map((s) => s.id + ":" + s.status).join() === "S0:in progress,S1:todo" && m.efforts[0].decisions.map((d) => d.id + ":" + d.state).join() === "D1:open" && m.efforts[0].autopilot === "on"'
+rm "$n/.scratchpad/p/decisions.md" "$n/.scratchpad/p/README.md"
 printf '```\n## S0 — An example — `todo`\n```\n## S1 — A — `done: early`\n## S2 - B - `done` (note)\n## S3 — C — `todo`\n' | same_next "next past odd forms" S3
 printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_next "next when all is over" none
 printf '## S1 — The `done` flag — `in progress (worktree ../x)`\n' | same_next "next with a status word in the title" S1
