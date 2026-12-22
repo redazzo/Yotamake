@@ -1,0 +1,105 @@
+# Pull request review
+
+`integrate.md` sends you here after you open a pull request, when the `Pull request review`
+line in CLAUDE.md, **Branching and releases**, names a model and an effort. The project's
+`.claude/yotamake/pr-review.sh` reviews the pull request with them and posts the review.
+You opened the pull request, so you run that review and answer it. The user merges.
+
+Never merge, approve or close the pull request, and never mark it ready for review.
+
+## Run the review
+
+Do not finish at the pull request link. Tell the user the link, and that you are starting
+the review, which costs money. Then, from the repository root, on the pull request's
+branch as you pushed it, run in the background:
+
+```bash
+.claude/yotamake/pr-review.sh <number>
+```
+
+It makes two `claude` runs with the pinned model and effort: one posts line comments, the
+other a summary comment. It takes some minutes. Wait for it to end; do not poll GitHub
+meanwhile. A draft pull request is reviewed like any other.
+
+If it exits non-zero, nothing may have been posted, or only part. Tell the user its last
+lines, which say why (a run failed, used another model than the pin, returned no text, or
+`gh` or `claude` is missing or not signed in). Do not run it again without the user's yes,
+and never change the pin, `gh` or `claude` settings yourself. If it says the pull request
+already had its first review, go on to "Read the review".
+
+## Read the review
+
+Read what it posted: the line comments, one per finding on the line it is about, and the
+summary comment, marked `<!-- yotamake:pr-review first -->`. Use the GitHub tools the
+environment provides, or `gh api repos/<owner>/<repo>/pulls/<number>/comments` and
+`gh api repos/<owner>/<repo>/issues/<number>/comments`. The summary's points count as
+findings too. If there are none, go on to "Merge, or one final review".
+
+## Answer every finding
+
+Each finding gets a fix or a reply on its thread saying why not:
+
+- **Fix it**, keeping to what the finding asks. Every pushed fix gets the final review
+  (below).
+- **Do not fix it** when you judge it wrong, or when it lies outside this pull request's
+  concern. A real problem outside the concern is also a finding not acted on: write it
+  where `findings-not-acted-on.md`, beside this file, says, in this branch.
+
+Then run `scripts/check` (`simple-session`, "Run the checks"). The in-session review does
+not run again: these commits answer the pull request review, and the in-session review
+already ran on the branch before it was opened. Report the fixes and the replies you will
+post, and ask whether to commit and push.
+
+## On yes: commit, push, reply
+
+Stage the files by name and commit, as `integrate.md` says. End each commit message with
+the trailer line `Review-skipped: pr-review`, then any attribution lines the environment
+asks for. The commit gate accepts the trailer in place of the in-session review; it still
+needs the check. No second version bump: the pull request already has its bump, if the
+project has one. With no fix to commit, go straight to the replies.
+
+Push with `git push`. Claude Code asks first; that is expected.
+
+Then reply on each finding's thread: for a fix, what changed and the commit's short hash;
+otherwise, why not, in a sentence or two. Use the GitHub tools the environment provides, or
+`gh api`. If the one you use asks first, let it ask; do not switch to another command to
+avoid the prompt. Leave resolving the threads to the user.
+
+## Merge, or one final review
+
+Ask the user to merge only when the review had no findings, or you pushed no fix and agreed
+with every finding you did not fix. Otherwise run the one final review, after your replies
+are posted, as in "Run the review", with `--final`:
+
+```bash
+.claude/yotamake/pr-review.sh <number> --final
+```
+
+It gives the reviewer the threads and replies from the repository's owners, members,
+collaborators and bots only, and marks its summary `<!-- yotamake:pr-review final -->`.
+It refuses a second final review; one that failed before its summary was posted may run
+again.
+
+When the final review is in, answer it as above, from "Read the review" on. Then ask the
+user to merge, whatever its result; say what is still open, if anything, and that fixes
+made for the final review are not reviewed again. Never ask for a second final review.
+
+## After the merge
+
+When the user says the pull request is merged:
+
+```bash
+git switch <main-branch>
+git pull --ff-only
+```
+
+Then ask before you delete the local branch, and on yes run `git branch -d <branch>`. If git
+refuses because it does not see the branch as merged (as after a squash merge), say so and
+leave the branch; never force the delete. Leave the remote branch to the user or the
+repository's settings: deleting it is a push. Tags and releases are the user's.
+
+## Without GitHub access
+
+If you cannot read the pull request (no tool, no access), ask the user to paste the review's
+findings, and answer them as above. If you cannot post replies, give them to the user as a
+list, one per finding, to post.

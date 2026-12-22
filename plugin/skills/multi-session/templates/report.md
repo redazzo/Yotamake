@@ -64,3 +64,5 @@ setup: `git log --oneline <main-branch>..HEAD`.>
 ---
 
 **Merge `<branch>` into `<main-branch>`?** <Or: push `<branch>` and open a pull request?>
+<When the `Pull request review` line in CLAUDE.md names a model, add that you will then
+run the pull request review, which costs money, and answer it.>

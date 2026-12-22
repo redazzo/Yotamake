@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hook for the step evaluator (steps.mjs, ADR-0010): record a session step that is not an
+# Hook for the step evaluator (steps.mjs, ADR-0015): record a session step that is not an
 # edit. Called as `record-event.sh review` from PreToolUse on Skill and from
 # UserPromptExpansion (a typed /simplify or /code-review), and as `record-event.sh prompt`
 # from UserPromptSubmit. steps.mjs keeps only the exact review skills in steps.json, and

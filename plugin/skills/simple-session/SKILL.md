@@ -15,7 +15,8 @@ Project specifics live in `CLAUDE.md`, not here. This skill reads these sections
 - **Checks** — how the project's one check command works (normally `scripts/check`), and
   the `Test-first` line (step 4, "Do the work").
 - **Branching and releases** — the main branch, branch prefixes, how to integrate (a local
-  merge or a pull request), whether code changes get a version bump, which files count
+  merge or a pull request), whether a session answers a pull request review (the
+  `Pull request review` line), whether code changes get a version bump, which files count
   as docs (the `Docs-only` line), and the `Session size` limit (steps 1 and 4).
 - **Architecture** — the design a change follows: its `Style`, `Modules`, `Boundaries`,
   `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, and the accepted
@@ -183,7 +184,8 @@ branch, say so and show the line, rather than fixing it in this branch.
 The review runs once per session, here, on the whole branch diff once the checks pass; never
 after each edit. Fixing its findings does not start another review; re-run only
 `scripts/check`. If the user asks for more changes after the report, run the full review
-once more, on what changed since: both skills, unless that change alone is trivial.
+once more, on what changed since: both skills, unless that change alone is trivial. Fixes
+that answer a pull request review do not run it again (`pr-review.md`, "Answer every finding").
 
 Skip this step when the branch is trivial. A docs-only branch gets only the **fit read**:
 re-read each section it changed, whole, not just your lines. Move detail that has outgrown
@@ -250,4 +252,6 @@ whether to commit, push and open a pull request.
 Only after the user says yes. Read `<this skill's directory>/../../reference/integrate.md`
 and follow it: stage files by name (never `git add -A` or `--no-verify`) and commit, the
 version bump CLAUDE.md defines, then a local merge or a pull request as its `Integration`
-line says. Never deploy.
+line says. Never deploy. When the `Pull request review` line names a model, it then sends
+you on to `pr-review.md`, beside it: run the review, answer it, and wait for the user to
+merge.

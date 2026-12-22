@@ -46,8 +46,13 @@ environment says to push to an assigned branch):
    updated, the check and review results, and any attribution lines the environment asks for.
 4. If you cannot open one (no tool, no access), say so and give the branch name instead.
 
-Do not merge the pull request yourself; that is the reviewer's or the user's call. If the
-environment says not to open pull requests unless asked, push only and offer to open one.
+Do not merge the pull request yourself; the user merges it. If the environment says not to
+open pull requests unless asked, push only and offer to open one.
+
+When the `Pull request review` line in CLAUDE.md, **Branching and releases**, names a
+model and an effort, opening the pull request is not the end: read
+`<this file's directory>/pr-review.md` and follow it. It covers running and answering the
+review, and what to do after the merge. When the line is missing or says `none`, finish as below.
 
 Never deploy; that is always the user's call. Finish with one line: the merge commit hash, or
 the pull request link (or the pushed branch), and the new version, if any.
