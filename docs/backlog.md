@@ -334,6 +334,19 @@ the commits in `scaffold.sh` files run outside Claude Code, where the hooks do n
 the gate refuses no current case. A new case that commits must run both review skills, be
 docs-only, or add the trailer, or the gate refuses it.
 
+## The final review repeats open line comments
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the first project
+that turns the review loop on, or the next change to `pr-review.sh`.
+
+With `--final`, `plugin/template/.claude/yotamake/pr-review.sh` passes the earlier threads to
+the summary run only. The code review run does not get them, so it posts a finding that is
+still open again, as a new line comment. The live run on 2026-12-22 did this with both of its
+findings ([record](./records/2026/2026-12-19-pr-review-loop.md)). A finding the author answered
+without a code change would probably come back the same way. Options: give the code review the
+threads too, or leave it out of the final review.
+
 ## An eval case for the review loop
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
