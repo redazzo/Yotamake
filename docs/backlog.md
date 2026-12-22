@@ -316,6 +316,9 @@ bash, git and Node, so the gate cannot require it.
 
 Both look fixed. Delete this entry if the full run agrees.
 
+Case `25-resolve-duplicate` (0.44.0) has never been run. It needs `scripts/check` to pass, so
+it waits for "Eval sandbox denies `git`" too. Run it three times once that closes.
+
 ## An eval case for the commit gate and the `Stop` gate
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
