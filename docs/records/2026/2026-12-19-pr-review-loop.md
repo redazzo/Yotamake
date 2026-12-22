@@ -6,8 +6,8 @@ status: current
 
 # Pull request review loop
 
-**Date:** 2026-12-19 to 2026-12-21 · **Status:** open: pull request #4 waits for the
-user's merge · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
+**Date:** 2026-12-19 to 2026-12-22 · **Status:** done: pull request #4 merged and released
+as 0.43.0 · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
 [ADR-0015](../../decisions/0015-commit-gate-and-pr-review-fixes.md).
 
 A project that works through pull requests got no review from the harness once the pull
@@ -127,7 +127,7 @@ S3b ran `review.yml` on a private scratch repository (2026-12-21). Three paid ru
 green and posted nothing: Claude's shell could not start on the runner (the env scrub
 needed a sandbox, and `socat` was missing), the action hid the reason, and a failed review
 looked like a pass. Most open questions were about the action's parts, so the user dropped
-the workflow for a script (spec in `.sessions/`, deleted before the merge):
+the workflow for a script (its spec sat in `.sessions/` until the live run below):
 
 - **`.claude/yotamake/pr-review.sh <pr> [--final]`**, harness-owned, so fixes reach users
   on refresh. Bash, with Node for JSON. Two fresh `claude -p` runs with the pinned model
@@ -154,7 +154,28 @@ script with stub `gh` and `claude`: off with `none`, the pin passed to both runs
 failure for another model, no text or a failed run, and the cap of a first and one final
 review with only trusted comments.
 
+## The script's live run
+
+Run on 2026-12-22, after the merge, from a local machine (`claude` 2.1.354) on the scratch
+repository's pull request with the planted bug, pinned to `claude-fable-5-2` at `high`:
+
+| Run | Result | Cost |
+|---|---|---|
+| first | exit 0: 2 line comments, the planted bug among them, and one summary | $1.21 |
+| `--final` | exit 0: 2 line comments and one summary marked final | $0.99 |
+| `--final` again | exit 1 before any paid run: "already had its final review" | none |
+
+Every run used only the pinned model. The final summary shows that it read the threads: it
+names a point that only an earlier line comment had raised.
+
+Not covered: the pull request had no replies and no fix between the two reviews, so how the
+final review judges an author's answers is still untested on a live pull request. So is the
+author session's side (A6, A7, A9 and A10 above). The final code review also posted the two
+open findings again as new line comments, because only the summary run gets the threads.
+
 ## What is left
+
+- The final review repeats open line comments — [backlog entry](../../backlog.md#the-final-review-repeats-open-line-comments)
 
 - An eval case for the loop — [backlog entry](../../backlog.md#an-eval-case-for-the-review-loop)
 - Switching this repository to pull requests — [backlog entry](../../backlog.md#switch-this-repository-to-pull-requests)
