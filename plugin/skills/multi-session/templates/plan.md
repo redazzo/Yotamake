@@ -4,7 +4,8 @@
 (or, on an assigned branch, one set of commits), sized by `simple-session`, "Check the size".
 Order: <why this order>.
 
-Status values: `todo`, `in progress`, `done`, `skipped`.
+Status values: `todo`, `in progress`, `waiting for review: <link>` (an open pull request
+with the review loop on), `done`, `skipped`.
 
 ## Design
 
@@ -34,7 +35,8 @@ Ask <decision IDs> first.
 2. <task>
 3. Update the docs that own what changed, and add this session's rows to `docs.md`.
 4. `scripts/check` and the review, then propose commit, version bump (if the project uses
-   one) and merge or pull request.
+   one) and merge or pull request. With the review loop on, the session ends after the
+   pull request's review is answered and the user has merged it.
 
 User involvement: <approvals, manual tests>.
 

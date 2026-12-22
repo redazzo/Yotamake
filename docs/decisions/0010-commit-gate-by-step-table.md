@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-11-18
-status: current
+status: superseded
 ---
 
 # ADR-0010: A plugin hook refuses `git commit` until the check and the review are done, by one step table
 
-- **Status:** Accepted (2026-11-18), amended 2026-11-20
+- **Status:** Superseded by [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (2026-12-20). Was Accepted (2026-11-18), amended 2026-11-20 three times.
 - **Date:** 2026-11-18
 - **Work record:** [Commit gate on session steps](../records/2026/2026-11-18-commit-gate.md)
 - **Amends:** [ADR-0008](./0008-facts-hooks-read-in-project-conf.md), item 4 ("Readers"):

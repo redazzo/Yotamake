@@ -46,3 +46,11 @@ Merging, one branch at a time:
    worktree).
 4. After the merge, remove the worktree: `git worktree remove ../<repo>-s<N>`. Delete the
    branch only if the user asks.
+
+If the project integrates through pull requests, you push and open one instead of merging.
+Before the push, still merge in a main branch that has moved, and run the checks again, as
+for a merge. With the review loop on, answer its review from the worktree, as
+`pr-review.md`, beside this file, says. Its "After the merge" switches to the main branch,
+which the main worktree holds. Instead, pull in the main worktree
+(`git -C <main worktree> pull --ff-only`) and remove the worktree as after a merge. Then ask
+about the branch as `pr-review.md` says: git refuses to delete it while a worktree has it.

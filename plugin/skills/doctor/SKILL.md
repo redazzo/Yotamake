@@ -88,6 +88,10 @@ Each check gets one of three results:
    - `main-branch` names another branch, or the `docs` globs clearly name other paths than
      the `Docs-only` line: fail, because the hooks guard the wrong branch or count docs as
      code. Fix: change the conf to match `CLAUDE.md`.
+   - `pr-review-model` and `pr-review-effort` differ from the `Pull request review` line
+     (a missing `pr-review-model` counts as `none`): warn, because
+     `.claude/yotamake/pr-review.sh` reviews with the conf's pin. Fix: change the conf to
+     match `CLAUDE.md`.
 
 ## Report
 

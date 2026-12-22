@@ -81,7 +81,7 @@ claude plugin install yotamake@yotamake</code></pre></div>
           <tr><td><code>.githooks/pre-commit</code></td><td>Runs <code>scripts/check --staged</code>, the fast checks only.</td></tr>
           <tr><td><code>.github/workflows/check.yml</code></td><td>CI runs <code>scripts/check --all</code>.</td></tr>
           <tr><td><code>.claude/settings.json</code></td><td>Enables the plugin, adds the <code>ask</code> rules for merge and push, and two SessionStart hooks.</td></tr>
-          <tr><td><code>.claude/yotamake/</code></td><td>Protected paths, per-file checks, the main branch and doc paths the hooks read (<code>project.conf</code>), the skip list, the installed version, and the two session scripts.</td></tr>
+          <tr><td><code>.claude/yotamake/</code></td><td>Protected paths, per-file checks, the project facts the hooks and scripts read (<code>project.conf</code>), the skip list, the installed version, the two session scripts, and <code>pr-review.sh</code>, which reviews a pull request with the model and effort you pin. It is off until you pin one, needs <code>gh</code> and <code>claude</code>, and each run costs money.</td></tr>
           <tr><td><code>docs/</code>, <code>scripts/docs/</code></td><td>The docs system and its linter. Left out in lite mode.</td></tr>
         </tbody>
       </table>
@@ -92,7 +92,7 @@ claude plugin install yotamake@yotamake</code></pre></div>
     <p><code>/yotamake:setup</code> does most of this for you. Whatever it cannot work out is left as a <code>FILL IN</code> placeholder in <code>CLAUDE.md</code>. The sections the skills read are:</p>
     <ul>
       <li><strong>Checks</strong>: how <code>scripts/check</code> works, and whether to write tests first.</li>
-      <li><strong>Branching and releases</strong>: the main branch, branch prefixes, merge or pull request, version bumps, which files count as docs, and the largest change one session takes.</li>
+      <li><strong>Branching and releases</strong>: the main branch, branch prefixes, merge or pull request, whether Claude runs and answers a pull request review, and with which model and effort, version bumps, which files count as docs, and the largest change one session takes.</li>
       <li><strong>Architecture</strong>: Style, Modules, Boundaries, Shared code, Patterns and Constraints.</li>
       <li><strong>Migrations</strong> and <strong>Deploying</strong>: only if the project has them.</li>
       <li><strong>Conventions</strong>: anything else Claude should follow.</li>
