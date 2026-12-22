@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-21
+updated: 2026-12-22
 owns: [open-work-register]
 ---
 
@@ -96,6 +96,27 @@ next full eval run".
 Comparison of 2026-11-18 (Yotamake against Superpowers, Spec Kit, BMAD and others): of
 those, only Yotamake has an eval suite comparing runs with and without it, so Δ is the
 claim the others cannot make. Until it is published, that strength is still a plan.
+
+## Fixes after the report skip the design step
+
+**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
+**Next review date:** 2027-01-08 · **Added:** 2026-12-08 · **Trigger to act:** fired on
+2026-12-08 (below); act on the next change to `simple-session`, or a second miss of the same
+kind.
+
+`simple-session`, "Review", says that changes the user asks for after the report get the full
+review again, but nothing says they get step 3, "Design and reuse", before the edit. Fixes
+for pull-request review comments are such changes, and they read like small follow-up edits.
+In toki (PR #61, 2026-12-08) one such fix added a check to the composition root that imported
+an adapter directly, going around the private helper whose docstring calls it "the one place
+an embedder is chosen". It was correct only because a refusal elsewhere kept other models
+out. Two `/simplify` reviewers caught it before the commit, so the cost was a rewrite; the
+user asked why the design step had not been done.
+
+Fix: one sentence in `simple-session`, "Review" (beside "If the user asks for more changes
+after the report"), and in "Do the work": changes after the report, review fixes included,
+go through step 3 before the edit, as any new code does. An eval case could plant a review
+comment whose obvious fix bypasses an owning module, and grade where the fix lands.
 
 ## LLM judges fail case 23 on text that meets them
 
