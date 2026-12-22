@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-21
+updated: 2026-12-22
 owns: [domain-language]
 ---
 
@@ -52,6 +52,10 @@ where the thing is that file or folder.
   the plan lists, which starts at S1.
 - **Working folder:** the folder a multi-session effort keeps its plan, findings and log in,
   so the work survives a `/clear`.
+- **Agent run:** one stretch of a subagent's work, from a start to its next stop, as the hooks
+  saw it. An agent resumed later is a new run. _Avoid:_ job, task.
+- **Status view:** the read-only picture of a repository's efforts, agent runs and gate
+  steps, in the terminal or on a local web page. _Avoid:_ dashboard, monitor.
 - **Spec:** a short agreement, made before any code, on what a change must do, as numbered
   acceptance criteria. _Avoid:_ design, plan.
 - **Gate:** `scripts/check`, the one check command that Claude, the pre-commit hook and CI

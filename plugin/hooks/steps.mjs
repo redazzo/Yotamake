@@ -3,6 +3,8 @@
 //
 //   node steps.mjs record edit|review|prompt
 //       Append one event to the events log of the worktree it belongs to.
+//   node steps.mjs record run
+//       Append an agent's start or stop to the repository's run log (ADR-0016).
 //   node steps.mjs decide stop|commit [--tree <dir>] [--message <text> | --message-json <json>]
 //       Print one line per worktree with a missing step, "<tree>\t<step>,<step>", and
 //       nothing when the action may go ahead. stop looks in every worktree of the
@@ -16,6 +18,10 @@
 // review or prompt event, which has no path, to the worktree of the hook's cwd. Only
 // repositories whose scripts/check writes the yotamake-check-passed stamp get events.
 //
+// The run log is yotamake-runs in the common git directory, which all worktrees share. No
+// decision reads it; the status view does. Format and rotation: docs/reference/hooks.md.
+// The status view (plugin/status/collect.mjs) imports the exports below, and only reads.
+//
 // It never blocks by itself and always exits 0. Any error (unreadable input, log or git)
 // prints nothing, which lets the action through: hooks let the action through when they
 // cannot decide (CLAUDE.md, Boundaries).
@@ -27,17 +33,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LOG = 'yotamake-events';
+const RUNS = 'yotamake-runs';
 const STAMP = 'yotamake-check-passed';
 // Prompts Claude Code sends that are not the user's: a background agent finishing, and a
 // subagent handing back its report.
 const MACHINE_PROMPTS = ['<task-notification>', '<agent-message '];
 // The default Docs-only rule (CLAUDE.md, Branching and releases).
 const DEFAULT_DOCS = ['docs/*', '*.md', '!CLAUDE.md'];
-// Past this size the log keeps only its newer half.
+// Past this size the events log keeps only its newer half, and the run log starts a new file.
 const TRIM_BYTES = 512 * 1024;
+// A rotation lock older than this was left by a process that died.
+const STALE_LOCK_MS = 10_000;
 
 // git <dir> <args...>: stdout without its last newline, or null when git fails.
-function git(dir, ...args) {
+export function git(dir, ...args) {
   try {
     return execFileSync('git', ['-C', dir, ...args], {
       encoding: 'utf8',
@@ -48,9 +57,9 @@ function git(dir, ...args) {
   }
 }
 
-const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+export const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 const isFile = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
-const mtime = (p) => { try { return fs.statSync(p).mtimeMs; } catch { return null; } };
+export const mtime = (p) => { try { return fs.statSync(p).mtimeMs; } catch { return null; } };
 
 // readFact(root, key): each value of key in .claude/yotamake/project.conf, or null when
 // the file or the key is missing. Same rules as read_fact in lib.sh (ADR-0008).
@@ -132,7 +141,7 @@ export function branchFiles(tree) {
 const usesStamp = (root) => {
   try { return fs.readFileSync(path.join(root, 'scripts/check'), 'utf8').includes(STAMP); } catch { return false; }
 };
-const gitDir = (tree) => git(tree, 'rev-parse', '--absolute-git-dir');
+export const gitDir = (tree) => git(tree, 'rev-parse', '--absolute-git-dir');
 const headOf = (tree) => git(tree, 'rev-parse', '-q', '--verify', 'HEAD');
 
 // hookTree(input): the top level of the first set of the input's cwd, CLAUDE_PROJECT_DIR
@@ -142,7 +151,7 @@ function hookTree(input) {
   return git(d, 'rev-parse', '--show-toplevel');
 }
 
-function loadTable() {
+export function loadTable() {
   return JSON.parse(fs.readFileSync(path.join(here, 'steps.json'), 'utf8'));
 }
 
@@ -167,8 +176,86 @@ function append(gd, event) {
   }
 }
 
+// runLogFile(tree): the path of the repository's run log, or null when git cannot say.
+function runLogFile(tree) {
+  const common = git(tree, 'rev-parse', '--git-common-dir');
+  return common ? path.resolve(tree, common, RUNS) : null;
+}
+
+// readRunLog(tree): the lines of the run log, oldest first, the rotated file before the
+// current one, with the number of lines that cannot be read. state is `none` when there is no
+// log and `unknown` when a file cannot be read; error says why.
+export function readRunLog(tree) {
+  const f = runLogFile(tree);
+  const log = { state: 'none', error: f ? null : 'git cannot name its git directory', badLines: 0, events: [] };
+  for (const file of f ? [`${f}.1`, f] : []) {
+    let text;
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
+      if (e.code !== 'ENOENT') log.error = e.code ?? 'error';
+      continue;
+    }
+    log.state = 'ok';
+    for (const line of text.split('\n').filter((l) => l.trim())) {
+      let e = null;
+      try { e = JSON.parse(line); } catch {}
+      if (typeof e?.agent === 'string' && !Number.isNaN(Date.parse(e.t))) log.events.push(e);
+      else log.badLines++;
+    }
+  }
+  if (log.error) log.state = 'unknown';
+  return log;
+}
+
+// appendRun(f, run): append a line to the run log f. Agents start in parallel, so
+// this never rewrites the file as append does: a line written during the rewrite would be
+// lost. Each line is one O_APPEND write. Past TRIM_BYTES the file is renamed to
+// yotamake-runs.1, replacing the older one; a writer that still has it open writes there.
+function appendRun(f, run) {
+  const full = () => fs.statSync(f, { throwIfNoEntry: false })?.size > TRIM_BYTES;
+  fs.appendFileSync(f, JSON.stringify(run) + '\n');
+  if (!full()) return;
+  const lock = `${f}.lock`;
+  try {
+    fs.writeFileSync(lock, '', { flag: 'wx' });
+  } catch {
+    // Another process is rotating, or died doing so: then the next event rotates.
+    if (Date.now() - (mtime(lock) ?? Infinity) > STALE_LOCK_MS) fs.rmSync(lock, { force: true });
+    return;
+  }
+  try {
+    // Look again: another process may have rotated before this one got the lock.
+    if (full()) fs.renameSync(f, `${f}.1`);
+  } finally {
+    fs.rmSync(lock, { force: true });
+  }
+}
+
+// recordRun(input): append the agent start or stop the hook input describes, if it is one.
+// TaskStop fires no SubagentStop, so its PostToolUse is the stop; there agent_id is the
+// agent that made the call, and the stopped one is the response's task_id.
+function recordRun(input) {
+  const ev = input.hook_event_name;
+  const res = input.tool_response;
+  let run;
+  if (ev === 'SubagentStart' || ev === 'SubagentStop') {
+    run = { event: ev === 'SubagentStart' ? 'start' : 'stop', agent: input.agent_id, type: input.agent_type };
+  } else if (ev === 'PostToolUse' && input.tool_name === 'TaskStop' && res?.task_type === 'local_agent') {
+    run = { event: 'stop', agent: res.task_id };
+  } else return;
+  if (typeof run.agent !== 'string' || !run.agent) return;
+  // An isolated agent's worktree may be gone by now; the project directory shares its log.
+  const tree = hookTree(isDir(input.cwd) ? input : {});
+  if (!tree || !usesStamp(tree)) return;
+  const f = runLogFile(tree);
+  if (!f) return;
+  const { event, ...who } = run;
+  appendRun(f,
+    { event, t: new Date().toISOString(), session: input.session_id ?? null, ...who, worktree: tree });
+}
+
 // record(kind, input): append the event the hook input describes, if it is one.
 export function record(kind, input) {
+  if (kind === 'run') return recordRun(input);
   const base = {
     event: kind,
     t: new Date().toISOString(),
@@ -226,14 +313,39 @@ function readEvents(gd) {
 
 const findLast = (arr, from, to, f) => { for (let i = to - 1; i >= from; i--) if (f(arr[i])) return i; return -1; };
 
-// missingSteps(action, tree, ctx): the steps of the action missing in this tree, by the
-// rules in ADR-0015 (items 5 and 6). ctx: { session, message }.
-export function missingSteps(action, tree, ctx) {
+// judge(action, tree, ctx): what is known of the action's steps in this tree. It never
+// throws. ctx: { session, message }. state is one of:
+//   missing    `missing` names the steps
+//   clear      events were read, and no step is missing
+//   no-events  nothing is logged
+//   unknown    it cannot decide; `reason` says why
+//   off        scripts/check writes no stamp, so there is no gate
+// The gates act on `missing` alone, so every other state lets the action through.
+export function judge(action, tree, ctx) {
+  const found = { state: 'unknown', missing: [], reason: null, checkPassed: null, events: [] };
+  if (!usesStamp(tree)) return { ...found, state: 'off' };
   const gd = gitDir(tree);
-  if (!gd) return [];
-  const events = readEvents(gd);
-  if (!events || !events.length) return [];
-  const stampNow = mtime(path.join(gd, STAMP));
+  if (!gd) return { ...found, reason: 'git cannot name its git directory' };
+  try {
+    const events = readEvents(gd);
+    if (!events && fs.existsSync(path.join(gd, LOG))) return { ...found, reason: `${LOG} cannot be read` };
+    if (!events?.length) return { ...found, state: 'no-events' };
+    found.events = events;
+  } catch {
+    return { ...found, reason: `${LOG} has a line that cannot be read` };
+  }
+  found.checkPassed = mtime(path.join(gd, STAMP));
+  try {
+    const missing = missingSteps(action, tree, ctx, found.events, found.checkPassed);
+    return { ...found, state: missing.length ? 'missing' : 'clear', missing };
+  } catch (e) {
+    return { ...found, reason: e.message };
+  }
+}
+
+// missingSteps(action, tree, ctx, events, stampNow): the steps of the action missing in
+// this tree, by the rules in ADR-0015 (items 5 and 6).
+function missingSteps(action, tree, ctx, events, stampNow) {
   // done(step, i): the step came after event i.
   const done = (step, i) => step === 'check'
     ? stampNow !== null && stampNow > (events[i].stamp ?? -Infinity)
@@ -295,16 +407,15 @@ export function decide(name, input, opts = {}) {
     // is logged there (ADR-0005). One whose folder is gone is skipped.
     trees = (git(root, 'worktree', 'list', '--porcelain') ?? '').split('\n')
       .filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9))
-      .filter((t) => isDir(t) && usesStamp(t));
+      .filter(isDir);
   } else {
     const t = opts.tree ? git(opts.tree, 'rev-parse', '--show-toplevel') : hookTree(input);
-    trees = t && usesStamp(t) ? [t] : [];
+    trees = t ? [t] : [];
   }
   const out = [];
   for (const t of trees) {
-    let m;
-    try { m = missingSteps(action, t, ctx); } catch { m = []; }
-    if (m.length) out.push([t, m]);
+    const { missing } = judge(action, t, ctx);
+    if (missing.length) out.push([t, missing]);
   }
   return out;
 }
@@ -325,7 +436,12 @@ function main(argv) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+// isMain(): this file was run, not imported. The importer's first argument may be no path.
+function isMain() {
+  try { return import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href; } catch { return false; }
+}
+
+if (isMain()) {
   try { main(process.argv.slice(2)); } catch {}
   process.exitCode = 0;
 }

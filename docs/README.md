@@ -49,7 +49,8 @@ Yotamake" section says how it is published and kept in step.
 | Document | Owns |
 |---|---|
 | [reference/glossary.md](./reference/glossary.md) | Domain language: the harness's own words and what each means |
-| [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates decide, and what gets past them |
+| [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates decide, and what gets past them; the run log of agent starts and stops |
+| [reference/status-view.md](./reference/status-view.md) | The status view: the command, the live page, the status model, what each state means, and its gaps |
 | [reference/rules-and-enforcers.md](./reference/rules-and-enforcers.md) | Each rule in `CLAUDE.md` and what enforces it |
 | [CHANGELOG.md](../CHANGELOG.md) | Release history: what changed in each version |
 

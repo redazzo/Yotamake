@@ -32,6 +32,10 @@ plan (`multi-session`, "Starting a new effort"), unless they turn it off in that
    "Branch", named `<prefix>/<effort-slug>` with the project's prefix for the effort's main
    kind of change (**Branching and releases**). No session gets a branch of its own.
 
+Then say in one line how to follow the run, and go on: `/yotamake:status`, or, in a second
+terminal, `node <this file's folder>/../status/cli.mjs <repository> --serve`, with both full paths
+filled in.
+
 Turning it off is in `multi-session`, "Autopilot".
 
 **Each session.** Pick the first session in `plan.md` not `done` whose `Needs:` sessions are

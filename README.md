@@ -78,7 +78,7 @@ upgrades still missing (`simple-session`, "Harness upgrades").
 
 | Lives in | What | Who changes it |
 |---|---|---|
-| The plugin (`plugin/`) | Skills, hooks, output style, the installer and template | This repo; reaches every project on update |
+| The plugin (`plugin/`) | Skills, hooks, the status view, output style, the installer and template | This repo; reaches every project on update |
 | Each repository | `CLAUDE.md` facts, `scripts/check`, `docs/`, hook config, CI workflow | The project |
 | Each repository, harness-owned | `scripts/docs/*.mjs`, `.githooks/pre-commit`, `.claude/yotamake/set-hooks-path.sh`, `.claude/yotamake/session-context.sh`, `.claude/yotamake/version` | Refreshed by the installer |
 
@@ -94,7 +94,10 @@ flowchart LR
     reference["reference/<br/>read on demand"]
     install["install.sh"]
     template["template/"]
+    status["status/<br/>the status view, read-only"]
     skills --> reference
+    skills --> status
+    status --> steps
     install --> template
     hooks --> steps --> stepsjson
     hooks["hooks/*.sh<br/>enforcement"]
@@ -122,7 +125,7 @@ flowchart LR
 
 ### The plugin
 
-<!-- inventory: plugin/skills/*/ plugin/hooks/* plugin/reference/*.md -->
+<!-- inventory: plugin/skills/*/ plugin/hooks/* plugin/status/* plugin/reference/*.md -->
 ```
 plugin/
   .claude-plugin/plugin.json
@@ -137,6 +140,7 @@ plugin/
     new-migration/    scaffold a timestamped migration file         (manual: /yotamake:new-migration)
     setup/            install or refresh the per-repo files         (manual: /yotamake:setup)
     doctor/           check the harness works in this repo, read-only (manual: /yotamake:doctor)
+    status/           show where efforts, agents and gate steps stand, read-only; start the live page
     drawio/           draw.io diagrams
   hooks/
     hooks.json                     registers the eight hooks below
@@ -145,12 +149,18 @@ plugin/
     pre-bash-git.sh                blocks --no-verify, git commit on the main branch, and a commit before the check and review
     post-edit-check.sh             runs a fast per-file check after each edit
     post-edit-mark.sh              logs each edit (code or doc) for the step evaluator
-    record-event.sh                logs review skill calls and user prompts for the step evaluator
+    record-event.sh                logs review skill calls and user prompts for the step evaluator, and agent starts and stops
     stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
     steps.json                     the steps each gated action needs, in order (ADR-0015)
-    steps.mjs                      the step evaluator: logs events, decides from steps.json, classifies docs
+    steps.mjs                      the step evaluator: logs events and agent runs, decides from steps.json, classifies docs
+  status/
+    collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
+    view.mjs                       puts the model into words, for the text and the page
+    cli.mjs                        prints them as text, or the model as JSON; --serve starts the page
+    serve.mjs                      the page's server: 127.0.0.1 only, a token, GET only, stops when idle
+    page.html                      the live page; asks for the view every 2 seconds
   output-styles/plain-english.md   short sentences, plain words (pick it with /output-style)
   reference/architecture-styles.md styles with the boundaries, patterns and gates each implies
   reference/module-design.md       deep and shallow modules, seams, the deletion test
@@ -298,6 +308,13 @@ commit and merge, or, where the project works through pull requests, commit, pus
 one. With the pull request review on, Claude then answers that review as a single session
 does. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
 
+**Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`
+([`status`](./plugin/skills/status/SKILL.md)). It shows what waits on you, each effort's
+sessions, the agents that ran, and the steps missing before a commit in each worktree. Ask for
+the live page to get the same in your browser, on your machine only. While autopilot is busy,
+run it from a second terminal; the skill gives you the command. It only reads
+([status-view.md](./docs/reference/status-view.md)).
+
 **Subagents.** A `multi-session` S0 hands its reading to built-in agents, one per area, so
 the main context keeps room for the plan. The review hands its design read to one agent
 (`simple-session`, "Review").
@@ -396,8 +413,8 @@ someone pick it up.
 This repository uses its own harness: `./plugin/install.sh .` installed it, and
 [CLAUDE.md](./CLAUDE.md) holds its facts. `scripts/check` checks syntax, that versions,
 section names, Architecture labels and the eval table agree, the docs, the hooks (fake tool
-calls, `scripts/test-hooks.sh`), the installer (scratch installs, `scripts/test-install.sh`)
-and `claude plugin validate`. After changing a harness-owned template file
+calls, `scripts/test-hooks.sh`), the installer (scratch installs, `scripts/test-install.sh`),
+the status view (`scripts/test-status.sh`) and `claude plugin validate`. After changing a harness-owned template file
 (`scripts/docs/*.mjs`, `.githooks/pre-commit`), re-run `./plugin/install.sh .` so this
 repository's own copies match; the check fails until they do. Releases re-run it too (CLAUDE.md,
 Version bump), add their entry to [CHANGELOG.md](./CHANGELOG.md), and are tagged `vX.Y.Z`

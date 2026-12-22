@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-20
+updated: 2026-12-22
 owns: [rule-enforcers]
 ---
 
@@ -57,7 +57,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission |
 | Stop and ask before commit | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0013) |
 | The installer removes nothing from `.claude/settings.json` but the retired `git commit` `ask` rule | Check: `scripts/test-install.sh` |
-| A hook or installer change adds a case to `scripts/test-hooks.sh` or `scripts/test-install.sh` | Nothing. `scripts/check` runs the tests but does not see a missing case |
+| A hook, installer or status view change adds a case to `scripts/test-hooks.sh`, `scripts/test-install.sh` or `scripts/test-status.sh` | Nothing. `scripts/check` runs the tests but does not see a missing case |
 | Ask before running the eval cases | Nothing. `scripts/check` notes which cases cover the change |
 
 ## Releases
@@ -85,6 +85,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | The plugin stays generic: nothing specific to one stack or project | Review (the design read) |
 | Skills read project facts only from named `CLAUDE.md` sections | Check (`sections`) for the names. Review for the rest |
 | Hooks let the edit through (exit 0) when they cannot decide | Review, and the cases in `scripts/test-hooks.sh` |
+| The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0017) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`. Review (the design read) that no hook starts it |
 | Only `bash`, `git` and Node 18+; no npm dependencies | Nothing. Check (`syntax`) only sees that files parse |
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |
 | Look in Shared code before writing new code | Review (`/simplify` and the design read) |
