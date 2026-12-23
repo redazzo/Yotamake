@@ -120,8 +120,8 @@ claude plugin install yotamake@yotamake</code></pre></div>
     <p>A read-only check: the pre-commit hook, the harness version and pending upgrades, <code>FILL IN</code> placeholders left in <code>CLAUDE.md</code>, whether <code>scripts/check</code> runs any project checks, whether CI runs it, and whether <code>project.conf</code> agrees with <code>CLAUDE.md</code>. It prints one screen with a fix for each problem.</p>
 
     <h2 id="updating">Updating</h2>
-    <div class="code"><pre><code>claude plugin update yotamake@yotamake</code></pre></div>
-    <p>This updates the method for every repository at once. To refresh a repository's harness-owned scripts, re-run <code>/yotamake:setup</code> in it.</p>
+    <div class="code"><pre><code>claude plugin update yotamake@yotamake --scope user</code></pre></div>
+    <p>This updates the copy every repository shares. If a repository also has its own copy, installed at project scope, run the command there with <code>--scope project</code> too. Then restart Claude Code or run <code>/reload-plugins</code>. To refresh a repository's harness-owned scripts, re-run <code>/yotamake:setup</code> in it.</p>
     <p>When a new version needs a line added to a project-owned file, such as <code>CLAUDE.md</code>, Claude tells you at the start of the next session and offers to apply it.</p>
     <p>The plugin also includes a <code>plain-english</code> output style, which keeps Claude's replies short and plain. Select it with <code>/output-style</code>.</p>
   </article>

@@ -1,10 +1,16 @@
 # Changelog
 
 What changed in each release of the Yotamake plugin, newest first. Get the latest with
-`claude plugin update yotamake@yotamake`. Releases from 0.35.0 on are tagged `vX.Y.Z`.
+`claude plugin update yotamake@yotamake --scope user` (`README.md`, "Updating", covers a
+repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
+
+## 0.45.2 — 2026-12-23
+
+- `doctor` names the scope to update when the plugin is older than the repository. Without
+  `--scope`, the update could change a different copy from the one the session loads.
 
 ## 0.45.1 — 2026-12-23
 

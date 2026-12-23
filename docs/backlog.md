@@ -307,6 +307,24 @@ of this one, still gets past the gate. Closing it would need a per-session list 
 roots kept outside any one repository. A second gap it found, two sessions editing one tree,
 closed with the events log (ADR-0015): each event names its session.
 
+## No warning when the plugin is older than the repository
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-23 · **Added:** 2026-12-23 · **Trigger to act:** the next change to
+`session-upgrades.sh`, or another session found running an older plugin than its repository.
+
+`plugin/hooks/session-upgrades.sh:38` speaks only when the repository is older than the plugin.
+When the plugin is older, it prints nothing, and `plugin/reference/harness-upgrades.md:8-9`
+then reads the silence as "the versions match". On 2026-12-23 a session here loaded a 0.45.0
+user-scope copy beside a 0.45.1 repository, and only `/yotamake:doctor` showed it.
+
+A second branch in the hook could print one line with both versions and point to
+`/yotamake:doctor`, which picks the scope to update. It must not send Claude to the "Harness
+upgrades" steps, which are for an older repository. `scripts/test-hooks.sh` asserts today's
+silence, so its case changes too, with that sentence in `harness-upgrades.md`.
+ADR-0004 says the hook names "Harness upgrades" whenever the versions differ, so check whether
+it needs an amendment first.
+
 ## Trimming the events log can lose an event
 
 **Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
