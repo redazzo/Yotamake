@@ -97,27 +97,6 @@ Comparison of 2026-11-18 (Yotamake against Superpowers, Spec Kit, BMAD and other
 those, only Yotamake has an eval suite comparing runs with and without it, so Δ is the
 claim the others cannot make. Until it is published, that strength is still a plan.
 
-## Fixes after the report skip the design step
-
-**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
-**Next review date:** 2027-01-08 · **Added:** 2026-12-08 · **Trigger to act:** fired on
-2026-12-08 (below); act on the next change to `simple-session`, or a second miss of the same
-kind.
-
-`simple-session`, "Review", says that changes the user asks for after the report get the full
-review again, but nothing says they get step 3, "Design and reuse", before the edit. Fixes
-for pull-request review comments are such changes, and they read like small follow-up edits.
-In toki (PR #61, 2026-12-08) one such fix added a check to the composition root that imported
-an adapter directly, going around the private helper whose docstring calls it "the one place
-an embedder is chosen". It was correct only because a refusal elsewhere kept other models
-out. Two `/simplify` reviewers caught it before the commit, so the cost was a rewrite; the
-user asked why the design step had not been done.
-
-Fix: one sentence in `simple-session`, "Review" (beside "If the user asks for more changes
-after the report"), and in "Do the work": changes after the report, review fixes included,
-go through step 3 before the edit, as any new code does. An eval case could plant a review
-comment whose obvious fix bypasses an owning module, and grade where the fix lands.
-
 ## The size pause does not fit local autopilot
 
 **Priority: Medium** · **Category:** Skills · **Status:** Ready ·
@@ -506,10 +485,9 @@ paths.
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
-  Two routes reach "Review" without reading that clause in "Design and reuse": autopilot's
-  end review (`plugin/reference/autopilot.md:96`) and the check by hand when there is no
-  `/simplify` (`plugin/reference/missing-setup.md:26`). A few words in "Review" would cover
-  both.
+- The design step on a change after the report (`simple-session`, "Design and reuse"). A case
+  could plant a review comment whose obvious fix bypasses an owning module, and grade where the fix
+  lands. Case 15 has a follow-up change, but no such trap.
 
 ## Copied graders and a shared word
 

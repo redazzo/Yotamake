@@ -39,7 +39,8 @@ findings too. If there are none, go on to "Merge, or one final review".
 
 Each finding gets a fix or a reply on its thread saying why not:
 
-- **Fix it**, keeping to what the finding asks. Every pushed fix gets the final review
+- **Fix it**, keeping to what the finding asks. Before the edit, take the fixes
+  through `simple-session`, "Design and reuse". Every pushed fix gets the final review
   (below).
 - **Do not fix it** when you judge it wrong, or when it lies outside this pull request's
   concern. A real problem outside the concern is also a finding not acted on: write it
