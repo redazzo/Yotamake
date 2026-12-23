@@ -6,7 +6,7 @@ What changed in each release of the Yotamake plugin, newest first. Get the lates
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.45.1 — 2026-12-23
 
 - `simple-session` takes every later code change through "Design and reuse" before the edit:
   fixes for review findings, pull request reviews included, and changes you ask for after the
