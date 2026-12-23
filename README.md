@@ -61,8 +61,12 @@ runs leave them out too, and drops the docs lines from the new `CLAUDE.md` and
 `scripts/check`. To add the docs system later, delete those lines from the skip file, re-run
 the installer, and add the docs check to `scripts/check` by hand.
 
-**Updating.** `claude plugin update yotamake@yotamake` updates the method for every repo at
-once. Re-run `/yotamake:setup` (or `install.sh`) in a repo to refresh its harness-owned
+**Updating.** `claude plugin update yotamake@yotamake --scope user` updates the copy that
+every repo shares. A repo can also have its own copy, installed at project scope: update that
+one from inside the repo with `--scope project`. Without `--scope`, the command updates only
+the repo's own copy when there is one. Then restart Claude Code or run `/reload-plugins`.
+
+Re-run `/yotamake:setup` (or `install.sh`) in a repo to refresh its harness-owned
 scripts; it never overwrites the files that belong to the project. It also regenerates
 `docs/records/README.md` when it is stale. That file is generated, not written by hand, and
 a refreshed generator could otherwise leave the docs check failing.

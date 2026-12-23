@@ -42,8 +42,12 @@ Each check gets one of three results:
    repository is up to date:
    `CLAUDE_PROJECT_DIR="$PWD" bash "<this skill's directory>/../../hooks/session-upgrades.sh"`.
    - Silent: ok, unless `.claude/yotamake/version` is newer than the plugin's version (in
-     `<this skill's directory>/../../.claude-plugin/plugin.json`). Then warn. Fix:
-     `claude plugin update yotamake@yotamake`.
+     `<this skill's directory>/../../.claude-plugin/plugin.json`). Then warn. Run
+     `claude plugin list --json` and look at the `yotamake@yotamake` entries at user scope or
+     with this repository as `projectPath`. Fix:
+     `claude plugin update yotamake@yotamake --scope <its scope>` for each one older than the
+     repository's version, if any, then `/reload-plugins`. Always give `--scope`: without it
+     the update may miss the copy this session loaded.
    - It prints a line: read `<this skill's directory>/../../reference/upgrades.md` and run
      the **Check** of each entry newer than the repository's version, as
      `simple-session`, "Harness upgrades" does, all in one Bash call where you can. Warn if

@@ -1,2 +1,2 @@
-# The GitHub App cannot push under .github/workflows/; docs/ci.yml is the workflow to add by hand.
+# This repository's CI is .github/workflows/ci.yml, so the template's workflow is left out.
 .github/workflows/check.yml
