@@ -30,6 +30,11 @@ would:
 
 Then a reader finds the decision in one file, not spread over several amendments.
 
+**One-off edit (2026-12-24).** ADRs in force were edited in place once, with the user's yes, to
+cite requirements ([ADR-0019](./0019-requirements-apart-from-decisions.md), item 5). No
+decision, status, date or item number changed, and Git holds the earlier text. This is no
+precedent: the rule above stands.
+
 ## Index
 
 Each row's status matches the ADR's Status line. `scripts/check` fails when they differ
@@ -51,6 +56,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0016](./0016-agent-run-log.md) | Hooks log each agent run in a file of its own, one per repository | Accepted |
 | [0017](./0017-local-status-view.md) | A read-only viewer on the user's own machine shows where the work stands | Accepted |
 | [0018](./0018-session-size-principle.md) | A session is sized by review, revert and decisions; the limits are details of the skills | Accepted |
+| [0019](./0019-requirements-apart-from-decisions.md) | Lasting requirements have a reference doc of their own, apart from the ADRs | Proposed |
 
 ### Superseded and withdrawn
 

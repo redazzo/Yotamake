@@ -60,6 +60,10 @@ A subagent's report reaches the main conversation as a prompt starting
 `<agent-message from="…">`, and `UserPromptSubmit` fires for it with no field that says it
 is not the user's (found 2026-11-20).
 
+This decision serves [R5](../reference/requirements.md) (check and review before a
+commit) and [R8](../reference/requirements.md) (work goes on when the harness cannot
+decide).
+
 ## Decision
 
 In the context of a session's commit, facing steps that skill wording does not reliably
@@ -114,7 +118,7 @@ Claude Code reports to it.
      `docs` globs in `project.conf`), the commit needs no review. Untracked files count as
      changes, so a code file about to be added by `git add x && git commit` is seen.
    - **A `Review-skipped: <reason>` trailer.** A commit message with this line needs no
-     review events, so the skip is in history. The gate accepts any non-empty reason; the
+     review events, and puts the reason in history (R5). The gate accepts any non-empty reason; the
      reasons the skills use are:
      - `trivial`: a trivial branch (`simple-session`);
      - `release bump`: the version bump commit in `plugin/reference/integrate.md`, which
@@ -132,10 +136,10 @@ Claude Code reports to it.
    having no trailer, and only the commit's own message counts. A commit that finishes a
    merge (`MERGE_HEAD` exists) is not gated, as `git merge` is not.
 
-**Failing open.** `CLAUDE.md` says hooks let the edit through when they cannot decide. The
-gate refuses only when it can decide: it read its input, the events log and git, and sees a
-step missing. A parse error, a missing or unreadable log, a git error or a missing Node lets
-the commit through. Since ADR-0013, no `ask` rule stands behind the gate, so when it cannot
+**Failing open (R8, and `CLAUDE.md`, Boundaries).** The gate
+refuses only when it can decide: it read its input, the events log and git, and sees a step
+missing. A parse error, a missing or unreadable log, a git error or a missing Node lets the
+commit through. Since ADR-0013, no `ask` rule stands behind the gate, so when it cannot
 decide, nothing else stops the commit but the pre-commit hook. ADR-0013 accepts that.
 
 **Relation to other ADRs.**

@@ -1,0 +1,69 @@
+---
+kind: reference
+status: current
+updated: 2026-12-24
+owns: [requirements]
+---
+
+# Requirements
+
+What must stay true of the harness, however it is built. The [glossary](./glossary.md) says
+what a requirement is and gives the test for one. A choice goes in an
+[ADR](../decisions/README.md).
+[ADR-0019](../decisions/0019-requirements-apart-from-decisions.md) says why they are apart.
+
+Platform limits and the design's boundaries are in [CLAUDE.md](../../CLAUDE.md), Architecture
+(**Constraints** and **Boundaries**), where the skills read them. This doc does not repeat the
+limits. How each guard works is in [hooks.md](./hooks.md).
+
+## How to use this list
+
+- **Code that breaks a requirement is a bug.** A change or an ADR that would break one stops,
+  and the user decides.
+- **Only the user's yes** adds, changes or drops a requirement. The text is corrected in
+  place, and Git keeps the history.
+- **IDs are permanent.** A dropped requirement's number is not used again.
+- **Hard cases.** A requirement may name a part (a log, the installer), but not how the
+  promise is kept. If another limit or way of working would do, it is a choice, even when the
+  user strongly prefers it. Split a statement that mixes both.
+- **Served by** names the ADRs that chose how to meet it, or "None".
+- **Checked by** names what would fail if it broke, in the words of
+  [rules-and-enforcers.md](./rules-and-enforcers.md). "Nothing" means only the text holds it.
+- **Open** names what that check does not cover, and any place where the harness is known to
+  break the requirement today.
+
+## The user decides
+
+| ID | Requirement | Served by | Checked by | Open |
+|---|---|---|---|---|
+| R1 | Nothing that is hard to undo, or that reaches other people, happens without the user's yes: merge, push, rebase, hard reset, tag, release and deploy. A pull request is merged by the user, never by Claude. Turning on pull request reviews is the yes for the comments they post | [0005](../decisions/0005-parallel-sessions-in-worktrees.md), [0012](../decisions/0012-autopilot-one-commit-per-effort.md), [0013](../decisions/0013-commit-gated-not-prompted.md), [0014](../decisions/0014-pr-review-loop.md) | Permission, for the git commands. `test-install.sh` checks that a refresh keeps the rules for merge and push | A project's deploy command until the project adds it, a merge made on GitHub, and another command with the same effect. In a committed autopilot effort each session pushes, and only the prompt asks for that yes (ADR-0012, item 4) |
+| R2 | A commit waits for the user's yes. The yes is for that commit, or given once for all the commits of an effort | [0005](../decisions/0005-parallel-sessions-in-worktrees.md), [0012](../decisions/0012-autopilot-one-commit-per-effort.md), [0013](../decisions/0013-commit-gated-not-prompted.md) | Nothing | — |
+| R3 | The harness never guesses a command that deploys or that changes a database. When the project does not name one, it stops and asks | [0002](../decisions/0002-project-facts-in-named-claude-md-sections.md) | Nothing in the gate. Eval case 09, which is paid, for deploy | A missing database command |
+| R4 | Installing or updating the harness never starts a paid model run. A project turns such runs on itself | [0014](../decisions/0014-pr-review-loop.md) | `test-install.sh`: the pull request review calls no model until the project names one | Nothing checks that the installer itself calls none |
+
+## Checks and reviews
+
+| ID | Requirement | Served by | Checked by | Open |
+|---|---|---|---|---|
+| R5 | Work is checked, and code is reviewed, before it is committed. Claude never skips the check. A code review that is skipped leaves its reason in the history | [0012](../decisions/0012-autopilot-one-commit-per-effort.md), [0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) | Hook: the commit gate, with its cases in `test-hooks.sh` | Code changed from the shell, a session without the plugin, and whether the review's findings were fixed ([known gaps](./hooks.md#known-gaps-and-concerns)) |
+| R6 | A review that failed or did not run never looks like one that found nothing | [0014](../decisions/0014-pr-review-loop.md) | `test-install.sh`, for a pull request review that fails, returns no text or uses another model | Line comments that were not posted, and a review inside a session, where the commit gate sees only that it was called |
+| R7 | A pull request review is never handed comments from people outside the project. The pull request's own text and code are not covered: they are what is reviewed | [0014](../decisions/0014-pr-review-loop.md) | `test-install.sh`, for the comments the final review is given | Both reviewing runs can read GitHub, and nothing stops them from fetching the other comments |
+| R8 | When the harness cannot tell whether a step is allowed, it lets the user's work go on | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md), [0008](../decisions/0008-facts-hooks-read-in-project-conf.md), [0015](../decisions/0015-commit-gate-and-pr-review-fixes.md), [0016](../decisions/0016-agent-run-log.md) | `test-hooks.sh`: input or a log that cannot be read, and no common history with the main branch | A machine without Node. One known conflict: the commit gate refuses a commit whose message it cannot read, when the review is missing (ADR-0015, item 8) |
+
+## Projects and people's machines
+
+| ID | Requirement | Served by | Checked by | Open |
+|---|---|---|---|---|
+| R9 | The harness fits any project, whatever its stack | [0002](../decisions/0002-project-facts-in-named-claude-md-sections.md), [0014](../decisions/0014-pr-review-loop.md) | Review (the design read) | — |
+| R10 | Installing or refreshing the harness never loses a project's edits to its own files. There are two exceptions: a person asks the installer to overwrite, and one permission rule that the harness itself added and has retired is removed | [0001](../decisions/0001-harness-owned-and-project-owned-files.md), [0013](../decisions/0013-commit-gated-not-prompted.md) | `test-install.sh`, for the settings, the hook facts and the CI workflow | No case edits `CLAUDE.md`, `scripts/check` or the docs, which the same code copies. Known conflicts: an install replaces a project's own `.githooks/pre-commit` and `docs/records/README.md`, and a refresh puts back harness permission rules and session hooks the project deleted (ADR-0004 chose this for the hooks) |
+| R11 | The harness never overrides a setting a person chose on their machine, and tells them when it fills in an empty one | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md) | `test-hooks.sh` and `test-install.sh`, for git's hooks setting, the only one it fills in | — |
+| R12 | Everyone who opens a clone in Claude Code gets the fast checks on commit and is told the session rule, with nothing to set up by hand, with or without the plugin. A clone that uses another hook tool keeps that tool, and a project can opt out | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md) | `test-hooks.sh` for both parts, and `test-install.sh` that an install includes them | An older install, until it is refreshed |
+| R16 | Secrets in a project's files stay out of Claude's context | None | Hook: `pre-edit-protect.sh`, on reads, with its cases in `test-hooks.sh` | A search or a shell command that prints the file, a secret in a file the project has not listed, and a session without the plugin |
+
+## Watching the work
+
+| ID | Requirement | Served by | Checked by | Open |
+|---|---|---|---|---|
+| R13 | Watching the work never changes it | [0017](../decisions/0017-local-status-view.md) | `test-status.sh` compares every file of the repository, Git's own included, before and after | — |
+| R14 | Watching the work sends no repository data off the user's machine | [0017](../decisions/0017-local-status-view.md) | `test-status.sh`: no other address of the machine answers, a request needs the token, and the page names no outside address | Nothing checks that the program behind the page calls out to no one |
+| R15 | What the harness logs by itself holds no conversation text | [0016](../decisions/0016-agent-run-log.md) | `test-hooks.sh`, for the log of agent runs | No case checks the log of edits, reviews and prompts, which today holds none |

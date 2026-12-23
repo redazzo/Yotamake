@@ -21,6 +21,10 @@ it records a decision that was actually taken. A reference doc beats a record be
 record is a snapshot of a day that has passed. Where a record contradicts today's system, the
 record is not wrong, it is history.
 
+**Requirements sit outside that order.** The order says what the system does today.
+[reference/requirements.md](./reference/requirements.md) says what must stay true. When the
+code breaks a requirement, the code is wrong. That doc has the rules for changing one.
+
 Every subject has **one** document that owns it (the table below). Anything else that
 mentions the subject links here rather than restating it. Two documents explaining the same
 thing is a bug in the docs.
@@ -34,7 +38,8 @@ owner.
 
 ## Reference
 
-How the system works today. If one of these disagrees with the code, the doc is wrong.
+How the system works today. If one of these disagrees with the code, the doc is wrong. The one
+exception is the requirements doc (see above).
 
 The root [README.md](../README.md), which every user reads first, owns the overview of the
 harness: install, how it is split, how it holds, the docs system and the evals. It sums up
@@ -49,6 +54,7 @@ Yotamake" section says how it is published and kept in step.
 | Document | Owns |
 |---|---|
 | [reference/glossary.md](./reference/glossary.md) | Domain language: the harness's own words and what each means |
+| [reference/requirements.md](./reference/requirements.md) | What must stay true of the harness, however it is built: each requirement, the ADRs that serve it and what checks it |
 | [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates decide, and what gets past them; the run log of agent starts and stops |
 | [reference/status-view.md](./reference/status-view.md) | The status view: the command, the live page, the status model, what each state means, and its gaps |
 | [reference/rules-and-enforcers.md](./reference/rules-and-enforcers.md) | Each rule in `CLAUDE.md` and what enforces it |
@@ -83,7 +89,8 @@ item, each with an **Added** date and a **Trigger to act**. Longer analysis goes
 ## Adding a document
 
 1. **Decide the kind.** How something works → `reference/`. How to do something → `guides/`.
-   A choice that constrains future work → `decisions/`. Work you did → `records/`. Something
+   What must stay true, however it is built → `reference/requirements.md`, with the user's
+   yes. A choice that constrains future work → `decisions/`. Work you did → `records/`. Something
    that needs doing → an entry in `backlog.md`.
 2. **Check nothing already owns the subject.** If a reference doc covers it, extend that doc.
 3. **Name it in kebab-case.**

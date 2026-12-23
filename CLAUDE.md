@@ -141,9 +141,10 @@ other commands that have the same effect.
 ## Architecture
 
 The design every change follows. Before writing code, look in **Shared code** for something
-to reuse or extend. A change that would cross a **Boundary**, break a **Constraint**, go
-against an accepted ADR, or bring in a way of doing things that **Style** or **Patterns** does
-not list stops before any edit and is raised with the user, whoever asked for it.
+to reuse or extend. A change that would cross a **Boundary**, break a **Constraint** or a
+requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
+**Patterns** does not list stops before any edit and is raised with the user, whoever asked
+for it.
 
 - **Style:** a Claude Code plugin: declarative Markdown skills (the method), small shell
   hooks (enforcement, safe one-time setup, context at session start, and a log of agent runs,
@@ -196,4 +197,6 @@ not list stops before any edit and is raised with the user, whoever asked for it
   passes for the plugin and the marketplace.
 - **Domain language:** [docs/reference/glossary.md](./docs/reference/glossary.md).
 - **Decisions:** accepted ADRs in [docs/decisions/](./docs/decisions/README.md) are part of
-  the design. A change that needs a different one gets a new ADR first.
+  the design. A change that needs a different one gets a new ADR first. What must stay true
+  whatever the design is in [requirements.md](./docs/reference/requirements.md); only the
+  user's yes changes it.

@@ -18,7 +18,8 @@ status: current
 tooling that every repository should run in its latest form (the docs linter, the records
 index generator, the pre-commit hook). Others hold facts only the project knows
 (`CLAUDE.md`, `scripts/check`, the docs skeleton, the hook config). Re-running the installer
-has to update the first kind without losing the second.
+has to update the first kind without losing the second
+([R10](../reference/requirements.md)).
 
 This ADR records a choice already in the code and `README.md`. The rationale below is
 inferred from them.
@@ -26,8 +27,8 @@ inferred from them.
 ## Decision
 
 In the context of installing and refreshing the harness in a repository, facing the need to
-ship tooling fixes without overwriting project facts, we decided to split every template file
-into one of two kinds, and against a single kind that is always or never overwritten:
+ship tooling fixes without overwriting project facts (R10), we decided to split every
+template file into one of two kinds, and against a single kind that is always or never overwritten:
 
 - **Harness-owned** files are listed in `managed` in `install.sh` and refreshed on every run.
 - **Project-owned** files are copied only when missing and never overwritten.
@@ -44,7 +45,7 @@ needs an upgrades entry.
 ## Consequences
 
 - Tooling fixes reach every repository on the next install, with no merge.
-- The installer is safe to re-run: it never destroys project edits.
+- The installer is safe to re-run (R10).
 - Adding a file to `managed` is a promise that no project will need to edit it.
 - `scripts/check` here fails when a project-owned template file changes without an
   `upgrades.md` entry, and when this repository's own harness-owned copies differ from the

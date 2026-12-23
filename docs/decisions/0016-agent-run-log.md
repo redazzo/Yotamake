@@ -40,6 +40,9 @@ input) found what hooks can see of an agent:
   also named in the `background_tasks` list of `Stop` and `SubagentStop`. Nothing ties the
   two together while a foreground agent runs.
 
+This decision serves [R15](../reference/requirements.md) (no conversation text in logs)
+and [R8](../reference/requirements.md) (work goes on when the harness cannot decide).
+
 ## Decision
 
 In the context of agents that work without the user, facing runs that leave no trace, we
@@ -55,15 +58,15 @@ which still run, accepting that the log sees only what Claude Code reports to ho
    share, and each line names the worktree it came from. When it is full it is renamed to
    `yotamake-runs.1`, replacing the older one, so the oldest runs are dropped in time.
 3. **What it holds.** Each line has the event, the agent's id and type, the Claude session,
-   the worktree and the time. It holds no conversation text: not the agent's last message,
-   its transcript path or its task description.
+   the worktree and the time. To meet R15, it leaves out the agent's last message, its
+   transcript path and its task description.
 4. **What makes a run.** A run goes from a start to the next stop with the same `agent_id`. A
    start after a stop is a new run of the same agent. A stop is a `SubagentStop`, or a
    `TaskStop` call that names the agent. A run with neither is lost once its Claude session
    is known to be gone.
 5. **The same rules as the other hooks.** The recorder is `steps.mjs`. It writes only in a
-   repository whose `scripts/check` writes the gate stamp, never blocks, and records nothing
-   when it cannot decide.
+   repository whose `scripts/check` writes the gate stamp, never blocks (R8), and records
+   nothing when it cannot decide.
 
 ### Alternatives considered
 
@@ -85,7 +88,7 @@ which still run, accepting that the log sees only what Claude Code reports to ho
     running until its Claude session is gone.
   - With the plugin off, no runs are recorded.
 - **Invariants this protects:** run events never change a gate decision; no conversation text
-  is copied into the run log.
+  is copied into the run log (R15).
 
 ## References
 
