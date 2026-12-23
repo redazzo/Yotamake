@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-11-19
-status: current
+status: superseded
 ---
 
 # ADR-0011: A session is sized by review, revert and decisions, with context as a backstop
 
-- **Status:** Accepted (2026-11-19), at the end of effort "Session sizing"; amended 2026-11-19 and 2026-11-20.
+- **Status:** Superseded by [ADR-0018](./0018-session-size-principle.md) (2026-12-24). Was Accepted (2026-11-19), at the end of effort "Session sizing"; amended 2026-11-19 and 2026-11-20.
 - **Date:** 2026-11-19
 - **Work record:** [Session sizing by review, revert and decisions](../records/2026/2026-11-19-session-sizing.md)
 - **Builds on:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md), for the

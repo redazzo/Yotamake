@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-24
 owns: [rule-enforcers]
 ---
 
@@ -43,7 +43,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | No commits on the main branch | Hook: `pre-bash-git.sh` |
 | Leave the files in `.claude/yotamake/protected-paths.conf` alone | Hook: `pre-edit-protect.sh` |
 | Branch names use one of the prefixes | Nothing |
-| A change fits in one session (about 400 lines or 15 files) | Nothing. `simple-session`, "Check the size", is a judgment |
+| A change fits in one session (about 400 lines or 15 files) | Nothing. `simple-session`, "Check the size", is a judgment. Under local autopilot, `autopilot.md` sets when size pauses a session |
 | Commits follow Conventional Commits | Nothing |
 
 ## Checks and review

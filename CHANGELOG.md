@@ -7,6 +7,15 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.46.0 — 2026-12-24
+
+- Autopilot in the local setup no longer pauses when a session passes the `Session size`
+  limit. The plan gives each session an estimate, which you approve with it, and autopilot
+  pauses on size alone at about twice that estimate. The other pauses are unchanged.
+- S0's last message gives each session's estimate and the total that the one review will read.
+  The final report gives the real sizes beside them.
+- `multi-session` never splits code from its own tests to get under the limit.
+
 ## 0.45.2 — 2026-12-23
 
 - `doctor` names the scope to update when the plugin is older than the repository. Without

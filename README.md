@@ -259,7 +259,7 @@ This section is an overview. Each skill's `SKILL.md` holds its rules and is the 
 A session is one change: one branch, one merge, one diff you can review and revert alone,
 with its decisions settled first
 ([`simple-session`](./plugin/skills/simple-session/SKILL.md);
-[ADR-0011](./docs/decisions/0011-session-sized-by-review-revert-and-decisions.md)). It checks
+[ADR-0018](./docs/decisions/0018-session-size-principle.md)). It checks
 the size first, against the `Session size` line in `CLAUDE.md` (`simple-session`, "Check the
 size"). With `Test-first: yes` in `CLAUDE.md` it writes a failing test before a change in
 behaviour. A bug fix follows [`debugging`](./plugin/skills/debugging/SKILL.md): reproduce
@@ -305,8 +305,8 @@ parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree ne
 
 **Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions run
 without you, each in a fresh built-in agent. S0's last message lists the open decisions with
-the recommendation autopilot will take for each. Say "approve, step through" to run the
-sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
+the recommendation autopilot will take for each, and each session's estimated size.
+Say "approve, step through" to run the sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
 the whole effort, which lands as one commit. It ends with one report and one question:
 commit and merge, or, where the project works through pull requests, commit, push and open
 one. With the pull request review on, Claude then answers that review as a single session

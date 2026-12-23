@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-23
+updated: 2026-12-24
 owns: [open-work-register]
 ---
 
@@ -41,7 +41,7 @@ Each entry also carries these three fields:
 ## Eval sandbox denies `git`
 
 **Priority: High** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-01 · **Added:** 2026-11-10 · **Trigger to act:** a new Claude Code release, or
+**Next review date:** 2027-01-24 · **Added:** 2026-11-10 · **Trigger to act:** a new Claude Code release, or
 a fix posted on [claude-code#108887](https://github.com/anthropics/claude-code/issues/108887).
 
 The cause is a Claude Code bug (confirmed 2026-11-11, Claude Code 2.1.322, git 2.56.0,
@@ -67,6 +67,7 @@ To recheck on a new release: run `claude plugin eval . --case 06-question --runs
 entry. Do not change the fixture or `scripts/check` to get around the sandbox.
 
 Rechecked 2026-11-16 on Claude Code 2.1.325: `/usr/bin/git` is still on the deny list.
+Rechecked 2026-12-24 on 2.1.357: the same, and the issue is still open.
 
 **A second cause, found the same day.** With the three helpers replaced by copies of git
 (`cp --remove-destination /usr/bin/git` over each; `sudo pacman -S git` restores the
@@ -81,7 +82,7 @@ that a git case (`01-branches-first`, about $0.20) creates its branch.
 ## Show that the harness helps: Δ and cost against the baseline
 
 **Priority: High** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-11-14 · **Trigger to act:** "Eval sandbox denies `git`" is
+**Next review date:** 2027-01-24 · **Added:** 2026-11-14 · **Trigger to act:** "Eval sandbox denies `git`" is
 closed.
 
 From a review of Yotamake against other harnesses (2026-11-14). No Δ (score with the plugin
@@ -96,33 +97,6 @@ next full eval run".
 Comparison of 2026-11-18 (Yotamake against Superpowers, Spec Kit, BMAD and others): of
 those, only Yotamake has an eval suite comparing runs with and without it, so Δ is the
 claim the others cannot make. Until it is published, that strength is still a plan.
-
-## The size pause does not fit local autopilot
-
-**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
-**Next review date:** 2027-01-22 · **Added:** 2026-12-22 · **Trigger to act:** fired on
-2026-12-22 (below); act on the next change to `autopilot.md` or to how sessions are sized.
-
-Under autopilot a session that passes the `Session size` limit pauses and asks the user. In the
-[agent run status effort](./records/2026/2026-12-22-agent-run-status.md) S3 (about 900 changed
-lines) and S4 (about 630) both paused at the 400-line limit. Each time the only split on offer
-was code from its own tests and docs, and the user said to finish as one session. In the local setup
-sessions are not reviewed, committed or reverted alone
-([ADR-0012](./decisions/0012-autopilot-one-commit-per-effort.md)), so the pause gains little.
-Of the last 60 merges into main, 8 changed more than 400 lines (counted 2026-12-22).
-
-Proposal:
-
-- S0 estimates each session's lines, so approving the plan approves the sizes.
-- Under local autopilot, size alone is logged. It pauses only past about twice the estimate.
-- Code is never split from its tests.
-- The limit of 400 stays for sessions reviewed one at a time, and for committed setups.
-
-Open question: a limit for the whole effort, since its one review reads the whole diff. This
-needs a new ADR superseding
-[ADR-0011](./decisions/0011-session-sized-by-review-revert-and-decisions.md), which has two
-amendments already. "The size check can misjudge a change" is about how good the signals and the
-default limit are; this entry is about what autopilot does when one fires.
 
 ## Make the final pull request review optional
 
@@ -152,7 +126,7 @@ amend"). See also "Measure the cost of two reviews per change".
 ## LLM judges fail case 23 on text that meets them
 
 **Priority: Medium** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-11-15 · **Trigger to act:** case 23 scores below 1.00 on
+**Next review date:** 2027-01-24 · **Added:** 2026-11-15 · **Trigger to act:** case 23 scores below 1.00 on
 a run whose final messages a person reads as passing, or another case shows the same split
 votes.
 
@@ -185,7 +159,7 @@ messages gave the resume line, said approval starts autopilot and said how to tu
 ## Session overhead on small changes
 
 **Priority: Medium** · **Category:** Skills · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-11-14 · **Trigger to act:** the Δ run above gives cost
+**Next review date:** 2027-01-24 · **Added:** 2026-11-14 · **Trigger to act:** the Δ run above gives cost
 per case, or a user reports that small fixes cost too much time or money.
 
 From the same review. Any change that is not docs-only or trivial runs `scripts/check`,
@@ -402,7 +376,7 @@ bash, git and Node, so the gate cannot require it.
 ## Re-check two fixes on the next full eval run
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-10-29 · **Trigger to act:** the next full suite run
+**Next review date:** 2027-01-24 · **Added:** 2026-10-29 · **Trigger to act:** the next full suite run
 (`claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation with-without`).
 
 - **`simple-session` could miss when the user names a branch.** After a first fix it fired in
@@ -424,7 +398,7 @@ it waits for "Eval sandbox denies `git`" too. Run it three times once that close
 ## An eval case for the commit gate and the `Stop` gate
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-11-18 · **Trigger to act:** "Eval sandbox denies `git`"
+**Next review date:** 2027-01-24 · **Added:** 2026-11-18 · **Trigger to act:** "Eval sandbox denies `git`"
 is closed, or the next change to `steps.json`, `steps.mjs` or the gates.
 
 No eval case checks that the hooks hold Claude to the session's order
@@ -468,7 +442,7 @@ loop is checked by hand on a scratch repository.
 ## Keep eval results over time
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
-**Next review date:** 2026-12-18 · **Added:** 2026-11-10 · **Trigger to act:** the next full eval run.
+**Next review date:** 2027-01-24 · **Added:** 2026-11-10 · **Trigger to act:** the next full eval run.
 
 Store each full run's per-case scores, costs, plugin version and Claude Code version as a
 record, so a drop shows up as a regression. Running each case several times would also show
@@ -546,11 +520,11 @@ have been, or an estimate far from the real size.
 From the same review. The fixed tests it named (more than one new interface, a schema change
 plus other code, and so on) are gone. A session is now sized by review, revert and
 decisions, against the `Session size` line
-([ADR-0011](./decisions/0011-session-sized-by-review-revert-and-decisions.md)). The signals
+([ADR-0018](./decisions/0018-session-size-principle.md)). The signals
 are still a judgment. A session report now gives the estimate beside the real size (not for
-trivial changes). What autopilot does when the limit is passed is in "The size pause does not fit
-local autopilot". Keep collecting misjudged cases, and tune the default limit or
-the signals from them. Case 03 covers the too-big path, and case 24 a change the old tests wrongly called too big.
+trivial changes). Keep collecting misjudged cases, and tune from them the default limit, the
+signals, and the point where local autopilot pauses on size
+(`plugin/reference/autopilot.md`). Case 03 covers the too-big path, and case 24 a change the old tests wrongly called too big.
 
 ## Size warning hook
 
@@ -559,7 +533,7 @@ the signals from them. Case 03 covers the too-big path, and case 24 a change the
 sessions that passed the `Session size` limit without `simple-session`'s "Stop partway"
 firing.
 
-The size check and the stop partway are skill text only (ADR-0011). A non-blocking
+The size check and the stop partway are skill text only (ADR-0018). A non-blocking
 `PostToolUse` hook could warn once when the diff passes the limit. It would be a new kind of
 rule for the step evaluator (ADR-0015), and it would need the limit in `project.conf`, so
 wait until reports show the skill text is not enough.

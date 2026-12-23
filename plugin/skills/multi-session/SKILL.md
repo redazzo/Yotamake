@@ -121,7 +121,9 @@ session, offer to resume that effort instead of starting a new one.
 4. Split the work into sessions in `plan.md`, below its S0 heading. Each is one branch and one
    merge (on an assigned branch, one set of commits), sized by `simple-session`, "Check the
    size", so a `/clear` never lands mid-change. A step that cannot be undone gets a session of
-   its own; a signal the plan already accounts for does not stop a session later. Order them
+   its own; a signal the plan already accounts for does not stop a session later. Give each
+   an `Estimate:` line (files and changed lines). Never split code from its own tests to get
+   under the limit; step 6 names a session that stays over it. Order them
    so each makes the next one easier (bugs first, then deletions, then refactors, docs last
    so they describe the final state). With a spec, each session names the criteria it
    delivers, and every criterion is in some session. Give each session a `Needs:` line naming
@@ -139,6 +141,8 @@ session, offer to resume that effort instead of starting a new one.
      without them, ending with one report and one merge question;
    - say how to turn it off in the same answer (for example, "approve, step through"),
      and give the resume line for that case;
+   - give each session's estimate and the total, naming any session over the `Session size`
+     limit (stepping through, ask about it at its start); in the local setup, say that autopilot reviews that total once, as one diff;
    - list each open decision in `decisions.md` with the recommendation autopilot will take
      for it, and say they can answer any of them now.
 
@@ -178,11 +182,12 @@ Under autopilot, "Autopilot" overrides these where it says so.
   asks the user to merge, naming the fix commits too: in a committed setup they go in the
   branch's last push, since after the merge the session is on the main branch.
 - A session that stops partway (`simple-session`, "Do the work", its "Stop partway") can be
-  split once the user says yes (record it in `decisions.md`). The work so far becomes this
-  session and goes on to its report, review and commit. The rest becomes new sessions after
-  it in `plan.md` (for example `S<N>b`): each gets its own `Needs:` line, takes the criteria
-  this session no longer delivers, and is added to the `Needs:` of every session that needed
-  this one.
+  split once the user says yes (record it in `decisions.md`), but never code from its own
+  tests. The work so far becomes this session and goes on to its report, review and commit.
+  The rest becomes new sessions after it in `plan.md` (for example `S<N>b`): each gets its
+  own `Needs:` and `Estimate:` lines (the user approves the estimate with the split), takes
+  the criteria this session no longer delivers, and is added to the `Needs:` of every session
+  that needed this one.
 
 ## Running sessions in parallel
 

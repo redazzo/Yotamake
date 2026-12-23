@@ -47,16 +47,19 @@ all `done`. Then, in the main conversation:
 2. **Start the session.** Set its status in `plan.md` to `in progress`. Start one built-in
    `general-purpose` agent in the foreground (so its permission prompts reach the user) with
    the brief below. Its fresh context stands in for `/clear`, and its reading stays out of
-   the main conversation.
+   the main conversation. Local: when the session first starts, measure the
+   uncommitted work so far, new files included, and write it under the session in `plan.md`
+   as `Starts at: <N> files, <M> changed lines`. A resumed session or a new agent keeps
+   that line.
 3. **Pause, if it says so.** If the agent returns `PAUSE`, write the reason and what is done
    in `log.md`, and ask the user. Record the answer in `decisions.md`, then send it to the
    paused agent so it carries on. If that agent can no longer be reached, start a new one
    with the brief, adding one line: what was settled. If the user would rather stop the run
    here, the session stays `in progress` for "Resuming autopilot".
 
-   A `PAUSE: size` also offers to split the session, as `multi-session`, "Rules for every
-   session", says; it waits for the user's yes. You make the split in `plan.md`, not the
-   agent. Then tell the agent to stop and return its report for the work so far, and go on
+   A `PAUSE: size` gives the estimate and the size so far. It also offers to split the
+   session, as `multi-session`, "Rules for every session", says; it waits for the
+   user's yes. You make the split in `plan.md`, not the agent. Then tell the agent to stop and return its report for the work so far, and go on
    to the check below.
 4. **Check.** Run `scripts/check` yourself, saving its output as `multi-session`, "Rules for
    every session", says: the agent's report is not proof. A check that still fails after two
@@ -66,8 +69,8 @@ all `done`. Then, in the main conversation:
    design read's brief uses `git diff HEAD`. A conflict the design read finds pauses as
    above.
 6. **Record.** Set the session's status in `plan.md` to `done` and append its `log.md`
-   entry; the report is built from these entries. Local: the entry has no commit hash.
-   Committed: it adds what the review found, fixed and left; then commit on the mother
+   entry; the report is built from these entries. The entry gives the estimate
+   and the real size from the agent's report. Local: the entry has no commit hash. Committed: it adds what the review found, fixed and left; then commit on the mother
    branch as `simple-session`, "On yes: commit, bump, integrate", says, with the folder's
    updates and `(S<N>)` at the end of the summary, and push. No version bump and no merge
    yet.
@@ -88,9 +91,12 @@ all `done`. Then, in the main conversation:
 > step or skill you follow says to stop and ask the user; when `scripts/check` still fails
 > after two fix attempts; or when the session cannot finish within its plan. Return
 > `PAUSE: size — <reason>` when a size signal holds partway (`simple-session`, "Do the work",
-> its "Stop partway"). Otherwise return, in under 30 lines, what `simple-session`,
-> "Stop and report", lists, leaving out the review and the commit message; then the
-> `docs.md` rows added and anything surprising.
+> its "Stop partway"). <Local only: For the diff's size, use about twice S<N>'s `Estimate:`
+> in `plan.md` in place of the `Session size` limit (no estimate: the limit). Count only this
+> session's changes: the `Starts at:` line there gives the size of the earlier sessions'
+> work.> Otherwise return, in under 30 lines, what `simple-session`, "Stop and report",
+> lists, leaving out the review and the commit message; then the `docs.md` rows added and
+> anything surprising.
 
 **The end.** After the last session:
 

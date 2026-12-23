@@ -109,7 +109,7 @@ agent the user interrupts.
 
 ## What is left
 
-- The size pause under local autopilot — [backlog entry](../../backlog.md#the-size-pause-does-not-fit-local-autopilot)
+- The size pause under local autopilot — done 2026-12-24, see [ADR-0018](../../decisions/0018-session-size-principle.md)
 - Trimming the events log can lose an event — [backlog entry](../../backlog.md#trimming-the-events-log-can-lose-an-event)
 - No check runs the page's script — [backlog entry](../../backlog.md#no-check-runs-the-status-pages-script)
 - No eval case for the `status` skill — [backlog entry](../../backlog.md#untested-paths)
