@@ -42,6 +42,7 @@ count once the review's `git add -N` has run).
 - **Review:** <the one review of the whole effort, from `log.md`: what each part of
   `simple-session`, "Review", found, fixed and left and why, or why it was skipped
   (docs-only, trivial)>
+- **Size:** <per session, the estimate beside the real size, from `log.md`; then the total>
 - **From the sessions' reports:** <tests seen failing first (Test-first), root causes of bug
   fixes> or "none"
 

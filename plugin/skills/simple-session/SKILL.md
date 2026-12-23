@@ -163,7 +163,7 @@ When the line is missing or says `no`, write tests as the project already does.
 
 **Stop partway**, here or in `debugging`, if a step 1 signal starts to hold (judge the size
 by eye; measure it once, for the report): say which, and offer `multi-session` with the work
-so far as S1. Inside a `multi-session` effort, stop and ask instead (autopilot: `PAUSE`).
+so far as S1. Inside a `multi-session` effort, stop and ask instead (autopilot: as its brief says).
 
 If the change alters how something works, update the reference doc that owns it in the same
 branch. The "Owns" table in `docs/README.md` names it. Also fix CLAUDE.md if it describes the

@@ -28,6 +28,7 @@ with the review loop on), `done`, `skipped`.
 
 Branch: `<type>/<slug>` <!-- or "the assigned branch" in a committed setup -->
 Needs: none <!-- or the sessions this one depends on, e.g. "S1, S2" -->
+Estimate: <N> files, about <M> changed lines
 
 Ask <decision IDs> first.
 
