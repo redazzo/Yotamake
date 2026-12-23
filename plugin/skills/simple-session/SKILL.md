@@ -110,6 +110,10 @@ discard them yourself.
 Skip this step when the branch is docs-only or trivial. Otherwise read the **Architecture**
 section of CLAUDE.md and decide how the change fits before you write it.
 
+Come back here before the edit for every later code change that is not trivial by itself: a
+fix for a review finding (this session's or a pull request's), or a change asked for after
+the report. Take a batch of fixes through together.
+
 1. **Reuse first.** Before you write a new function, type, component or module, search for
    code that already does the job: first in the places **Shared code** names, then in the
    module the change touches. Reuse it, or extend it when a small change makes it fit. Write
@@ -184,9 +188,10 @@ branch, say so and show the line, rather than fixing it in this branch.
 
 The review runs once per session, here, on the whole branch diff once the checks pass; never
 after each edit. Fixing its findings does not start another review; re-run only
-`scripts/check`. If the user asks for more changes after the report, run the full review
-once more, on what changed since: both skills, unless that change alone is trivial. Fixes
-that answer a pull request review do not run it again (`pr-review.md`, "Answer every finding").
+`scripts/check`. Before you write a fix, or a change asked for after the report, do step 3
+for it. If the user asks for more changes after the report, run the full review once more,
+on what changed since: both skills, unless that change alone is trivial. Fixes that answer a
+pull request review do not run it again (`pr-review.md`, "Answer every finding").
 
 Skip this step when the branch is trivial. A docs-only branch gets only the **fit read**:
 re-read each section it changed, whole, not just your lines. Move detail that has outgrown
