@@ -24,6 +24,9 @@ The plugin so far is skills, hooks and a template: text Claude reads, and script
 a moment and end. A program the user leaves running, with a page in the browser, is a new
 kind of part that the Architecture's Style did not include, so it needs a decision.
 
+This decision serves [R13](../reference/requirements.md) (watching changes nothing) and
+[R14](../reference/requirements.md) (no repository data leaves the machine).
+
 ## Decision
 
 In the context of following work that goes on without the user, facing state spread over
@@ -33,21 +36,22 @@ Code's own files, and watching files), to show in one place where the work stand
 accepting a new kind of part to maintain.
 
 1. **A read-only viewer.** `plugin/status/` is dependency-free Node. One collector turns a
-   repository path into one status model, from the efforts' files, git, both logs and, when it is
-   there, `claude agents --json`. The terminal command and the web page both show that model,
-   so they cannot disagree. Neither writes to the repository or its git directory, and
-   neither can stop, approve or change anything. A source that is missing leaves a gap that the
-   view names: without a run log it still shows the efforts and the gate steps.
-2. **A server for this machine only.** The page is served by Node's `http` on 127.0.0.1. It
-   needs a random token made at each start, accepts only GET, and shows repository text as
-   text, never as HTML. The page asks for the model again every few seconds. The server exits
-   by itself when no page has asked for a while.
+   repository path into one status model, from the efforts' files, git, both logs and, when
+   it is there, `claude agents --json`. The terminal command and the web page both show that
+   model, so they cannot disagree. To meet R13, neither writes to the repository or its git
+   directory, and neither can stop, approve or change
+   anything. A source that is missing leaves a gap
+   that the view names: without a run log it still shows the efforts and the gate steps.
+2. **A server for this machine only.** The page is served by Node's `http` on 127.0.0.1
+   (R14). It needs a random token made at each start, accepts only GET, and shows repository
+   text as text, never as HTML. The page asks for the model again every few seconds. The
+   server exits by itself when no page has asked for a while.
 3. **Started by a person.** The user or a skill starts the viewer. No hook does, and no gate
    or skill step depends on it.
 
 ### Alternatives considered
 
-- **A hosted page.** Repository data would leave the machine.
+- **A hosted page.** It would break R14.
 - **A terminal UI library.** It would be an npm dependency, which the Constraints rule out.
 - **Reading Claude Code's transcripts or job files.** They hold more, but their format is not
   a stable interface.
@@ -63,8 +67,9 @@ accepting a new kind of part to maintain.
     `decisions.md` template may need a change here.
   - Any process of the same user could read the token and so the page. It shows nothing that
     process could not read from disk.
-- **Invariants this protects:** the viewer never writes to the repository; the server never
-  listens beyond this machine; nothing in the method needs the viewer to run.
+- **Invariants this protects:** the viewer never writes to the repository (R13); the server never
+  listens beyond this machine (R14);
+  nothing in the method needs the viewer to run.
 
 ## References
 

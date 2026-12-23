@@ -34,6 +34,9 @@ Prose is right for skills and people, who read it. A hook needs a value it can r
 no parsing. `.claude/yotamake/*.conf` already holds per-repository hook settings
 (`post-edit-checks.conf`, `protected-paths.conf`), each with its own reader.
 
+This decision serves [R8](../reference/requirements.md) (work goes on when the harness
+cannot decide).
+
 ## Decision
 
 In the context of hooks and scripts that need project facts, facing a prose line that can
@@ -66,8 +69,7 @@ accepting two copies of each fact and a check that they agree.
    `main-branch` the same way.
 5. **Fallback.** No file, or no key: today's behaviour. The main branch comes from the
    `CLAUDE.md` line, else `main` and `master` both count; docs follow the default rule.
-   A line the reader cannot parse is skipped. Hooks still let the edit through when they
-   cannot decide.
+   A line the reader cannot parse is skipped. When a hook still cannot decide, R8 applies.
 6. **Drift check.** `/yotamake:doctor` gains a check: `main-branch` must equal the
    `CLAUDE.md` line (fail if not); the `docs` globs are shown beside the `Docs-only` line and
    fail when they clearly name other paths. In this repository, `scripts/consistency.mjs`

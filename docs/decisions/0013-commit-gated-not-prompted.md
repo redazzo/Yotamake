@@ -47,6 +47,10 @@ ADR-0006 proposed a fail-closed hook that would ask in place of the rule. It was
 built: it needed tests of hook precedence and an opt-in marker. This ADR does not add a hook
 that asks; it relies on the gate that already exists and on the skill's question.
 
+This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard
+to undo or reaches others), [R2](../reference/requirements.md) (the user's yes for a
+commit) and [R10](../reference/requirements.md) (a project's edits are kept).
+
 ## Decision
 
 In the context of the stop points before outward-facing git actions, facing a permission
@@ -57,7 +61,7 @@ skill and the commit gate rather than on Claude Code's own rules.
 
 1. **The `ask` rules.** The installer merges `ask` rules for `git merge`, `push`, `rebase`,
    `reset --hard` and `tag` (and the forced `switch` and `branch` forms) into the
-   repository's `.claude/settings.json`, so Claude Code asks every time. Projects add their
+   repository's `.claude/settings.json`, so Claude Code asks every time (R1). Projects add their
    deploy command to the same list. This rests on `ask` winning over a matching `allow`
    rule, including a broad one such as `Bash(git:*)` and one from a higher-priority settings
    source, as tested on 2026-10-28 with Claude Code 2.1.312.
@@ -67,13 +71,13 @@ skill and the commit gate rather than on Claude Code's own rules.
    still runs `scripts/check --staged`.
 3. **The installer drops the old rule.** When it merges settings, the installer removes
    `Bash(git commit:*)` from the `ask` list in `.claude/settings.json` on every run, so an
-   existing install stops prompting. It is the only entry the installer ever removes: one
-   the harness itself added and has retired. `CLAUDE.md`, Boundaries, names it as the
-   exception. A repository that wants the prompt back adds the rule under `ask` in
+   existing install stops prompting. It is the only entry the installer ever removes, the
+   retired rule that R10 excepts. `CLAUDE.md`, Boundaries, names it as the exception. A
+   repository that wants the prompt back adds the rule under `ask` in
    `.claude/settings.local.json` or user settings, which the installer does not touch.
 4. **Amended stop points elsewhere.** An opted-in worktree session (ADR-0005, rule 6)
    commits on its own branch without a prompt: the opt-in is the user's yes for that
-   effort's commits, and its merges still ask. Under autopilot (ADR-0012, rule 5) the
+   effort's commits (R2), and its merges still ask. Under autopilot (ADR-0012, rule 5) the
    effort's commit waits for the user's yes to the final report; the merge still prompts.
 5. **Other commands with the same effect.** The rules match command text, so `CLAUDE.md`,
    Conventions, still says not to work around the remaining `ask` rules.
@@ -100,8 +104,8 @@ skill and the commit gate rather than on Claude Code's own rules.
   opted-in worktree session commits with no yes beyond the opt-in. A commit is local and easy to
   undo, so this is accepted.
 - **Invariants this protects:** merge, push, rebase, `reset --hard`, tag and the deploy
-  command still prompt whatever a skill says. The installer removes nothing from
-  `.claude/settings.json` but the retired commit rule.
+  command still prompt whatever a skill says (R1). The installer removes nothing from
+  `.claude/settings.json` but the retired commit rule (R10).
 
 ## References
 

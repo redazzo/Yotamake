@@ -35,6 +35,10 @@ for one commit per effort (2026-11-20). Without per-session commits, a per-sessi
 would re-read every earlier session, since both review skills read the whole
 `git diff HEAD`.
 
+This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard
+to undo or reaches others), [R2](../reference/requirements.md) (the user's yes for a
+commit) and [R5](../reference/requirements.md) (check and review before a commit).
+
 ## Decision
 
 In the context of a multi-session effort whose spec, plan and Design the user approved in
@@ -63,7 +67,7 @@ effort is reverted as a whole.
    reviewed, committed as `(S<N>)` and pushed. At the end it deletes its folder in a commit
    of its own, then bumps.
 5. **Stops kept.** Every `git commit` and `git merge` prompts (ADR-0003). Autopilot never
-   pushes, merges into the main branch, tags or deploys without a yes.
+   pushes, merges into the main branch, tags or deploys without a yes (R1).
 6. **Pauses.** The run stops and asks on a design conflict, on a check that still fails
    after two fix attempts, and on a session that cannot finish within its plan. An open
    decision does not stop it: the session takes the recommendation, marked `assumed`.

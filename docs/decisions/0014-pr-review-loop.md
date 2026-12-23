@@ -52,6 +52,11 @@ unless it carries a `Review-skipped:` trailer. The gate accepts any non-empty re
 `/^Review-skipped:[ \t]*\S/m`); the reasons in use, `trivial` and `release bump`, are named
 only in prose.
 
+This decision serves [R1](../reference/requirements.md) (the user merges),
+[R4](../reference/requirements.md) (no paid run without the project's choice),
+[R6](../reference/requirements.md) (a failed review is seen),
+[R7](../reference/requirements.md) (no outsiders' comments) and
+[R9](../reference/requirements.md) (any stack).
 
 ## Decision
 
@@ -72,13 +77,13 @@ that runs only when someone runs it.
    summary comment with `gh`. Comments show as the person whose `gh` login it is. It
    needs `gh` and `claude`, both signed in; the harness itself still needs only bash, git
    and Node. With no pin it does nothing and exits 0, so the file comes with every install
-   but the project opts in.
+   and still meets R4.
 2. **The model and effort are pinned in the project.** The `Pull request review:` line in
    `CLAUDE.md`, **Branching and releases**, names them (for example
    `claude-fable-5-2, high`), or says `none`, the default. `project.conf` copies it as
    `pr-review-model` and `pr-review-effort`, the way the hooks' other facts are copied
    (ADR-0008), and the script reads them there and passes both to every run. No skill, hook
-   or reference names a model or an effort, so the plugin stays generic.
+   or reference names a model or an effort (R9).
 3. **When it runs: at most two reviews per pull request.** The author session runs it once
    after opening the pull request, and once more with `--final` whenever it pushed a fix
    in answer to the first review, or disagreed with a finding. The summary comment carries
@@ -92,11 +97,11 @@ that runs only when someone runs it.
    not. It runs `scripts/check` and pushes the fixes only after the user's yes, since
    `git push` stays under `ask` (ADR-0013). It does not post or push through another command
    to avoid the prompt.
-5. **The user merges.** Claude never merges, approves or tags the pull request. After the
-   fixes, or after the final review whatever its result, the session asks the user to
-   merge. Once the user says it is merged, the session switches to the main branch, pulls,
-   and asks before it deletes the local branch. It deletes only a merged branch, and never
-   forces the delete; if git refuses, it says so.
+5. **The user merges.** Claude never merges (R1), approves or tags the pull request. After
+   the fixes, or after the final review whatever its result, the session asks the user to
+   merge. Once the user says it is merged, the session switches to the main
+   branch, pulls, and asks before it deletes the local branch. It deletes only a merged
+   branch, and never forces the delete; if git refuses, it says so.
 6. **Fix commits carry `Review-skipped: pr-review`.** A commit that answers a finding of
    the pull request review carries this trailer in place of the in-session review, which
    already ran on the branch before the pull request was opened. It is an exception to the
@@ -104,11 +109,11 @@ that runs only when someone runs it.
    item 7, which supersedes ADR-0010. The gate already accepts any reason, so no gate code
    or `steps.json` row changes, and the check is still required. The gate's refusal message
    names the new reason beside the other two.
-7. **It fails loudly.** The script exits non-zero, and says why, when a run fails, returns
-   no text to post, or used a model other than the pin, read from the run's `modelUsage`,
-   which names every model that ran, subagents included. Then the summary is not posted.
-   A review that did not happen never looks like one that found nothing.
-8. **Trusted text only.** The final review gets the threads and replies from the
+7. **It fails loudly (R6).** The script exits non-zero, and says why,
+   when a run fails, returns no text to post, or used a model other than the pin, read from
+   the run's `modelUsage`, which names every model that ran, subagents included. Then the
+   summary is not posted.
+8. **Trusted text only (R7).** The final review gets the threads and replies from the
    repository's owners, members, collaborators and bots only, passed in by the script, so
    text from anyone else never reaches the run. The runs get no tool that edits files, and
    are denied `git push`, `git commit`, `gh pr merge`, `gh pr review` and
@@ -129,8 +134,7 @@ that runs only when someone runs it.
   comments, and the loop need not end. A final review on request bounds it at two.
 - **Claude merges once the review is clean.** The user chose to merge every pull request
   themselves (2026-12-19).
-- **On by default.** A script that calls a paid model should not run because the harness
-  was installed; the project opts in.
+- **On by default.** R4 rules it out; the project opts in.
 - **A gate step for the pull request review.** The gate cannot see GitHub, so it could not
   tell whether the review ran. The trailer keeps the skip in history without new gate code.
 
@@ -156,10 +160,11 @@ that runs only when someone runs it.
   - The script rests on `claude` CLI behaviour the probe saw (version 2.1.353): the review
     skill posting with `--comment` from `claude -p`, and `modelUsage` in the JSON result.
     If that changes, the script fails loudly rather than passing.
-- **Invariants this protects:** only the user merges; the model and effort live in the
+- **Invariants this protects:** only the user merges (R1); the model and effort live in the
   project's `CLAUDE.md` and `project.conf`, never in the plugin; a failed review never
-  looks like a pass; at most two finished reviews per pull request; `git push` still
-  prompts; the commit gate's logic and step table do not change.
+  looks like a pass (R6); at most two finished reviews
+  per pull request; `git push` still prompts; the commit gate's logic and step table do not
+  change.
 
 ## References
 

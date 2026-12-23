@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-24
 owns: [domain-language]
 ---
 
@@ -57,7 +57,8 @@ where the thing is that file or folder.
 - **Status view:** the read-only picture of a repository's efforts, agent runs and gate
   steps, in the terminal or on a local web page. _Avoid:_ dashboard, monitor.
 - **Spec:** a short agreement, made before any code, on what a change must do, as numbered
-  acceptance criteria. _Avoid:_ design, plan.
+  acceptance criteria. It covers one change and is deleted when the work is done. A criterion
+  that must hold after that becomes a requirement. _Avoid:_ design, plan.
 - **Gate:** `scripts/check`, the one check command that Claude, the pre-commit hook and CI
   all run. _Avoid:_ linter, test suite.
 - **Stop point:** a step Claude takes only after the user says yes, such as a commit or a
@@ -93,8 +94,14 @@ where the thing is that file or folder.
 - **Doc kind:** one of the four kinds of doc, each kept up in its own way: reference,
   guide, decision and record.
 - **Owner:** the one doc that owns a subject. Other docs link to it rather than restate it.
-- **ADR:** a decision doc, in `docs/decisions/`. It is never edited, only superseded or
-  amended. _Avoid:_ design doc.
+- **Requirement:** a statement of what must stay true, however the thing is built. The test:
+  would we still want this if we threw the design away? It names no mechanism, and only the
+  user's yes changes it. "A commit waits for the user's yes" is one. The hook that refuses an
+  unchecked commit is a choice, so an ADR holds it. The programs you must install first are
+  not requirements in this sense.
+- **ADR:** a decision doc, in `docs/decisions/`: a choice between ways to meet the
+  requirements, which may be reopened. It is never edited, only superseded or amended.
+  _Avoid:_ design doc.
 - **Record:** a dated account of work done and why, written once.
 - **Backlog entry:** an item of open work in `docs/backlog.md`, with the trigger that should
   make someone pick it up. _Avoid:_ ticket, todo.

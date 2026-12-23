@@ -36,6 +36,10 @@ a decision before it is built. It gets an ADR because it widens the **Style** li
 `CLAUDE.md`, not because it would be costly to reverse: today the harness's hooks only enforce
 (they check or block an edit), and this one would set something up on a person's machine.
 
+This decision serves [R12](../reference/requirements.md) (every clone gets the checks
+and the session rule), [R11](../reference/requirements.md) (a person's own settings) and
+[R8](../reference/requirements.md) (work goes on when the harness cannot decide).
+
 ## Decision
 
 In the context of the pre-commit gate, facing a git setting that every clone must set by hand,
@@ -48,9 +52,9 @@ we propose a `SessionStart` hook in the template's `.claude/settings.json` that 
 4. No other hook tool is in use: the same tests the installer makes today (a
    `.pre-commit-config.yaml`, a lefthook config, or an existing `.git/hooks/pre-commit`).
 
-When it sets the value, it tells the person in one line, with how to undo it. In every other
-case it does nothing and prints nothing. It always exits 0, so a failure never blocks the
-session (as **Boundaries** in `CLAUDE.md` asks of hooks).
+When it sets the value, it says so in one line, with how to undo it (R11). In every other case
+it does nothing and prints nothing. It always exits 0, so a failure never blocks the session
+(R8, and **Boundaries** in `CLAUDE.md`).
 
 The work is done by one script, `.claude/yotamake/set-hooks-path.sh`. It is harness-owned
 (listed in `managed` in `install.sh`, per ADR-0001), so every installer run refreshes it. The
@@ -94,10 +98,11 @@ Claude Code still has to set it by hand.
 
 ## Consequences
 
-- A teammate who opens Claude Code in a new clone gets the pre-commit gate from the first
-  session, with or without the plugin, and without running the installer.
+- A new clone meets R12 for the pre-commit gate from the first session, without running the
+  installer.
 - The harness changes local git config by itself. It only fills an empty value; it never
-  changes or removes one a person set. This is the same change the installer already makes.
+  changes or removes one a person set. This is
+  the same change the installer already makes.
   It is local only, so it does not fall under the stop points in ADR-0003, which cover git
   actions that are hard to undo or reach other people.
 - The hook entry lives in a project-owned file. A project can edit or delete it; a deleted

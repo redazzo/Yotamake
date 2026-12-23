@@ -42,6 +42,10 @@ Running sessions at once raises questions the method did not answer:
 Claude Code facts are from its documentation (worktrees, hooks, permissions and permission
 modes pages), read on 2026-11-11.
 
+This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard
+to undo or reaches others) and [R2](../reference/requirements.md) (the user's yes for a
+commit).
+
 ## Decision
 
 In the context of multi-session efforts with sessions that do not depend on each other,
@@ -66,7 +70,8 @@ same time, each in its own git worktree, under these rules:
 6. **Commits.** An effort may opt in, in its `decisions.md`, to let worktree sessions commit
    on their own branch as soon as the checks and the review pass, without stopping to report
    and propose the commit first. The `ask` rule stays, so Claude Code still prompts for each
-   commit. Merge, push, rebase, `reset --hard`, tag and the release keep their full stop.
+   commit (R2). Merge, push, rebase, `reset --hard`, tag and the release keep their full stop
+   (R1).
 7. **Merges.** Branches merge one at a time, from the main worktree. A branch that merges
    after another has landed first merges the main branch into itself, re-runs the checks, and
    only then does the project's release steps (`CLAUDE.md`, **Branching and releases**). After
