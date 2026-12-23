@@ -44,13 +44,13 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0004](./0004-project-session-start-hook-sets-hooks-path.md) | A project SessionStart hook points git at .githooks/ when nothing else is set | Accepted |
 | [0005](./0005-parallel-sessions-in-worktrees.md) | Independent sessions of one effort may run in parallel worktrees | Accepted |
 | [0008](./0008-facts-hooks-read-in-project-conf.md) | Hooks and scripts read their project facts from `.claude/yotamake/project.conf` | Accepted |
-| [0011](./0011-session-sized-by-review-revert-and-decisions.md) | A session is sized by review, revert and decisions, with context as a backstop | Accepted |
 | [0012](./0012-autopilot-one-commit-per-effort.md) | Autopilot runs an approved effort in subagents, and commits and reviews it once | Accepted |
 | [0013](./0013-commit-gated-not-prompted.md) | `git commit` is gated by the hook, not prompted; other stop points keep their `ask` rules | Accepted |
 | [0014](./0014-pr-review-loop.md) | An opt-in script reviews each pull request, the author session answers it, and the user merges | Accepted |
 | [0015](./0015-commit-gate-and-pr-review-fixes.md) | A plugin hook refuses `git commit` until the check and the review are done, and a fix that answers a pull request review may skip the review | Accepted |
 | [0016](./0016-agent-run-log.md) | Hooks log each agent run in a file of its own, one per repository | Accepted |
 | [0017](./0017-local-status-view.md) | A read-only viewer on the user's own machine shows where the work stands | Accepted |
+| [0018](./0018-session-size-principle.md) | A session is sized by review, revert and decisions; the limits are details of the skills | Accepted |
 
 ### Superseded and withdrawn
 
@@ -61,6 +61,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0007](./0007-autopilot-runs-sessions-in-subagents.md) | Autopilot runs an approved effort's sessions in subagents on one branch | Superseded by [0012](./0012-autopilot-one-commit-per-effort.md) |
 | [0009](./0009-autopilot-is-the-default.md) | Autopilot is the default for a multi-session effort once S0 is approved | Superseded by [0012](./0012-autopilot-one-commit-per-effort.md) |
 | [0010](./0010-commit-gate-by-step-table.md) | A plugin hook refuses `git commit` until the check and the review are done, by one step table | Superseded by [0015](./0015-commit-gate-and-pr-review-fixes.md) |
+| [0011](./0011-session-sized-by-review-revert-and-decisions.md) | A session is sized by review, revert and decisions, with context as a backstop | Superseded by [0018](./0018-session-size-principle.md) |
 
 ## Template
 
