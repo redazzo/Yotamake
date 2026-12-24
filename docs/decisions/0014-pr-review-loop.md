@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-12-20
-status: current
+status: superseded
 ---
 
 # ADR-0014: An opt-in script reviews each pull request, the author session answers it, and the user merges
 
-- **Status:** Accepted (2026-12-20)
+- **Status:** Superseded by [ADR-0020](./0020-optional-final-pr-review.md) (2026-12-24). Was Accepted (2026-12-20).
 - **Date:** 2026-12-20
 - **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md) (the script

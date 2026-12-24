@@ -294,8 +294,8 @@ go. When the `Integration` line in `CLAUDE.md` says the project works
 through pull requests, the session ends by pushing and opening one instead of merging
 locally. When the `Pull request review` line names a model and an effort as well (it says
 `none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which
-reviews the pull request with them and posts the review, answers that review, then waits
-for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
+reviews the pull request with them and posts the review, answers that review, asks whether
+you want a final one if its answer calls for it, then waits for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
 script on any pull request yourself; it needs `gh` and `claude`, and each run costs money.
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
