@@ -7,7 +7,7 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.48.1 — 2026-12-25
 
 - The installer no longer replaces a file of your own that sits where the harness has one: a
   `.githooks/pre-commit`, a docs script or a records index. It keeps the file and names it.
