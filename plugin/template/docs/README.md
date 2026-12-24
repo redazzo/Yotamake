@@ -21,6 +21,11 @@ it records a decision that was actually taken. A reference doc beats a record be
 record is a snapshot of a day that has passed. Where a record contradicts today's system, the
 record is not wrong, it is history.
 
+**Requirements sit outside that order.** The order says what the system does today. A
+requirement says what must stay true, however the system is built. They are listed in
+`reference/requirements.md`, which the project's first requirement creates. When the code
+breaks a requirement, the code is wrong. Only the user adds, changes or drops one.
+
 Every subject has **one** document that owns it (the table below). Anything else that
 mentions the subject links here rather than restating it. Two documents explaining the same
 thing is a bug in the docs.
@@ -34,7 +39,8 @@ owner.
 
 ## Reference
 
-How the system works today. If one of these disagrees with the code, the doc is wrong.
+How the system works today. If one of these disagrees with the code, the doc is wrong. The one
+exception is the requirements doc, once there is one (see above).
 
 | Document | Owns |
 |---|---|
@@ -67,7 +73,8 @@ item, each with an **Added** date and a **Trigger to act**. Longer analysis goes
 ## Adding a document
 
 1. **Decide the kind.** How something works → `reference/`. How to do something → `guides/`.
-   A choice that constrains future work → `decisions/`. Work you did → `records/`. Something
+   What must stay true, however it is built → `reference/requirements.md`, with the user's
+   yes. A choice that constrains future work → `decisions/`. Work you did → `records/`. Something
    that needs doing → an entry in `backlog.md`.
 2. **Check nothing already owns the subject.** If a reference doc covers it, extend that doc.
 3. **Name it in kebab-case.**

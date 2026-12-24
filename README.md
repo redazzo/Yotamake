@@ -221,8 +221,9 @@ checks against `CLAUDE.md`.
 
 **Design comes before code.** The `Architecture` section of `CLAUDE.md` has seven lines the
 skills read: **Style**, **Modules**, **Boundaries**, **Shared code**, **Patterns**,
-**Constraints** and **Domain language**, plus the accepted ADRs in a full install.
-`/yotamake:setup` proposes them from the repo, naming the style from
+**Constraints** and **Domain language**, plus the project's requirements, if it lists any,
+and the accepted ADRs in a full install.
+`/yotamake:setup` proposes those lines from the repo, naming the style from
 `plugin/reference/architecture-styles.md`. Before any edit, `simple-session` looks for code
 to reuse, and stops and asks when a change would break the design, even when told not to ask
 (`simple-session`, "Design and reuse"). `scripts/check` has commented examples for a
@@ -328,8 +329,9 @@ the main context keeps room for the plan. The review hands its design read to on
 Four kinds, each maintained differently: reference (corrected in place), guides (corrected
 in place), decisions (never edited, only superseded or amended) and records (written once). When they
 disagree: code > decisions > reference > records. Requirements, what must stay true however
-the harness is built, sit outside that order: code that breaks one is wrong
-([requirements.md](./docs/reference/requirements.md)). Each subject has one owning doc, named in
+the system is built, sit outside that order: code that breaks one is wrong. A project's first
+requirement creates `docs/reference/requirements.md`; a lite install lists them in `CLAUDE.md` ([`write-doc`](./plugin/skills/write-doc/SKILL.md)). The harness's own are in
+[requirements.md](./docs/reference/requirements.md). Each subject has one owning doc, named in
 the "Owns" table in `docs/README.md`. A linter checks links, anchors, front-matter, the
 records index and inventory blocks (lists of files that must match the disk); its header
 comment, `scripts/docs/lint-docs.mjs`, gives the rules.

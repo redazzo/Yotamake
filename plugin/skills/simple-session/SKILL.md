@@ -19,8 +19,9 @@ Project specifics live in `CLAUDE.md`, not here. This skill reads these sections
   `Pull request review` line), whether code changes get a version bump, which files count
   as docs (the `Docs-only` line), and the `Session size` limit (steps 1 and 4).
 - **Architecture** — the design a change follows: its `Style`, `Modules`, `Boundaries`,
-  `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, and the accepted
-  ADRs (step 3).
+  `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, the accepted ADRs,
+  and the project's requirements, if any: `docs/reference/requirements.md`, or a
+  `## Requirements` list in `CLAUDE.md` (step 3).
 
 If a section or line is missing or still holds `<!-- FILL IN -->` placeholders, say so once
 in the report and use the defaults given below or in "Missing setup and tools".
@@ -108,7 +109,7 @@ discard them yourself.
 ## 3. Design and reuse — before any edit
 
 Skip this step when the branch is docs-only or trivial. Otherwise read the **Architecture**
-section of CLAUDE.md and decide how the change fits before you write it.
+section of CLAUDE.md and any requirements, and decide how the change fits before you write it.
 
 Come back here before the edit for every later code change that is not trivial by itself: a
 fix for a review finding (this session's or a pull request's), or a change asked for after
@@ -130,7 +131,7 @@ the report. Take a batch of fixes through together.
    - break a rule in **Boundaries**;
    - break a limit in **Constraints** (a runtime or platform version, a size or speed
      budget, a licence, a security or data rule);
-   - go against an accepted ADR (`docs/decisions/`);
+   - break a requirement, or go against an accepted ADR (`docs/decisions/`);
    - bring in a kind of part or a way for parts to talk that **Style** does not include,
      e.g. a message queue in a system of direct calls, or a new deployable service in a
      monolith;
@@ -141,8 +142,8 @@ the report. Take a batch of fixes through together.
      report names it.
 
    Say what conflicts and quote the rule. Give options with a recommendation, for example: a
-   way that keeps the rule; changing the rule first (edit Architecture, or write a new ADR
-   first, as in step 1; the order is in "Changing the style" in
+   way that keeps the rule; changing the rule first (edit Architecture or the requirement, or write a
+   new ADR first, as in step 1; the order is in "Changing the style" in
    `<this skill's directory>/../../reference/architecture-styles.md`); or dropping that part.
    Do this every time, even when the user asked for exactly that change or said not to ask.
    The rule is the project's, and changing it is a separate decision. Wait for the answer.
@@ -214,10 +215,11 @@ Otherwise review the branch's diff against the main branch in three parts:
 2. **Design.** Once part 1's fixes are in, start one built-in `general-purpose` agent in
    the background with the Agent tool, go on to part 3, and act on its answer when it
    comes. It did not write the change, so it reads it fresh. Its brief, self-contained: "Design read: run `git diff <main branch>`. Read the
-   **Architecture** section of CLAUDE.md, and from `docs/decisions/` the accepted ADRs on
-   what the diff touches. Find a broken boundary or constraint, a clash with an ADR, a part
-   that does not fit the Style, a pattern the project does not use, or logic copied from
-   elsewhere. Edit nothing. Return each conflict as file:line and the rule it breaks,
+   **Architecture** section of CLAUDE.md, any requirements (`docs/reference/requirements.md`, or
+   a `## Requirements` list in CLAUDE.md), and from `docs/decisions/` the
+   accepted ADRs on what the diff touches. Find a broken boundary, constraint or requirement,
+   a clash with an ADR, a part that does not fit the Style, a pattern the project does not use, or logic
+   copied from elsewhere. Edit nothing. Return each conflict as file:line and the rule it breaks,
    quoted, or 'none'."
    Fix what lies inside this change. A conflict you only see now gets the same stop as in
    step 3: ask before going on.
@@ -239,6 +241,7 @@ sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell
 - unless trivial, step 1's estimate beside the real diff size (files and changed lines);
 - with a spec: each criterion and how it was checked (its test, command or manual step), each
   task ticked off, and whether to delete the spec file once this is merged;
+- any requirement added, quoted, asking for a yes to it;
 - with `Test-first: yes`, the test you saw fail before the change;
 - for a bug fix, what `debugging`, "Report", asks for;
 - the check results (one line each);

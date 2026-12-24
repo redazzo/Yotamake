@@ -7,6 +7,19 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.48.0 — 2026-12-24
+
+- Requirements, what must stay true however the project is built, now have a place of their
+  own: `docs/reference/requirements.md`, or a short list in `CLAUDE.md` in a
+  lite install. The first requirement creates it. When a spec's work is done, its lasting
+  criteria go there and its choices go in ADRs. Only your yes adds, changes or drops one.
+- A session stops and asks before a change that would break a requirement, and the design read
+  looks for one. `improve-architecture` drops such a change.
+- An older install is offered the new rules in `CLAUDE.md` and the docs READMEs. Existing ADRs
+  stay as they are.
+- The `CLAUDE.md` template now says what the hook does: Claude never uses `--no-verify`, even
+  when asked. You run that command yourself.
+
 ## 0.47.0 — 2026-12-24
 
 - With the pull request review on, the final review is now your choice. After the first review

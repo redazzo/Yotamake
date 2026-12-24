@@ -98,7 +98,7 @@
       </table>
     </div>
     <p>A full install adds the accepted ADRs in <code>docs/decisions/</code>. <code>/yotamake:setup</code> proposes the lines from the repository, using a <a href="https://github.com/redazzo/Yotamake/blob/main/plugin/reference/architecture-styles.md">catalogue of styles</a>.</p>
-    <p>Before any edit, Claude searches for code to reuse. When a change merges code that sits in two places, it shares everything the callers repeat, not only the lines a detector matched, and leaves out code that can never run. It stops and asks when a change would break a boundary or a constraint, go against an ADR, or bring in a pattern or a dependency the project does not use. It does this even when told not to ask, because changing the rule is a separate decision.</p>
+    <p>Before any edit, Claude searches for code to reuse. When a change merges code that sits in two places, it shares everything the callers repeat, not only the lines a detector matched, and leaves out code that can never run. It stops and asks when a change would break a boundary, a constraint or a requirement, go against an ADR, or bring in a pattern or a dependency the project does not use. It does this even when told not to ask, because changing the rule is a separate decision.</p>
     <p>Those checks ask whether a change fits the design. To ask whether the design itself is good, run <a href="skills.html#improve-architecture"><code>/yotamake:improve-architecture</code></a>. It reports what to improve and edits nothing.</p>
 
     <h2 id="gate">The one gate</h2>
@@ -151,7 +151,7 @@
       <li><strong>Records</strong>: what was done, and when. Written once.</li>
     </ul>
     <p>Plus <code>docs/backlog.md</code> for open work, each item with the trigger that should make someone pick it up.</p>
-    <p>When two docs disagree: code beats decisions, decisions beat reference, reference beats records. Each subject has one owning doc, named in the "Owns" table in <code>docs/README.md</code>. A change in behaviour updates that doc on the same branch.</p>
+    <p>When two docs disagree: code beats decisions, decisions beat reference, reference beats records. Requirements sit outside that order. They say what must stay true however the system is built, so code that breaks one is wrong. The first one creates <code>docs/reference/requirements.md</code>, and only your yes adds, changes or drops one. Each subject has one owning doc, named in the "Owns" table in <code>docs/README.md</code>. A change in behaviour updates that doc on the same branch.</p>
     <p>The linter fails on broken links and anchors, docs nothing links to, bad front-matter and a stale records index. It also checks inventory blocks: a list of files in a doc, marked with an <code>&lt;!-- inventory: &lt;glob&gt; --&gt;</code> comment, must match what is on disk. For a repository with existing link debt, <code>node scripts/docs/lint-docs.mjs --update-baseline</code> records it once, and after that only new problems fail.</p>
 
     <h2 id="evals">Evals</h2>

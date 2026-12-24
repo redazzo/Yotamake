@@ -7,6 +7,8 @@ Autopilot run, <yyyy-mm-dd>. Mother branch `<branch>`; the work is uncommitted u
 ## Decisions and design
 
 - **ADRs added or changed:** <each with its status; new ones are Proposed> or "none".
+- **Requirements added:** <each one quoted, with its ID. The user confirms
+  or refuses each> or "none".
 - **Architecture section of CLAUDE.md:** <what changed> or "unchanged".
 - **The plan's Design:** <where the work differed from it, and why> or "followed as agreed".
 

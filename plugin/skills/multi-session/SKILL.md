@@ -104,12 +104,13 @@ session, offer to resume that effort instead of starting a new one.
    the plan and you doubt it; for anything else, send that agent a follow-up question.
    Without the Agent tool, or for a small area, read it yourself.
 3. If the effort changes code, fill in the Design section of `plan.md` before cutting sessions.
-   Read the **Architecture** section of CLAUDE.md (and accepted ADRs) and the code, then write:
-   the style the new parts follow, the modules touched, the existing code to reuse or extend,
-   any new interfaces, and the boundaries and constraints at risk. To merge code that sits in
-   two places, follow `<this skill's directory>/../../reference/resolving-duplicates.md`.
-   Any plan that would break a boundary or a constraint, step outside the Style, or go
-   against an ADR, is raised as a question now, as in `simple-session`, "Design and reuse".
+   Read the **Architecture** section of CLAUDE.md (and the project's requirements
+   and accepted ADRs, if any) and the code, then write: the style the new parts follow, the modules touched, the existing
+   code to reuse or extend, any new interfaces, and the boundaries and constraints at risk. To
+   merge code that sits in two places, follow `<this skill's directory>/../../reference/resolving-duplicates.md`.
+   Any plan that would break a boundary, a constraint or a requirement, step outside the
+   Style, or go against an ADR, is raised as a question now, as in
+   `simple-session`, "Design and reuse".
    Agree the Design section with the user before S1 (step 6). Each session's design step then
    checks its work against it.
 
@@ -171,10 +172,10 @@ Under autopilot, "Autopilot" overrides these where it says so.
   (`simple-session`, "Stop and report"), add a row for every behaviour, rule, interface,
   config or command this session changed: the doc that owns it, and `done`, `open` or `none`.
   Also add every name this session renamed or removed, any follow-up for the backlog (this
-  includes each one in `simple-session`, "Findings not acted on"), any
-  decision that may need an ADR, and a line for the record. A doc update you put off is an
-  `open` row, never just a line in `log.md`. The report's docs line names the rows this
-  session added.
+  includes each one in `simple-session`, "Findings not acted on"), any criterion
+  that must hold after the work, any decision that may need an ADR, and a line for the
+  record. A doc update you put off is an `open` row, never just a line in `log.md`. The report's docs
+  line names the rows this session added.
 - At the end of a session: set its status in `plan.md`, append an entry to `log.md` (what was
   done, commit hashes, what is left, anything surprising), check `docs.md` is up to date, then
   tell the user it is a good point to `/clear`. In a committed setup, commit and push those
@@ -225,6 +226,8 @@ then the folder is deleted. Work from `docs.md`, row by row, not from memory or 
   Grep `docs/` and CLAUDE.md for every old name under "Renames and removals", and fix each
   hit. Bump `updated:` on each doc you change. If there is a `spec.md`, check each criterion
   is met, and put the behaviour it describes in those docs, not in a copy of the spec;
+- what must stay true after the work, however it is built → a requirement (the ledger's
+  Requirements lines, and any lasting criterion in `spec.md`); the report asks for a yes to each;
 - what was built and why → a record in `docs/records/`, from the ledger's Record lines and
   `log.md` (then run `node scripts/docs/generate-records-index.mjs`);
 - follow-ups and out-of-scope findings → `docs/backlog.md`, each with a trigger to act
@@ -233,8 +236,8 @@ then the folder is deleted. Work from `docs.md`, row by row, not from memory or 
   candidates; check the bar first).
 
 The `write-doc` skill has the format for each. A repository with no `docs/README.md` (a lite
-install) has none of these: move what lasts into CLAUDE.md or `README.md`, and list
-follow-ups for the user in the close-out entry. Mark each ledger row `done` or `none` as you
-go. When no row is `open`, mark every session done, write a close-out entry in `log.md`
+install) has none of these: move what lasts into CLAUDE.md or `README.md` (a requirement into
+CLAUDE.md's `## Requirements` list), and list follow-ups for the user in the close-out entry.
+Mark each ledger row `done` or `none` as you go. When no row is `open`, mark every session done, write a close-out entry in `log.md`
 listing what is left for the user, and ask before deleting the folder. A committed folder is
 deleted in a commit of its own.

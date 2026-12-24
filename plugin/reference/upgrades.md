@@ -20,6 +20,30 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.48.0 — Requirements apart from decisions; `--no-verify` is the user's to run
+
+- **Check:** in `CLAUDE.md`, the intro of **Architecture** says "or a listed requirement", and
+  **Checks** does not say Claude uses `--no-verify` when the user asks. Where
+  `docs/README.md` exists, its "When two documents disagree" section says requirements sit
+  outside the order, and `docs/decisions/README.md` has a "Requirements go elsewhere"
+  paragraph.
+- **Apply:** copy each piece from the plugin's `template/`, in the project's own words where
+  it has reworded the text around it:
+  - In `CLAUDE.md`, **Architecture**: the intro's "break a **Constraint** or a listed requirement",
+    and, where there is a `Decisions` line, its last sentence. In **Checks**: the sentence that
+    says Claude never uses `--no-verify`, even when asked. The plugin's hook already refuses it.
+  - In `docs/README.md`: the paragraph "Requirements sit outside that order", the exception in
+    the intro of "Reference", and the "What must stay true" sentence in "Adding a document".
+  - In `docs/decisions/README.md`: the "Requirements go elsewhere" paragraph.
+  - If the project already keeps its requirements somewhere else, ask whether to move them to
+    where the skills look: `docs/reference/requirements.md` where `docs/README.md` exists, else a
+    `## Requirements` list in `CLAUDE.md`.
+  - Do not create `docs/reference/requirements.md`: the project's first requirement does
+    (`write-doc`, "Write it"). Do not edit existing ADRs, and do not offer to: they stay as
+    they are.
+  - Tell the user that a session now stops when a change would break a requirement, and that
+    only their yes adds, changes or drops one.
+
 ## 0.43.0 — Pull request review line
 
 - **Check:** `CLAUDE.md`, **Branching and releases**, has a line starting

@@ -9,6 +9,10 @@ trade-offs accepted, so future contributors can see which invariants are deliber
 migrating data, or breaking callers. A local implementation choice belongs in a record, not
 here. Ask the user before writing one.
 
+**Requirements go elsewhere.** What must stay true, however the system is built, goes in
+[requirements.md](../reference/requirements.md). An ADR holds a choice between ways to meet
+it: its Context cites the requirements it serves by ID (R1), and does not restate them.
+
 ## Status legend
 
 - **Accepted** — in force; the system is built this way today.
