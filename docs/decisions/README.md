@@ -55,7 +55,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0016](./0016-agent-run-log.md) | Hooks log each agent run in a file of its own, one per repository | Accepted |
 | [0017](./0017-local-status-view.md) | A read-only viewer on the user's own machine shows where the work stands | Accepted |
 | [0018](./0018-session-size-principle.md) | A session is sized by review, revert and decisions; the limits are details of the skills | Accepted |
-| [0019](./0019-requirements-apart-from-decisions.md) | Lasting requirements have a reference doc of their own, apart from the ADRs | Proposed |
+| [0019](./0019-requirements-apart-from-decisions.md) | Lasting requirements have a reference doc of their own, apart from the ADRs | Accepted |
 | [0020](./0020-optional-final-pr-review.md) | An opt-in script reviews each pull request, the author session answers it, and the user decides on a final review and merges | Accepted |
 
 ### Superseded and withdrawn
