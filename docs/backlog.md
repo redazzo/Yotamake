@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [open-work-register]
 ---
 
@@ -420,6 +420,19 @@ Both are "Open" in [requirements.md](./reference/requirements.md); the script is
 - **Line comments that failed to post look like none (R6).** The summary's "Line comments from the
   code review" is the change in GitHub's count, so a run that found something and could not
   post it shows 0. Compare the count with what the run says it found, and fail when they differ.
+
+## The harness's docs linter fails beside a project's own index generator
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-24 · **Added:** 2026-12-25 · **Trigger to act:** a project with its own
+`scripts/docs/generate-records-index.mjs` installs the harness, or the next change to the docs line
+in the template's `scripts/check`.
+
+`lint-docs.mjs` imports its front-matter reader from the harness's generator. The installer keeps a
+project's own generator but still adds the linter, so the docs check fails until someone follows the
+printed hint. Leaving the linter out is not enough: the template's `scripts/check` runs it without
+looking whether it is there. Fix both together, with an `upgrades.md` entry for `scripts/check`, or
+move the reader into the linter.
 
 ## A refresh puts back rules and hooks a project deleted
 

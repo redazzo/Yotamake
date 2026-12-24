@@ -567,6 +567,12 @@ export GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1
 : > "$GIT_CONFIG_GLOBAL"
 hp_case "sets it in a clean clone" set 'notice run scripts/check --staged.' 'echo scripts/check > .githooks/pre-commit'
 hp_case "does not claim the checks run from the project's own hook" set "notice run the project's own .githooks/pre-commit."
+hp_case "does not take a script with a longer name for the checks" set "notice run the project's own .githooks/pre-commit." \
+    'echo scripts/check-format.sh > .githooks/pre-commit'
+hp_case "does not take a comment for a call" set "notice run the project's own .githooks/pre-commit." \
+    'echo "  # was scripts/check --staged" > .githooks/pre-commit'
+hp_case "sees a quoted call" set 'notice run scripts/check --staged.' \
+    "echo 'exec \"\$root/scripts/check\" --staged' > .githooks/pre-commit"
 hp_case "leaves a local value" keep none 'git config core.hooksPath mine'
 hp_case "leaves a global value" keep none 'git config --global core.hooksPath mine'
 git config --global --unset core.hooksPath

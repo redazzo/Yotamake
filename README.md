@@ -39,7 +39,7 @@ teammates who open the repo in Claude Code are prompted to install it.
 The installer points git at `.githooks/` (`core.hooksPath`). It leaves that setting alone when
 the repo already uses another hook tool (a `.pre-commit-config.yaml`, a lefthook config, or a
 hook in `.git/hooks/`), because git would stop running that tool's hooks. It then prints the
-lines that call `.githooks/pre-commit` from the other tool. The same tests run at the start of
+lines that run the checks from the other tool. The same tests run at the start of
 every Claude Code session, from a `SessionStart` hook in the repo's `.claude/settings.json`
 (ADR-0004), so a fresh clone gets the setting too.
 

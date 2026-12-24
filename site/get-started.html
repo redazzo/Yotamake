@@ -66,7 +66,7 @@ claude plugin install yotamake@yotamake</code></pre></div>
     <p>The repository's <code>.claude/settings.json</code> then names the Yotamake marketplace and enables the plugin. Teammates who open the repository in Claude Code are prompted to install it.</p>
 
     <div class="note">
-      <p><strong>Other hook tools.</strong> If the repository has a <code>.pre-commit-config.yaml</code>, a lefthook config or a hook in <code>.git/hooks/</code>, the installer leaves <code>core.hooksPath</code> alone, so that tool keeps working. It prints the lines that call <code>.githooks/pre-commit</code> from your tool instead.</p>
+      <p><strong>Other hook tools.</strong> If the repository has a <code>.pre-commit-config.yaml</code>, a lefthook config or a hook in <code>.git/hooks/</code>, the installer leaves <code>core.hooksPath</code> alone, so that tool keeps working. It prints the lines that run the checks from your tool instead.</p>
     </div>
 
     <p>If the repository already has its own version of a template file, such as a docs linter, list the path in <code>.claude/yotamake/skip</code>, one per line. The installer never writes a listed path. Even unlisted, a file the harness did not write is kept and named. To use the harness's instead, delete it and re-run.</p>

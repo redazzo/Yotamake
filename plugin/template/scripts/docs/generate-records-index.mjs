@@ -165,7 +165,18 @@ ${done.length ? `| Date | Record |\n|---|---|\n${done.map(row).join('\n')}` : '_
 function main() {
   const check = process.argv.includes('--check');
   const current = existsSync(INDEX_FILE) ? readFileSync(INDEX_FILE, 'utf8') : '';
-  if (current.trim() && !current.includes(GENERATED)) {
+  const headerless = current.trim() && !current.includes(GENERATED);
+  // The generated text without its header line: a bad merge or edit, not the project's own.
+  if (headerless && current.includes('This index is generated')) {
+    if (check) {
+      console.error(
+        'docs/records/README.md lost its GENERATED line, so nothing keeps it up to date.\n' +
+          'Fix: node scripts/docs/generate-records-index.mjs\n' +
+          'Or, to keep it as your own, delete its "This index is generated" sentence.'
+      );
+      process.exit(1);
+    }
+  } else if (headerless) {
     console[check ? 'log' : 'error'](
       "docs/records/README.md is the project's own, not generated, so it was left alone. " +
         'Link new records from it by hand, or delete it to have it generated.'

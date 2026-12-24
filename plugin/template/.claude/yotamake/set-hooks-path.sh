@@ -29,10 +29,12 @@ else
 fi
 
 # What another hook has to call. The project's own .githooks/pre-commit, which the installer
-# keeps, may not run the checks.
+# keeps, may not run the checks. A comment, or a longer name such as scripts/check-format.sh,
+# is not a call.
 calls=.githooks/pre-commit
 runs="scripts/check --staged"
-if [[ -f "$root/.githooks/pre-commit" ]] && ! grep -q 'scripts/check' "$root/.githooks/pre-commit"; then
+call='^[[:space:]]*([^#[:space:]].*)?scripts/check([^[:alnum:]_./-]|$)'
+if [[ -f "$root/.githooks/pre-commit" ]] && ! grep -qE "$call" "$root/.githooks/pre-commit"; then
     calls="scripts/check --staged"
     runs="the project's own .githooks/pre-commit"
 fi
