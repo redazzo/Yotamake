@@ -7,6 +7,27 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- An autopilot run no longer stops at the first question. Claude decides what it can, and lists
+  each decision in the report with what it costs if wrong. A session that needs you is parked,
+  and the run goes on with the others. Only four things stop the whole run: an action that cannot
+  be undone, a security-sensitive one, an effect outside the branch that you did not approve, and
+  a plan too broken to follow.
+- In the local setup, each finished session is saved as a checkpoint commit on the effort's
+  branch, so a run that is cut off loses only the session it was in. Approving the plan covers
+  these commits. At the end they become one reviewed commit, after your yes. They are never
+  pushed or merged.
+- The `Stop` hook sends Claude back to its own autopilot run while a session is ready, at most
+  three times in a row with the plan unchanged. Other conversations are left alone.
+- A session gets two attempts, then it is parked. With parked sessions, the finished work can
+  still land, and the folder stays for the rest.
+- The commit gate asks for a review of squashed checkpoints. A move back to an earlier commit no
+  longer starts a new review window.
+- The status view and the session-start message follow each session's `Needs:` line. When nothing
+  is ready, they say what each session waits for. The status view also says when an autopilot run
+  has stopped, and why.
+
 ## 0.48.1 — 2026-12-25
 
 - The installer no longer replaces a file of your own that sits where the harness has one: a

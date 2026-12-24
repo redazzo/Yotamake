@@ -7,8 +7,10 @@ Two sessions may run at the same time, each in its own git worktree with its own
 conversation (the harness's ADR-0005 has the reasons). Only when all of these hold:
 
 - the effort uses the local setup, not a committed folder;
-- every session each one needs (its `Needs:` line) is `done`;
-- they change different files.
+- every session each one needs (its `Needs:` line) is `done` or `skipped`;
+- they change different files;
+- autopilot is not running the effort: it runs one session at a time, and leaves alone one that is
+  in progress in another worktree.
 
 When the user wants a session to run beside the current one, start it like this:
 

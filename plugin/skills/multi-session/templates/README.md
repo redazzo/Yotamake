@@ -20,4 +20,4 @@ The user resumes with: **"Read <folder path>/README.md and start the next sessio
 - `log.md` — one entry per session: what was done, commits, what is left, surprises.
 - `docs.md` — the docs ledger: every change a durable doc must reflect, and whether it is
   done. Close-out works from it.
-- `report.md` — autopilot only: the report of the whole effort, written at the end.
+- `report.md` — autopilot only: the report of the run, written at the end.

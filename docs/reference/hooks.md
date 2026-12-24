@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [hooks, ask-rules, run-log]
 ---
 
@@ -18,7 +18,7 @@ The plugin's hooks live in `plugin/hooks/`, registered in `hooks.json`. Some blo
 as it happens: an edit on the main branch, an edit or read of a protected file, a git command
 with `--no-verify`. Two gate a step: the `Stop` hook and the commit gate ask one step
 evaluator, `steps.mjs`, which reads the step order from `steps.json` and the session's event
-log (ADR-0015). One only records: it logs each start and stop of an agent, for the status view
+log (ADR-0015). The `Stop` hook also keeps an autopilot run going (ADR-0021). One only records: it logs each start and stop of an agent, for the status view
 (ADR-0016). Beside them, the repository's `.claude/settings.json` puts risky git commands
 under `ask` (not `git commit`, which the commit gate covers), and `.githooks/pre-commit` runs `scripts/check --staged`. A hook that cannot
 decide lets the action through.
@@ -27,6 +27,7 @@ decide lets the action through.
   Edit / Write ──► post-edit-mark ──►  yotamake-events  ◄── record-event (reviews, prompts)
   scripts/check passes ──────────────► yotamake-check-passed
   end of turn, git commit ──► steps.mjs (steps.json + events + stamp) ──► block or allow
+  autopilot.mjs ──► yotamake-autopilot ──► end of turn: send back or allow
 
   agent starts, stops ──► record-event ──► yotamake-runs (no gate reads it)
 ```
@@ -85,6 +86,55 @@ made (its events carry an `agent_id`) do not count for the stop, so a background
 do not block the main conversation's turns; the commit gate below still counts them. When the
 evaluator cannot read its input, the log or git, the turn ends.
 
+### The run rule
+
+Claude cannot let its own autopilot run end by accident. The same `Stop` hook sends Claude back
+([ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), items 8 to 11) when all of these
+hold:
+
+- this conversation owns the run in the worktree it works in, and the run is not marked stopped;
+- the effort's `README.md` says `Autopilot: on (<date>)`, and its `plan.md` has a ready session;
+- the hook input has `background_tasks`, and the list is empty. A running agent means Claude is
+  waiting, not stopping;
+- Claude has not been sent back three times already with `plan.md` unchanged (`sendBacks` in
+  `steps.json`). Any change to the plan starts the count again, and so does resuming the run.
+
+The message names the effort's folder and the session, and gives the command that stops the run.
+This rule ignores `stop_hook_active`; the check rule above still blocks once. When both apply,
+one message says to run the check and then go on with the run. When a file or the input cannot
+be read, or the count cannot be saved, the turn ends. An agent's own stop fires `SubagentStop`,
+which this hook does not run on.
+
+The run is in `yotamake-autopilot`, a JSON file in the worktree's git directory:
+
+| Field | What it holds |
+|---|---|
+| `folder` | The effort's working folder, as a full path |
+| `owner` | The session id of the conversation that owns the run |
+| `branch`, `base` | The mother branch, and the commit the run started from |
+| `attempts` | The number of attempts at each session, by its id |
+| `sentBack` | A hash of `plan.md` and how often Claude was sent back while it stayed the same |
+| `stopped` | Why the run was stopped, or null |
+
+Claude writes it only with `plugin/hooks/autopilot.mjs`, run inside the worktree. The command
+takes the owner from `CLAUDE_CODE_SESSION_ID`. Without that variable `start`, `resume`,
+`attempt` and `reset` refuse and say so. When it refuses, it exits 1 and changes nothing.
+
+| Command | What it does |
+|---|---|
+| `start <folder> [<commit>]` | Starts a run on the branch checked out, from its commit, or from `<commit>` when the run file was lost. It refuses when `README.md` does not say autopilot is on, when another run is not stopped, or when this effort already has a run on this branch that has not landed |
+| `resume <folder>` | Makes this conversation the owner and unmarks a stopped run. It keeps the first commit and the attempts, and says why the run was stopped. It refuses on another branch, and when the run has landed |
+| `attempt <S1>` | Counts an attempt at a session, or at `close-out`, and refuses a third. Only the owner can |
+| `reset <S1>` | Forgets a session's attempts, once the user has answered. Only the owner can |
+| `stop "<reason>"` | Marks the run stopped. Any conversation can. `landed` says its work is committed |
+| `show` | Prints the run, with the commit it started from, and the next session or why none is ready |
+
+**What may go in the reason:** a word or short phrase that names the kind of stop, such as
+`finished`, `user turned it off` or `security-sensitive action in S3`. It is one line of at most
+80 characters. Never quote the conversation or put a secret in it
+([R15](./requirements.md)): the details go in the effort's `log.md`. The command checks only the
+length and the single line.
+
 ### The commit gate
 
 Claude cannot commit before the check and the review. The Bash hook asks the same evaluator
@@ -97,13 +147,25 @@ the last user prompt before the last code edit, so fixes made in the review's ow
 as reviewed, and a change asked for in a later turn needs a new review. A hook records each
 review: a Skill call by Claude, or the command typed by the user (exact names only; a plugin's
 `x:simplify` is another skill). Another records each user prompt, but not the notice a
-background agent sends when it finishes. Two cases need the check but no review: a branch
+background agent sends when it finishes.
+
+Two moves of HEAD start no new window
+([ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), item 14): one that adds only
+checkpoint commits, and one back to an ancestor. So when an autopilot run squashes its
+checkpoints with `git reset --soft`, the effort's commit still needs its review. The evaluator
+sees a commit only as a change of HEAD between two events, or since the last one, and asks
+`git log` which commits the move added. One ordinary commit among them starts a new window. So
+does a commit git no longer has. A checkpoint is a commit whose message has a line that starts
+with `Review-skipped: checkpoint`.
+
+Two cases need the check but no review: a branch
 whose changes against the main branch are all docs (untracked files count, so a code file
 about to be `git add`ed is seen), and a commit message with a `Review-skipped: <reason>`
-trailer line. The gate accepts any reason; the skills use three, which the refusal names:
+trailer line. The gate accepts any reason; the refusal names four:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
-after the review, and `pr-review` for a commit that answers a finding of the pull request
-review ([ADR-0020](../decisions/0020-optional-final-pr-review.md)). The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
+after the review, `pr-review` for a commit that answers a finding of the pull request
+review ([ADR-0020](../decisions/0020-optional-final-pr-review.md)), and `checkpoint` for an
+autopilot checkpoint. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
 finishes a merge is not gated, nor is `git merge`. When the evaluator cannot read its input,
 the log or git, the commit goes through, and nothing else asks: `git commit` is under
@@ -194,6 +256,13 @@ The run log holds only what Claude Code reports to hooks. An agent that ends any
 leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that
 fails, and a session that crashes with agents running.
 
+The run rule covers only turns that end while a session is ready. A turn lost during close-out or
+the review is not sent back, nor is one that ended on an API error or a usage limit, where no
+`Stop` hook runs. A background task that never ends, such as a development server, looks like
+waiting. The hook looks for a run only in the worktree of the conversation's current directory.
+The cap and the owner were tested with made-up hook input; in a real conversation only the
+probes in ADR-0021 were run.
+
 ## Key files
 
 | File | What it holds |
@@ -201,6 +270,9 @@ fails, and a session that crashes with agents running.
 | `plugin/hooks/hooks.json` | Which hook runs on which tool call or session event |
 | `plugin/hooks/steps.json` | The steps each gated action needs, in order |
 | `plugin/hooks/steps.mjs` | The step evaluator: logs events and agent runs, decides, classifies docs |
+| `plugin/hooks/plan.mjs` | The parser of an effort's `plan.md`, which the run rule and the status view use |
+| `plugin/hooks/run-file.mjs` | The autopilot run file, and the run rule |
+| `plugin/hooks/autopilot.mjs` | The command that writes the run file |
 | `plugin/hooks/lib.sh` | Shared by the bash hooks: reads the hook input and `project.conf` |
 | `.claude/settings.json` | The `ask` and `allow` rules, and the project `SessionStart` hooks |
 | `.claude/yotamake/protected-paths.conf` | Files Claude may not read or edit |
@@ -213,6 +285,7 @@ fails, and a session that crashes with agents running.
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
 | Why stop points are `ask` rules, and `git commit` is not | [ADR-0013](../decisions/0013-commit-gated-not-prompted.md) |
 | Why agent runs have a log of their own | [ADR-0016](../decisions/0016-agent-run-log.md) |
+| Why a run is kept going, and who owns it | [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md) |
 | Why the gates read a step table | [ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) |
 | Why hooks read facts from `project.conf` | [ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md) |
 | How the hooks behave in worktrees | [ADR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |

@@ -136,8 +136,9 @@ report which you updated.
 **Stop points are enforced.** `.claude/settings.json` puts `git merge`, `push`, `rebase`,
 `reset --hard` and `tag` under `ask`, so Claude Code asks before each one. `git commit` is
 under `allow`: the skill asks the user first, and the commit gate refuses a commit until
-`scripts/check` and the review have run (ADR-0013). Do not work around the `ask` rules with
-other commands that have the same effect.
+`scripts/check` and the review have run (ADR-0013). Approving an autopilot plan is the yes for
+its checkpoint commits, which need the check but no review, and are never pushed or merged. Do
+not work around the `ask` rules with other commands that have the same effect.
 
 ## Architecture
 
@@ -148,8 +149,8 @@ listed requirement, go against an accepted ADR, or bring in a way of doing thing
 for it.
 
 - **Style:** a Claude Code plugin: declarative Markdown skills (the method), small shell
-  hooks (enforcement, safe one-time setup, context at session start, and a log of agent runs,
-  ADR-0016), and a copy-in template installed by `install.sh`, whose files are either
+  hooks (enforcement, safe one-time setup, context at session start, a log of agent runs,
+  ADR-0016, and a Stop rule that keeps an autopilot run going, ADR-0021), and a copy-in template installed by `install.sh`, whose files are either
   harness-owned (refreshed) or project-owned (copied once). Besides the plugin's hooks, the template's
   `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned session
   script in `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
@@ -163,7 +164,8 @@ for it.
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
   publishes after CI passes.
 - **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/hooks/` edit- and
-  read-time enforcement, and the log of agent runs; `plugin/status/` the local viewer: one
+  read-time enforcement, the log of agent runs, and the autopilot run file with its command;
+  `plugin/status/` the local viewer: one
   collector, and the command and page that show its model; `plugin/install.sh` and
   `plugin/template/` the per-repository files;
   `plugin/reference/` material skills read on demand (style catalogue, upgrades);
@@ -179,6 +181,9 @@ for it.
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
   the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);
+  `plugin/hooks/plan.mjs` for the sessions of a `plan.md` and which are ready (ADR-0021);
+  `plugin/hooks/run-file.mjs` for the autopilot run file and the run rule, which Claude
+  changes only through `plugin/hooks/autopilot.mjs`;
   `plugin/status/collect.mjs` for the status model, the only reader of efforts, both logs and
   `claude agents --json` for a view;
   `plugin/reference/` for text several skills need;

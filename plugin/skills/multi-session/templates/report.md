@@ -4,6 +4,18 @@ Autopilot run, <yyyy-mm-dd>. Mother branch `<branch>`; the work is uncommitted u
 (in a committed setup: <N> commits ahead of `<main-branch>`).
 <One or two sentences: what the effort set out to do, and whether it did.>
 
+## Parked: needs your answer
+
+<Leave out this section when no session is parked. A design conflict the final review found and
+could not fix goes here too, above the table.>
+
+| Session | What it waits for, with a recommendation | Sessions waiting for it | Its work so far |
+|---|---|---|---|
+| S3 | <question> | S5 | <stash name, or "none"> |
+
+The finished work can land without these. The folder stays, and they run later, from an
+up-to-date main branch.
+
 ## Decisions and design
 
 - **ADRs added or changed:** <each with its status; new ones are Proposed> or "none".
@@ -50,19 +62,21 @@ count once the review's `git add -N` has run).
 
 ## Assumed decisions
 
-Questions taken on their recommendation without asking. Confirm or change each.
+Questions decided without asking you. Confirm or change each.
 
-| ID | Session | Question | Assumed answer |
-|---|---|---|---|
+| ID | Session | Question | Assumed answer | What it costs if wrong |
+|---|---|---|---|---|
 
 ## Commits
 
-<Local setup: the commits your yes will make (the effort, the bump, the merge). Committed
-setup: `git log --oneline <main-branch>..HEAD`.>
+<Local setup: the commits your yes will make (the effort, the bump, the merge), and the last
+checkpoint's hash, which holds the work as it was before the review. Committed setup:
+`git log --oneline <main-branch>..HEAD`.>
 
 ## Left open
 
-<Pauses, findings no session fixed, backlog entries added, anything for the user to do.>
+<Stops, sessions split on size, findings no session fixed, backlog entries added, stashes left,
+anything for the user to do.>
 
 ---
 

@@ -50,6 +50,7 @@ hook_root() {
 # directory (per worktree). The gate files:
 #   yotamake-check-passed  touched by the project's scripts/check when it passes
 #   yotamake-events        the step evaluator's events log (steps.mjs, ADR-0015)
+#   yotamake-autopilot     the autopilot run and its owner (run-file.mjs, ADR-0021)
 gate_file() {
     local p
     p=$(git -C "$1" rev-parse --git-path "$2" 2>/dev/null) || return 1

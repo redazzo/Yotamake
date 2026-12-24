@@ -34,9 +34,11 @@ line, so add a new file's line to `old_headers_still_refreshed` in `scripts/test
 
 The status view and `session-context.sh` read `plan.md`, `decisions.md` and the `Autopilot:` line
 of `README.md` by their format (ADR-0017). When you change one of these in
-`plugin/skills/multi-session/templates/`, change its readers too: `plugin/status/collect.mjs` and,
-for `plan.md`, the template's `session-context.sh`. `scripts/check` (`status`) reads the
-templates with both, and fails when they no longer fit.
+`plugin/skills/multi-session/templates/`, change its readers too. `plan.md` has two:
+`plugin/hooks/plan.mjs`, and the awk program in the template's `session-context.sh`, which must
+work without the plugin. The others are read by `plugin/status/collect.mjs`. `scripts/check`
+(`status`) reads the templates with all of them, and fails when they no longer fit or when the
+two readers of `plan.md` give different answers.
 
 ## Section names
 

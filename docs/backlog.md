@@ -154,6 +154,18 @@ task needs it, so a small fix costs little. Here every code change pays for the 
 session. This is the main cost of the harness's strength (enforcement), so measure it before
 cutting anything.
 
+## A live autopilot run with the run rule
+
+**Priority: Medium** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first autopilot
+run in a conversation that has the plugin with ADR-0021 loaded.
+
+The run rule was tested with made-up hook input, and its parts with probes in headless runs. No
+real run has used it, or `autopilot.md` as rewritten for it. In that first run, look at the
+`Stop` hook's message and whether Claude goes on, a parked session and its stash, the checkpoint
+commits, `git reset --soft` and the review after it, and a resume after `/clear`. An interactive
+conversation and automatic compaction were not probed at all.
+
 ## Gaps left in the git and protected-paths guards
 
 **Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
@@ -309,7 +321,8 @@ macOS runner, or a macOS user reports a fault.
 
 The Constraints promise macOS, but CI runs on Ubuntu only. Try first the `awk` in
 `session-context.sh`, which runs at each session start in every installed repository, then
-`scripts/check --all`.
+`scripts/check --all`. That `awk` also holds the ready rule for an effort's sessions (ADR-0021),
+which has run only on Linux: `scripts/test-status.sh` compares it with the parser in Node.
 
 ## No check runs the status page's script
 
@@ -507,7 +520,8 @@ paths.
 - Autopilot after S0's approval (ADR-0012): case 22 checks only that S0 states the default
   and starts nothing. No case answers the approval and checks that autopilot starts, or that
   "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
-  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`").
+  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`"). Nor does a
+  case cover parking a session, the checkpoints, or the squash and review at the end (ADR-0021).
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
@@ -563,7 +577,7 @@ decisions, against the `Session size` line
 ([ADR-0018](./decisions/0018-session-size-principle.md)). The signals
 are still a judgment. A session report now gives the estimate beside the real size (not for
 trivial changes). Keep collecting misjudged cases, and tune from them the default limit, the
-signals, and the point where local autopilot pauses on size
+signals, and the point where local autopilot splits a session on size
 (`plugin/reference/autopilot.md`). Case 03 covers the too-big path, and case 24 a change the old tests wrongly called too big.
 
 ## Size warning hook
@@ -587,6 +601,17 @@ wait until reports show the skill text is not enough.
 Left out of the session sizing rework (ADR-0011). One branch, a step list and a commit per
 step, with no working folder. It differs from the lighter review tier in "Session overhead on
 small changes", which is about cost, not size.
+
+## Autopilot commands that prompt
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** a user reports that an
+autopilot run waited at a permission prompt for one of these commands.
+
+Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git reset --soft`. None is under
+`allow` in the template's settings, so each can prompt outside auto mode, and a prompt at night
+holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
+every project, and `autopilot.mjs` has a path that differs per machine and version.
 
 ## Autopilot context growth
 

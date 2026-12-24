@@ -10,7 +10,9 @@
 //       nothing when the action may go ahead. stop looks in every worktree of the
 //       repository; commit in --tree, else the hook's own tree. --message is the commit
 //       message, for the Review-skipped: trailer; --message-json gives it as a JSON string
-//       (null: the message could not be read).
+//       (null: the message could not be read). stop also prints a line when the
+//       conversation's autopilot run must go on (ADR-0021), and counts it in the run file:
+//       "run\t<folder>\t<session>\t<count>\t<most>".
 //
 // The steps each action needs are in steps.json beside this file. The events log is
 // yotamake-events in the worktree's git directory: one JSON line per event, in the order
@@ -30,6 +32,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sendBack } from './run-file.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LOG = 'yotamake-events';
@@ -142,7 +145,7 @@ const usesStamp = (root) => {
   try { return fs.readFileSync(path.join(root, 'scripts/check'), 'utf8').includes(STAMP); } catch { return false; }
 };
 export const gitDir = (tree) => git(tree, 'rev-parse', '--absolute-git-dir');
-const headOf = (tree) => git(tree, 'rev-parse', '-q', '--verify', 'HEAD');
+export const headOf = (tree) => git(tree, 'rev-parse', '-q', '--verify', 'HEAD');
 
 // hookTree(input): the top level of the first set of the input's cwd, CLAUDE_PROJECT_DIR
 // and the current directory (hook_root in lib.sh), or null outside a repository.
@@ -362,33 +365,59 @@ function missingSteps(action, tree, ctx, events, stampNow) {
     if (last >= 0) for (const s of ale.steps) if (!done(s, last)) missing.push(s);
   }
 
-  // The review window starts at the later of the last commit (the first event whose HEAD
-  // differs from the one before, or past the end when HEAD moved since) and the last
+  // The review window starts at the later of the last commit (windowStart) and the last
   // prompt before the last code edit. Its steps must come after its first code edit.
   const rw = action.inReviewWindow;
   const lastCode = findLast(events, 0, events.length, code);
-  if (rw?.steps?.length && lastCode >= 0) {
-    let start = 0;
-    for (let k = 1; k < events.length; k++) if (events[k].head !== events[k - 1].head) start = k;
-    if (events.at(-1).head !== headOf(tree)) start = events.length;
-    start = Math.max(start, findLast(events, 0, lastCode, (e) => e.event === 'prompt') + 1);
+  const waived = rw?.skipWhen?.includes('trailer') && skipReasons(ctx.message ?? '').length > 0;
+  if (rw?.steps?.length && lastCode >= 0 && !waived) {
+    const prompt = findLast(events, 0, lastCode, (e) => e.event === 'prompt');
+    const start = windowStart(events, prompt + 1, tree, rw.sameWindow);
     const first = events.findIndex((e, k) => k >= start && code(e));
-    if (first >= 0 && !skipped(rw.skipWhen ?? [], tree, ctx)) {
+    if (first >= 0 && !(rw.skipWhen?.includes('docs-only') && docsOnly(tree))) {
       for (const s of rw.steps) if (!done(s, first)) missing.push(s);
     }
   }
   return missing;
 }
 
-function skipped(skips, tree, ctx) {
-  if (skips.includes('trailer') && /^Review-skipped:[ \t]*\S/m.test(ctx.message ?? '')) return true;
-  if (skips.includes('docs-only')) {
-    const files = branchFiles(tree);
-    if (files === null) throw new Error('no merge base');
-    const globs = docGlobs(tree);
-    if (files.every((f) => isDoc(f, globs))) return true;
+// windowStart(events, from, tree, reason): the index of the event the last commit's window
+// starts at, or from when that is later. That is the first event whose HEAD moved from the
+// one before, or past the end when HEAD moved since. It looks from the newest move back and
+// stops at the first that counts, so git runs once, and once more per move that does not.
+function windowStart(events, from, tree, reason) {
+  const starts = (a, b) => a !== b && !sameWindow(tree, a, b, reason);
+  if (starts(events.at(-1).head, headOf(tree))) return events.length;
+  for (let k = events.length - 1; k > from; k--) if (starts(events[k - 1].head, events[k].head)) return k;
+  return from;
+}
+
+// sameWindow(tree, a, b, reason): true when HEAD's move from a to b starts no new window
+// (ADR-0021, item 14): every commit b has and a lacks gives this reason. A move back to an
+// ancestor adds no commit. False when git cannot say, as for a commit it no longer has. The
+// answer for two commits never changes, so the status page, which asks again and again, keeps it.
+const windows = new Map();
+function sameWindow(tree, a, b, reason) {
+  if (!a || !b || !reason) return false;
+  const key = `${a}..${b} ${reason}`;
+  if (!windows.has(key)) {
+    const added = git(tree, 'log', '--no-show-signature', '--format=%B%x00', `${a}..${b}`, '--');
+    if (added === null) return false;
+    windows.set(key, added.split('\0').slice(0, -1).every((m) => skipReasons(m).some((r) => r.startsWith(reason))));
   }
-  return false;
+  return windows.get(key);
+}
+
+// skipReasons(message): the reasons in its Review-skipped: lines. The gate and the window rule
+// both read a message with this. If they differed, a commit could pass unreviewed as a
+// checkpoint and then start a new window, and the squash would need no review.
+const skipReasons = (message) => [...message.matchAll(/^Review-skipped:[ \t]*(\S.*)/gm)].map((m) => m[1].toLowerCase());
+
+function docsOnly(tree) {
+  const files = branchFiles(tree);
+  if (files === null) throw new Error('no merge base');
+  const globs = docGlobs(tree);
+  return files.every((f) => isDoc(f, globs));
 }
 
 // decide(name, input, opts): [[tree, missing steps]] for each tree that blocks the action.
@@ -420,6 +449,23 @@ export function decide(name, input, opts = {}) {
   return out;
 }
 
+// runLine(name, input): the line for an autopilot run that must go on, or ''. Its errors stay
+// here, so that they do not take the check rule's answer with them.
+function runLine(name, input) {
+  try {
+    const max = loadTable().actions[name]?.autopilotRun?.sendBacks;
+    // Free tests first. A task still running means Claude waits for it; no list means nobody
+    // can tell. An agent's own stop is not the conversation's.
+    if (!max || input.agent_id || !input.session_id) return '';
+    if (!Array.isArray(input.background_tasks) || input.background_tasks.length) return '';
+    const gd = gitDir(input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
+    const back = gd ? sendBack(gd, input, max) : null;
+    return back ? `run\t${back.folder}\t${back.session}\t${back.count}\t${max}\n` : '';
+  } catch {
+    return '';
+  }
+}
+
 function main(argv) {
   const [cmd, name, ...rest] = argv;
   const opts = {};
@@ -432,7 +478,10 @@ function main(argv) {
   if (typeof input !== 'object') return;
   if (cmd === 'record') record(name, input);
   else if (cmd === 'decide') {
-    for (const [t, m] of decide(name, input, opts)) process.stdout.write(`${t}\t${m.join(',')}\n`);
+    let missing = [];
+    try { missing = decide(name, input, opts); } catch {}
+    for (const [t, m] of missing) process.stdout.write(`${t}\t${m.join(',')}\n`);
+    process.stdout.write(runLine(name, input));
   }
 }
 

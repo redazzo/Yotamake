@@ -213,6 +213,143 @@ expect 0 stop-check-ran.sh "$(stop s1)"                   # an older scripts/che
 expect 0 stop-check-ran.sh "$(stop s1)" CLAUDE_PROJECT_DIR="$tmp/none"   # not a repository
 unset CLAUDE_PROJECT_DIR
 
+# --- autopilot.mjs and the run rule of stop-check-ran.sh (ADR-0021; spec A2, A3) ----
+a=$tmp/auto run_file=$tmp/auto/.git/yotamake-autopilot
+git init -q -b feat/x "$a"
+mkdir -p "$a/scripts" "$a/src" "$a/.scratchpad/e"
+printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$a/scripts/check"
+printf '.scratchpad/\n' > "$a/.gitignore"
+git -C "$a" add -A && git -C "$a" -c user.name=t -c user.email=t@t commit -q -m init
+e=$a/.scratchpad/e
+ap_plan() { printf '## S1 — One — `%s`\n\nNeeds: none\n\n## S2 — Two — `%s`\n\nNeeds: S1\n' "$1" "$2" > "$e/plan.md"; }
+ap_readme() { printf '# E\n\nAutopilot: %s (2026-01-01), mother branch `feat/x`.\n' "$1" > "$e/README.md"; }
+# ap <session id> <argument>...: run the command in $ap_in as Claude does; its output in ap_out.
+ap_in=$a
+ap() {
+    local id=$1; shift
+    ap_out=$(cd "$ap_in" && CLAUDE_CODE_SESSION_ID=$id node "$hooks/autopilot.mjs" "$@" 2>&1)
+}
+ap_ok() { ap "$@" || { echo "FAIL autopilot.mjs ${*:2}: refused: '$ap_out'"; failed=1; }; }
+# ap_no <text> <session id> <argument>...: the command refuses, and says <text>.
+ap_no() {
+    local text=$1; shift
+    ap "$@" && { echo "FAIL autopilot.mjs ${*:2}: not refused: '$ap_out'"; failed=1; }
+    grep -qF -- "$text" <<<"$ap_out" || { echo "FAIL autopilot.mjs ${*:2}: no '$text' in '$ap_out'"; failed=1; }
+}
+# ap_stop <exit code> <what> [session id] [more fields] [background_tasks field]: end a turn in
+# $ap_in, with stop_hook_active true, so that the check rule stays quiet unless a case sets it.
+ap_stop() {
+    local got tasks=${5-',"background_tasks":[]'}
+    ap_out=$(printf '{"hook_event_name":"Stop","session_id":"%s","cwd":"%s"%s%s}' "${3:-s1}" "$ap_in" \
+        "${4:-,\"stop_hook_active\":true}" "$tasks" | bash "$hooks/stop-check-ran.sh" 2>&1)
+    got=$?
+    [[ $got == "$1" ]] || { echo "FAIL stop-check-ran.sh, autopilot, $2: want $1, got $got: '$ap_out'"; failed=1; }
+}
+ap_says() { grep -qF -- "$1" <<<"$ap_out" || { echo "FAIL stop-check-ran.sh, autopilot: no '$1' in '$ap_out'"; failed=1; }; }
+ap_fresh() { rm -f "$run_file"; ap_plan "todo" "todo"; ap_readme on; ap_ok s1 start "$e"; }
+
+ap_plan "todo" "todo"; ap_readme on
+ap_stop 0 "no run file"
+ap_no "CLAUDE_CODE_SESSION_ID" "" start "$e"
+[[ -e "$run_file" ]] && { echo "FAIL autopilot.mjs start wrote a run with no owner"; failed=1; }
+ap_no "no autopilot run" s1 resume "$e"
+ap_no "plan.md" s1 start "$a/src"
+ap_readme off; ap_no "Autopilot: on" s1 start "$e"
+ap_fresh
+ap_no "resume" s2 start "$e"                         # a run is there already
+ap_stop 2 "a ready session"
+ap_says "$e"; ap_says "S1"; ap_says "autopilot.mjs\" stop"
+ap_stop 0 "another conversation" s2
+ap_stop 0 "a subagent's stop" s1 ',"agent_id":"a1","stop_hook_active":false'
+ap_stop 0 "a background task" s1 "" ',"background_tasks":[{"id":"b","type":"subagent","status":"running"}]'
+ap_stop 0 "background_tasks missing" s1 "" ""
+ap_stop 0 "background_tasks not a list" s1 "" ',"background_tasks":null'
+ap_stop 2 "second time, the plan unchanged"
+ap_stop 2 "third time"
+ap_stop 0 "a fourth time"
+ap_stop 0 "a fifth time"
+ap_plan "done" "todo"
+ap_stop 2 "the plan changed, so the count starts again"; ap_says "S2"
+ap_stop 2 "again"; ap_stop 2 "again"; ap_stop 0 "the cap again"
+ap_ok s2 resume "$e"                                 # another conversation takes the run over
+ap_stop 0 "the former owner" s1
+ap_stop 2 "the new owner" s2
+for plan in "done:done" "parked: a question:todo" "in progress (in worktree x):todo"; do
+    ap_fresh; ap_plan "${plan%:*}" "${plan##*:}"; ap_stop 0 "nothing ready ($plan)"
+done
+ap_fresh; ap_readme off; ap_stop 0 "README.md says off"
+ap_fresh; rm "$e/README.md"; ap_stop 0 "no README.md"
+ap_fresh; rm "$e/plan.md"; ap_stop 0 "no plan.md"
+ap_fresh; echo '{"folder":' > "$run_file"; ap_stop 0 "an unreadable run file"
+ap_no "cannot be read" s1 show
+ap_ok s1 start "$e"                                  # start replaces an unreadable one
+echo null > "$run_file"; ap_stop 0 "a run file with no run"
+ap_fresh; printf 'not json' | bash "$hooks/stop-check-ran.sh" >/dev/null 2>&1 || { echo "FAIL autopilot: bad input"; failed=1; }
+if [[ $(id -u) != 0 ]]; then                         # a count that cannot be saved must not loop
+    ap_fresh; chmod a-w "$a/.git"; ap_stop 0 "the count cannot be saved"; chmod u+w "$a/.git"
+fi
+
+# Stopping, attempts, and what the file holds.
+ap_fresh
+ap_no "reason" s1 stop
+ap_ok s1 show; grep -qF "Next: S1." <<<"$ap_out" || { echo "FAIL autopilot.mjs show: no next session: '$ap_out'"; failed=1; }
+ap_no "one line" s1 stop "$(printf 'x%.0s' {1..81})"
+ap_no "one line" s1 stop $'two\nlines'
+ap_ok "" stop "user asked"                           # stopping needs no session id
+ap_stop 0 "the run is stopped"
+ap_no "stopped" s1 attempt S1
+ap_no "resume" s1 start "$e"                         # start would lose where the run began
+ap_ok s1 resume "$e"; grep -qF "user asked" <<<"$ap_out" || { echo "FAIL autopilot.mjs resume: no old reason: '$ap_out'"; failed=1; }
+ap_stop 2 "resumed after a stop"
+ap_ok s1 attempt S1; grep -qF "attempt 1 of 2" <<<"$ap_out" || { echo "FAIL attempt 1: '$ap_out'"; failed=1; }
+ap_ok s2 resume "$e"
+ap_no "does not own" s1 attempt S1
+ap_ok s2 attempt S1; grep -qF "attempt 2 of 2" <<<"$ap_out" || { echo "FAIL attempt 2: '$ap_out'"; failed=1; }
+ap_no "park" s2 attempt S1
+ap_ok s2 attempt S2
+ap_ok s2 reset S1; ap_ok s2 attempt S1
+ap_no "S9" s2 attempt S9
+ap_ok s2 attempt close-out; ap_ok s2 attempt close-out; ap_no "park" s2 attempt close-out
+base=$(git -C "$a" rev-parse HEAD)
+git -C "$a" -c user.name=t -c user.email=t@t commit -q --allow-empty -m later
+ap_ok s2 resume "$e"; ap_ok s2 show                  # resuming keeps the first commit
+grep -qF "$base" <<<"$ap_out" || { echo "FAIL autopilot.mjs show: no base commit: '$ap_out'"; failed=1; }
+out=$(node -p 'Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1]))).sort().join()' "$run_file")
+[[ $out == attempts,base,branch,folder,owner,sentBack,stopped ]] || { echo "FAIL the run file's keys: $out"; failed=1; }
+ap_ok s2 stop landed; ap_no "landed" s2 resume "$e"  # a new run, from the landed commit
+ap_ok s2 start "$e"; grep -qF "$(git -C "$a" rev-parse HEAD)" <<<"$ap_out" || { echo "FAIL autopilot.mjs start after landing: '$ap_out'"; failed=1; }
+rm "$run_file"; ap_no "not a commit" s2 start "$e" 0123456
+ap_ok s2 start "$e" "$base"; grep -qF "from $base" <<<"$ap_out" || { echo "FAIL autopilot.mjs start <commit>: '$ap_out'"; failed=1; }
+git -C "$a" switch -q -c feat/other; ap_no "feat/x" s2 resume "$e"
+ap_ok s2 stop finished; ap_ok s2 start "$e"          # the same effort's next branch
+git -C "$a" switch -q feat/x
+mkdir "$a/.scratchpad/f"; cp "$e"/*.md "$a/.scratchpad/f/"
+ap_no "$e" s1 start "$a/.scratchpad/f"               # another effort's run still goes
+(cd "$e" && CLAUDE_CODE_SESSION_ID=s1 node "$hooks/autopilot.mjs" stop finished >/dev/null) || { echo "FAIL autopilot.mjs in a subfolder"; failed=1; }
+ap_ok s1 start .scratchpad/f; ap_stop 2 "a relative folder"; ap_says "$a/.scratchpad/f"
+
+# The check rule and the run rule together: one message, then the run rule alone.
+ap_fresh
+echo x > "$a/src/a.js"
+expect 0 post-edit-mark.sh "$(edit s1 "$a/src/a.js")"
+ap_stop 2 "both rules" s1 ',"stop_hook_active":false'
+ap_says "scripts/check in $a"; ap_says "S1"
+[[ $(grep -c . <<<"$ap_out") == 1 && $ap_out != *"blocks only once"* ]] || { echo "FAIL both rules: not one clear message: '$ap_out'"; failed=1; }
+ap_stop 2 "the run rule alone"
+[[ $ap_out != *"last passing scripts/check"* ]] || { echo "FAIL the check rule blocked twice: '$ap_out'"; failed=1; }
+ap_ok s1 stop "user asked"
+ap_stop 2 "the check rule alone" s1 ',"stop_hook_active":false'
+ap_says "blocks only once"; [[ $ap_out != *autopilot* ]] || { echo "FAIL a stopped run is in the message: '$ap_out'"; failed=1; }
+rm "$a/.git/yotamake-events"
+
+# A linked worktree has a run of its own; the folder can be in the main worktree.
+ap_fresh; ap_ok s1 stop finished
+git -C "$a" worktree add -q -b feat/w "$tmp/auto-wt"
+ap_in=$tmp/auto-wt
+ap_ok s3 start "$e"
+ap_stop 2 "a linked worktree" s3
+ap_in=$a; ap_stop 0 "the main worktree, whose run is stopped" s3
+
 # --- steps.mjs: the step evaluator, fed event sequences (ADR-0015) ------------------
 # seq <name> <step>...: in a fresh repository on feat/x, with no events yet, run the steps
 # in order and check each decision. Session s1 throughout. Steps:
@@ -220,7 +357,9 @@ unset CLAUDE_PROJECT_DIR
 #   prompt | notify     a user prompt | a background agent's <task-notification> prompt
 #   handback            a subagent's <agent-message> hand-back prompt
 #   review:<skill>      a Skill call                              typed:<skill>  a typed command
-#   check               scripts/check passes                      commit  commit everything
+#   check               scripts/check passes                      commit[:<message>]  commit everything
+#   checkpoint          commit everything as an autopilot checkpoint (ADR-0021)
+#   reset:<rev>         git reset --soft                          forget  drop the commits no branch holds
 #   msg:<text>          the commit message later decisions get    corrupt  a bad line in the log
 #   nobase              delete the main branch, so no merge base
 #   allow:<action>      the evaluator lets the action through
@@ -269,7 +408,12 @@ run_seq() {
             typed:*) sj ",\"hook_event_name\":\"UserPromptExpansion\",\"expansion_type\":\"slash_command\",\"command_name\":\"${step#typed:}\"" |
                 bash "$hooks/record-event.sh" review ;;
             check) (cd "$r" && bash scripts/check) ;;
-            commit) git -C "$r" add -A && git -C "$r" -c user.name=t -c user.email=t@t commit -q -m "s$n" ;;
+            commit|commit:*|checkpoint)
+                f=s$n; [[ $step == commit:* ]] && f=${step#commit:}
+                [[ $step == checkpoint ]] && f+=$'\n\nReview-skipped: checkpoint\nCo-Authored-By: t <t@t>'
+                git -C "$r" add -A && git -C "$r" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$f" ;;
+            reset:*) git -C "$r" reset -q --soft "${step#reset:}" ;;
+            forget) git -C "$r" reflog expire --expire=now --all && git -C "$r" gc -q --prune=now ;;
             msg:*) msg=${step#msg:} ;;
             corrupt) echo 'not json' >> "$(git -C "$r" rev-parse --absolute-git-dir)/yotamake-events" ;;
             nobase) git -C "$r" branch -q -D main ;;
@@ -313,6 +457,28 @@ Review-skipped: release bump' allow:commit edit refuse:commit=check 'msg:x Revie
 seq "a subagent's edit and review count for the commit, not the stop" prompt edit+agent allow:stop \
     refuse:commit=check,simplify,code-review review:simplify+agent review:code-review check allow:commit \
     edit refuse:stop=check edit+agent check edit+agent allow:stop refuse:commit=check
+# Checkpoints and the review window (ADR-0021, item 14; spec A5, A6).
+both=refuse:commit=simplify,code-review
+seq "squashed checkpoints need a review" prompt edit check checkpoint edit check checkpoint reset:main $both \
+    review:simplify review:code-review allow:commit edit refuse:commit=check check allow:commit \
+    prompt edit check $both
+seq "a review of the squashed effort starts the next window at its commit" prompt edit check checkpoint edit check \
+    checkpoint reset:main review:simplify review:code-review check commit allow:commit edit check $both
+seq "checkpoints with no later event" prompt edit check checkpoint $both checkpoint checkpoint $both reset:main $both
+seq "several checkpoints between two events" prompt edit check checkpoint checkpoint notify edit:docs/x.md check $both
+seq "an ordinary commit among checkpoints starts a window" prompt edit check checkpoint edit review:simplify \
+    review:code-review check commit allow:commit edit check $both checkpoint $both
+seq "a mixed range starts a window" prompt edit check checkpoint commit checkpoint allow:commit edit check $both
+seq "a remade checkpoint starts no window" prompt edit check checkpoint edit check reset:HEAD~1 checkpoint $both
+seq "a move back past a reviewed commit" prompt edit review:simplify review:code-review check commit edit check \
+    reset:main $both review:simplify review:code-review allow:commit
+seq "commits git no longer knows start a window" prompt edit check checkpoint edit check reset:main $both forget allow:commit
+seq "a Review-skipped line anywhere marks a checkpoint, whatever follows the word" prompt edit check \
+    $'commit:x\n\nReview-skipped: checkpoint S1\n\nMore text.' $both \
+    $'commit:x\n\nReview-skipped: trivial' allow:commit
+seq "the checkpoint reason waives the review, not the check" prompt edit \
+    $'msg:x\n\nReview-skipped: checkpoint\n\nCo-Authored-By: t <t@t>' refuse:commit=check check allow:commit \
+    'msg:x Review-skipped: checkpoint' $both
 seq "no events: nothing to decide" allow:commit allow:stop
 seq "an unreadable log lets everything through" edit corrupt allow:commit allow:stop
 seq "no merge base lets the commit through" prompt edit check nobase allow:commit
@@ -495,7 +661,7 @@ cg_check
 cg_expect 2 'git commit -m "x Review-skipped: no"' '/simplify'
 # A8 (PR review loop): the refusal names the pr-review reason, and a fix that answers the
 # pull request review commits with it, once the check has passed.
-cg_expect 2 'git commit -m x' "'trivial', 'release bump' or 'pr-review'"
+cg_expect 2 'git commit -m x' "'trivial', 'release bump', 'pr-review' or 'checkpoint'"
 cg_expect 0 "$(heredoc_msg 'fix(api): answer review on #12' 'Review-skipped: pr-review')"
 cg_expect 2 "echo 'Review-skipped: x'; git commit -m y" '/simplify'    # only the commit's message
 cg_expect 0 'git commit -m x -m "Review-skipped: a typo"'
@@ -518,6 +684,21 @@ cg_expect 2 "$bump" ': scripts/check ('
 cg_check
 cg_expect 0 "$bump"
 cg_commit three
+# ADR-0021: checkpoints pass with the check alone; squashed, they need the review.
+start=$(git -C "$cg" rev-parse HEAD)
+for i in 1 2; do
+    cg_edit src/a.js
+    cg_expect 2 "$(heredoc_msg "feat: s$i" 'Review-skipped: checkpoint')" ': scripts/check ('
+    cg_check
+    cg_expect 0 "$(heredoc_msg "feat: s$i" 'Review-skipped: checkpoint')"
+    cg_commit "feat: s$i"$'\n\nReview-skipped: checkpoint'
+done
+cg_expect 2 "git reset --soft $start && git commit -m x" ': /simplify, /code-review ('
+git -C "$cg" reset -q --soft "$start"
+cg_expect 2 'git commit -m x' ': /simplify, /code-review ('
+cg_review simplify; cg_review code-review
+cg_expect 0 'git commit -m x'
+cg_commit four
 # Finishing a merge is not gated; neither is a log it cannot read.
 cg_edit src/a.js
 cg_expect 2 'git commit --no-edit' 'scripts/check'
@@ -743,12 +924,13 @@ const has = (ev, hook, tool) => (h[ev] || []).some((e) =>
 const want = [["PreToolUse", "pre-edit-protect.sh", "Read"], ["PreToolUse", "record-event.sh\" review", "Skill"],
     ["UserPromptExpansion", "record-event.sh\" review"], ["UserPromptSubmit", "record-event.sh\" prompt"],
     ["SubagentStart", "record-event.sh\" run"], ["SubagentStop", "record-event.sh\" run"],
-    ["PostToolUse", "record-event.sh\" run", "TaskStop"]];
+    ["PostToolUse", "record-event.sh\" run", "TaskStop"], ["Stop", "stop-check-ran.sh"]];
 for (const t of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) {
     for (const k of ["pre-edit-protect.sh", "pre-edit-main-branch.sh"]) want.push(["PreToolUse", k, t]);
     for (const k of ["post-edit-check.sh", "post-edit-mark.sh"]) want.push(["PostToolUse", k, t]);
 }
 const miss = want.filter((w) => !has(...w));
+if (has("SubagentStop", "stop-check-ran.sh")) { console.log("FAIL hooks.json: stop-check-ran.sh runs for a subagent"); process.exit(1); }
 for (const m of miss) console.log("FAIL hooks.json: " + m[1] + " not registered for " + m[2]);
 process.exit(miss.length ? 1 : 0);' "$hooks/hooks.json" || failed=1
 

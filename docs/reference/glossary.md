@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [domain-language]
 ---
 
@@ -53,6 +53,16 @@ where the thing is that file or folder.
   the plan lists, which starts at S1.
 - **Working folder:** the folder a multi-session effort keeps its plan, findings and log in,
   so the work survives a `/clear`.
+- **Autopilot run:** the stretch in which Claude works through an effort's sessions without the
+  user between them, from the approved plan to one report. Not an agent run, of which it has
+  many.
+- **Ready:** said of a session that can start or go on now: it is not finished, parked or under
+  way elsewhere, and every session it needs is done or skipped. _Avoid:_ unblocked.
+- **Parked:** said of a session set aside because it needs the user, while the autopilot run goes
+  on with the others. _Avoid:_ blocked, paused.
+- **Checkpoint:** a commit on an effort's branch that saves one session's checked but unreviewed
+  work during an autopilot run. The checkpoints become one reviewed commit before the effort
+  lands. _Avoid:_ snapshot, WIP commit.
 - **Agent run:** one stretch of a subagent's work, from a start to its next stop, as the hooks
   saw it. An agent resumed later is a new run. _Avoid:_ job, task.
 - **Status view:** the read-only picture of a repository's efforts, agent runs and gate
@@ -68,7 +78,8 @@ where the thing is that file or folder.
   done: `scripts/check` passed since the last edit, and both review skills ran in the review
   window. Not the gate itself, which it only asks about. _Avoid:_ commit check.
 - **Review window:** the stretch of a session a review must cover, from the later of the
-  last commit and the last user prompt before the last code edit.
+  last commit and the last user prompt before the last code edit. A checkpoint, or a move back
+  to an earlier commit, does not start a new one.
 - **Docs-only branch:** a branch where every changed file is a doc, as the `Docs-only` line
   of `CLAUDE.md` names them. `simple-session` says what it may skip.
 - **Fit read:** a docs-only branch's review: re-read each changed section whole, and move

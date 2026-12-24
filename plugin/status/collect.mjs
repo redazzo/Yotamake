@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
+import { autopilotState, blockedSessions, isOver, parsePlan, readySessions } from '../hooks/plan.mjs';
+import { readRun } from '../hooks/run-file.mjs';
 import { git, gitDir, isDir, judge, loadTable, mtime, readRunLog } from '../hooks/steps.mjs';
 
 const LIST_TIMEOUT_MS = 2000;
@@ -24,32 +26,6 @@ function readText(file) {
   try { return { text: fs.readFileSync(file, 'utf8') }; } catch (e) {
     return e.code === 'ENOENT' ? { missing: true } : { error: e.code ?? 'error' };
   }
-}
-
-// parsePlan(text): the sessions, from headings such as
-//   ## S3 — Title (F1) — `done` (split: S3a done, S3b below)
-// The status is the last `…` after a dash that starts with a known status, else the last
-// one. Text after it, or after the status inside it, is the note.
-function parsePlan(text) {
-  const sessions = [];
-  let fenced = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    const m = !fenced && line.match(/^##\s+(S\d+[a-z]*)\b\s*(?:[—–:-]\s*)?(.*)$/s);
-    if (!m) continue;
-    const marks = [...m[2].matchAll(/(?:^|\s*[—–-]\s*)`([^`]*)`/g)];
-    const known = /^(todo|in progress|waiting for review|done|skipped)\b[\s:]*(.*)$/;
-    const mark = marks.findLast((x) => known.test(x[1])) ?? marks.at(-1);
-    const [, status, inner] = mark?.[1].match(known) ?? [null, mark?.[1] || null, ''];
-    const after = mark ? m[2].slice(mark.index + mark[0].length).trim() : '';
-    sessions.push({
-      id: m[1],
-      title: (mark ? m[2].slice(0, mark.index) : m[2]).trim(),
-      status,
-      note: [inner, after].filter(Boolean).map((t) => t.replace(/^\((.*)\)$/, '$1')).join(' ') || null,
-    });
-  }
-  return sessions;
 }
 
 // parseDecisions(text): the rows of every table with an ID and an Answer column, whatever
@@ -76,8 +52,6 @@ function parseDecisions(text) {
   return found ? rows : null;
 }
 
-const isOver = (s) => s.status === 'done' || s.status === 'skipped';
-
 function readEffort(folder, dir, copies) {
   const problems = [];
   const read = (name) => {
@@ -95,8 +69,8 @@ function readEffort(folder, dir, copies) {
   const log = [...(read('log.md') ?? '').matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
   return {
     folder, path: dir, copies, sessions,
-    autopilot: read('README.md')?.match(/Autopilot: (on|off) \(\d/)?.[1] ?? null,
-    next: sessions.find((s) => !isOver(s))?.id ?? null,
+    autopilot: autopilotState(read('README.md') ?? ''), stopped: null,
+    next: readySessions(sessions)[0]?.id ?? null, blocked: blockedSessions(sessions),
     decisions: decisions ?? [], log: log.slice(-3), problems,
   };
 }
@@ -284,24 +258,38 @@ function sessionsHere(list, trees) {
 }
 
 // waitingOn(efforts, sessions): what needs the user. An effort's open decisions count for its
-// next session and for any in progress. With no session left, all of them count, and `session` is
-// null for one that names no session, such as "Close-out".
+// next session and for any in progress or parked. With no session left, all of them count, and
+// `session` is null for one that names no session, such as "Close-out".
 function waitingOn(efforts, sessions) {
   const out = [];
   for (const e of efforts) {
-    const now = e.sessions.filter((s) => s.id === e.next || s.status === 'in progress').map((s) => s.id);
+    const now = e.sessions.filter((s) => s.id === e.next || ['in progress', 'parked'].includes(s.status)).map((s) => s.id);
+    const over = e.sessions.every(isOver);
     for (const d of e.decisions) {
-      const session = d.sessions.find((s) => !e.next || now.includes(s)) ?? null;
-      if (d.state === 'open' && (session || !e.next)) out.push({ kind: 'decision', effort: e.folder, session, id: d.id, text: d.question });
+      const session = d.sessions.find((s) => over || now.includes(s)) ?? null;
+      if (d.state === 'open' && (session || over)) out.push({ kind: 'decision', effort: e.folder, session, id: d.id, text: d.question });
     }
+    if (e.stopped) out.push({ kind: 'stopped', effort: e.folder, session: null, id: null, text: e.stopped });
     for (const s of e.sessions) {
-      if (s.status === 'waiting for review') out.push({ kind: 'review', effort: e.folder, session: s.id, id: null, text: s.note ?? s.title });
+      const kind = { 'waiting for review': 'review', parked: 'parked' }[s.status];
+      if (kind) out.push({ kind, effort: e.folder, session: s.id, id: null, text: s.note ?? s.title });
     }
   }
   for (const s of sessions) {
     if (s.waiting) out.push({ kind: 'session', effort: null, session: s.id, id: null, text: `${s.name ?? s.id}: ${s.waitingFor ?? 'waiting'}` });
   }
   return out;
+}
+
+// markStopped(efforts, trees): sets `stopped` on each effort whose autopilot run was stopped and
+// has not landed: the reason, from the run file. README.md still says autopilot is on then.
+function markStopped(efforts, trees) {
+  for (const tree of trees) {
+    let run = null;
+    try { run = readRun(gitDir(tree)); } catch { continue; }
+    const e = run?.stopped && run.stopped !== 'landed' && efforts.find((x) => run.folder.endsWith(`/${x.folder}`));
+    if (e && e.autopilot === 'on') e.stopped = String(run.stopped);
+  }
 }
 
 // recent(worktrees, runs): the newest events, edits to one file in a row as one item.
@@ -332,6 +320,7 @@ export async function collect(dir) {
   const found = readWorktrees(root);
   const trees = found.map((w) => w.path);
   const efforts = readEfforts(trees);
+  markStopped(efforts, trees);
   const sessions = sessionsHere(listing.list, trees);
   const { runs, runLog } = readRuns(root, listing);
   return {

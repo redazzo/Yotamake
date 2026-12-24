@@ -18,6 +18,7 @@ run `node scripts/docs/generate-records-index.mjs` after adding one.
 
 | Started | Record |
 |---|---|
+| 2026-12-25 | [Autopilot runs that do not stall](./2026/2026-12-25-durable-autopilot.md) |
 | 2026-12-22 | [Agent run status](./2026/2026-12-22-agent-run-status.md) |
 | 2026-12-19 | [Pull request review loop](./2026/2026-12-19-pr-review-loop.md) |
 | 2026-11-19 | [Session sizing by review, revert and decisions](./2026/2026-11-19-session-sizing.md) |

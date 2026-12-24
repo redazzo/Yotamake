@@ -39,7 +39,7 @@ Hooks:
 - `post-edit-check.sh`: runs a fast per-file check after each edit.
 - `post-edit-mark.sh`: logs each edit (code or doc) for the step evaluator.
 - `record-event.sh`: logs review skill calls and user prompts for the step evaluator, and agent starts and stops.
-- `stop-check-ran.sh`: blocks the end of a turn once when scripts/check has not passed since.
+- `stop-check-ran.sh`: blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going.
 - `session-upgrades.sh`: at session start, tells Claude when the repo's harness is older than the plugin.
 - `lib.sh`: shared by the hooks: reads the hook input and project.conf, finds the gate files.
 <!-- /inventory -->

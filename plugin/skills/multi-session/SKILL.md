@@ -9,9 +9,8 @@ Work too big for one session keeps its state in a working folder, so a fresh con
 pick it up from a few file reads instead of re-deriving it.
 
 A session is one change on one branch with one merge, sized by `simple-session`, "Check the
-size". A multi-session effort is a series of sessions that together complete a task.
-The user can `/clear` between sessions, and the folder survives to let the next session start
-quickly.
+size". A multi-session effort is a series of sessions that together complete a task. The user
+can `/clear` between them.
 
 Each session follows the `simple-session` skill for branching, checks, review, reporting and
 integration. This skill adds the working folder and the order of sessions.
@@ -25,12 +24,12 @@ merge, outside the effort's sessions and its `plan.md`.
 Two setups. Pick one in S0 and write it in the folder's `README.md`.
 
 - **Local** (the default): a git-ignored folder, `.scratchpad/<yyyy-mm-dd>-<slug>/`, and one
-  branch per session, cut from the main branch and merged (or opened as a pull request) at
-  the end of the session. With the project's review loop on, a session that opens a pull
-  request ends when `pr-review.md` is done: after the merge, back on the main branch
-  (`simple-session`, "On yes: commit, bump, integrate"). When the pull request opens, set
-  the session's status in `plan.md` to `waiting for review: <link>`, so a resume picks the
-  review up instead of starting the session again.
+  branch per session, cut from the main branch and merged (or opened as a pull request) at the
+  end of the session. With the project's review loop on, a session that opens a pull request
+  ends when `pr-review.md` is done: after the merge, back on the main branch (`simple-session`,
+  "On yes: commit, bump, integrate"). When the pull request opens, set the session's status in
+  `plan.md` to `waiting for review: <link>`, so a resume picks the review up instead of
+  starting the session again.
 - **Committed**: use this when the work runs in an ephemeral environment (a cloud container
   that is thrown away between sessions), when the environment assigns one branch to work on,
   or when other people need to follow the work. The folder is committed at
@@ -54,13 +53,15 @@ The user resumes with: **"Read <folder>/README.md and start the next session."**
    An effort started before the ledger existed has no `docs.md`: copy the template now, and
    fill it from `log.md` and the diffs of the sessions already done, before going on.
 3. Read only the parts of `findings.md` the current session names.
-4. A session whose status says `waiting for review` has an open pull request: pick its
-   review up as `<this skill's directory>/../../reference/pr-review.md` says, on that session's branch: from
-   "Read the review" if the review is in, else from "Run the review". Otherwise start the first session in `plan.md` whose status is not
-   `done` and whose `Needs:` sessions are all `done`. Skip one marked `in progress` in another worktree (see "Running
-   sessions in parallel"). Ask its questions from `decisions.md` before doing anything else,
-   unless they already have answers. If the user resumes autopilot, follow "Autopilot"
-   instead.
+4. A session whose status says `waiting for review` has an open pull request: pick its review
+   up as `<this skill's directory>/../../reference/pr-review.md` says, on that session's
+   branch: from "Read the review" if the review is in, else from "Run the review". Otherwise
+   start the first **ready** session in `plan.md`: `todo` or `in progress`, not in progress in
+   another worktree (see "Running sessions in parallel"), and with every session in its
+   `Needs:` line `done` or `skipped`. Before skipping one, change the sessions that relied on
+   it. Ask its questions from `decisions.md` before doing anything else, unless they already
+   have answers. A `parked` one waits for an answer: ask, then set it back to `todo`; `log.md`
+   names the stash or patch with its work. If the user resumes autopilot, follow "Autopilot" instead.
 5. Do not redo the analysis. Do re-check any file:line or fact you are about to act on or
    copy into a durable doc. Code moves, and the log can be wrong: a stale inventory row can
    name the wrong file and slip into a permanent record.
@@ -82,17 +83,16 @@ session, offer to resume that effort instead of starting a new one.
    review, a migration or a refactor leaves it out. If the user already wrote one with
    `/yotamake:spec` (a `spec-*.md` file in `.scratchpad/` or `.sessions/`), move it into the
    folder as `spec.md` instead, move its open questions into `decisions.md`, and move its
-   **Tasks**, if any, into `plan.md`. Always copy
-   `docs.md`, the docs ledger (see the rules below); it starts with no rows. Leave out
-   `report.md`: only autopilot uses it, at the end.
-2. Do the analysis once, in the first session, S0. It plans the work and changes no code;
-   the work sessions start at S1. Record what you found in `findings.md`
-   with file:line references. Each finding gets an ID (F1, F2, …) and a severity. With a
-   spec, first ask the questions that change scope or a criterion, one at a time, and wait for
-   each answer. Then write the acceptance criteria (A1, A2, …) and go on to `plan.md` in the
-   same turn; the user approves the spec and the plan together at the end of S0 (step 6).
-   The rules for criteria are in `spec`, "Write `spec.md`". Questions about how to build it
-   wait in `decisions.md` for the session that needs them (step 5).
+   **Tasks**, if any, into `plan.md`. Always copy `docs.md`, the docs ledger (see the rules
+   below); it starts with no rows. Leave out `report.md`: only autopilot uses it, at the end.
+2. Do the analysis once, in the first session, S0. It plans the work and changes no code; the
+   work sessions start at S1. Record what you found in `findings.md` with file:line references.
+   Each finding gets an ID (F1, F2, …) and a severity. With a spec, first ask the questions
+   that change scope or a criterion, one at a time, and wait for each answer. Then write the
+   acceptance criteria (A1, A2, …) and go on to `plan.md` in the same turn; the user approves
+   the spec and the plan together at the end of S0 (step 6). The rules for criteria are in
+   `spec`, "Write `spec.md`". Questions about how to build it wait in `decisions.md` for the
+   session that needs them (step 5).
 
    **Hand the reading to subagents** when it spans more than a few files: this skill asks
    you to. Split it by area (a module, a set of skills, the tests) and start one built-in
@@ -104,15 +104,15 @@ session, offer to resume that effort instead of starting a new one.
    the plan and you doubt it; for anything else, send that agent a follow-up question.
    Without the Agent tool, or for a small area, read it yourself.
 3. If the effort changes code, fill in the Design section of `plan.md` before cutting sessions.
-   Read the **Architecture** section of CLAUDE.md (and the project's requirements
-   and accepted ADRs, if any) and the code, then write: the style the new parts follow, the modules touched, the existing
-   code to reuse or extend, any new interfaces, and the boundaries and constraints at risk. To
-   merge code that sits in two places, follow `<this skill's directory>/../../reference/resolving-duplicates.md`.
-   Any plan that would break a boundary, a constraint or a requirement, step outside the
-   Style, or go against an ADR, is raised as a question now, as in
-   `simple-session`, "Design and reuse".
-   Agree the Design section with the user before S1 (step 6). Each session's design step then
-   checks its work against it.
+   Read the **Architecture** section of CLAUDE.md (and the project's requirements and accepted
+   ADRs, if any) and the code, then write: the style the new parts follow, the modules touched,
+   the existing code to reuse or extend, any new interfaces, and the boundaries and constraints
+   at risk. To merge code that sits in two places, follow
+   `<this skill's directory>/../../reference/resolving-duplicates.md`. Any plan that would
+   break a boundary, a constraint or a requirement, step outside the Style, or go against an
+   ADR, is raised as a question now, as in `simple-session`, "Design and reuse". Agree the
+   Design section with the user before S1 (step 6). Each session's design step then checks its
+   work against it.
 
    **When the effort changes the architecture itself** (a new style, a boundary moved or
    dropped, a new kind of part), read "Choosing a style" and "Changing the style" in
@@ -122,30 +122,39 @@ session, offer to resume that effort instead of starting a new one.
 4. Split the work into sessions in `plan.md`, below its S0 heading. Each is one branch and one
    merge (on an assigned branch, one set of commits), sized by `simple-session`, "Check the
    size", so a `/clear` never lands mid-change. A step that cannot be undone gets a session of
-   its own; a signal the plan already accounts for does not stop a session later. Give each
-   an `Estimate:` line (files and changed lines). Never split code from its own tests to get
-   under the limit; step 6 names a session that stays over it. Order them
-   so each makes the next one easier (bugs first, then deletions, then refactors, docs last
-   so they describe the final state). With a spec, each session names the criteria it
-   delivers, and every criterion is in some session. Give each session a `Needs:` line naming
-   the sessions it depends on (`Needs: S1, S2`, or `Needs: none`), and list the files it will
-   change when another session could run beside it.
+   its own; a signal the plan already accounts for does not stop a session later. Give each an
+   `Estimate:` line (files and changed lines). Never split code from its own tests to get under
+   the limit; step 6 names a session that stays over it. Order them so each makes the next one
+   easier (bugs first, then deletions, then refactors, docs last so they describe the final
+   state). With a spec, each session names the criteria it delivers, and every criterion is in
+   some session. Give each session a `Needs:` line naming the sessions it depends on
+   (`Needs: S1, S2`, or `Needs: none`), and list the files it will change when another session
+   could run beside it.
 5. Put every question for the user in `decisions.md`, tagged with the session that needs the
    answer. Give a recommendation with each. Ask at the start of that session, not all up front:
    by then the earlier sessions may have changed the question. Step 6 still lists them at the
    end of S0, so the user can answer early; those left open are asked, or under autopilot
-   assumed, at their session.
+   assumed, at their session. Start a question with "Needs your answer:" when nobody may assume
+   it, such as a yes to spend money, to change a requirement or to reach other people.
 6. End S0 with one message: a summary of the spec (if any) and the plan with its Design
    section, and a request to approve them before S1. Write `spec.md` and `plan.md` before
    this message, so the user approves files, not a draft in the chat. In the same message:
    - say that approving starts autopilot (see "Autopilot"): the remaining sessions run
-     without them, ending with one report and one merge question;
+     without them, with one report and one merge question at the end. A session that needs them
+     is set aside, and the others go on;
+   - say that the approval covers a commit after each session: local, a checkpoint that is never
+     pushed or merged; committed, the session's own;
+   - say that a permission prompt waits for them, so a run they will not watch is best in auto
+     mode (in a committed setup, each push still prompts);
    - say how to turn it off in the same answer (for example, "approve, step through"),
      and give the resume line for that case;
    - give each session's estimate and the total, naming any session over the `Session size`
-     limit (stepping through, ask about it at its start); in the local setup, say that autopilot reviews that total once, as one diff;
+     limit (stepping through, ask about it at its start); local: autopilot reviews that total
+     once, as one diff;
    - list each open decision in `decisions.md` with the recommendation autopilot will take
-     for it, and say they can answer any of them now.
+     for it, those that need their answer first (without it, their sessions are parked), and say
+     they can answer any of them now;
+   - for a plan with phases: they can say "run all phases" to be asked only at the end.
 
    Start no session, and write no `Autopilot:` line, before the user answers. First write
    any answer they give in that reply into `decisions.md`, with the date, so autopilot does
@@ -154,8 +163,6 @@ session, offer to resume that effort instead of starting a new one.
    is a good point to `/clear`.
 
 ## Rules for every session
-
-Under autopilot, "Autopilot" overrides these where it says so.
 
 - Branch from an up-to-date main branch, as in `simple-session`, or stay on the assigned
   branch in a committed setup. Never work on the main branch.
@@ -169,13 +176,13 @@ Under autopilot, "Autopilot" overrides these where it says so.
   `docs/README.md`) in the same branch. The close-out sweep below catches what slips through; it
   is not the place to write them.
 - Keep the docs ledger, `docs.md`, as you go, not from memory at the end. Before the report
-  (`simple-session`, "Stop and report"), add a row for every behaviour, rule, interface,
-  config or command this session changed: the doc that owns it, and `done`, `open` or `none`.
-  Also add every name this session renamed or removed, any follow-up for the backlog (this
-  includes each one in `simple-session`, "Findings not acted on"), any criterion
-  that must hold after the work, any decision that may need an ADR, and a line for the
-  record. A doc update you put off is an `open` row, never just a line in `log.md`. The report's docs
-  line names the rows this session added.
+  (`simple-session`, "Stop and report"), add a row for every behaviour, rule, interface, config
+  or command this session changed: the doc that owns it, and `done`, `open` or `none`. Also add
+  every name this session renamed or removed, any follow-up for the backlog (this includes each
+  one in `simple-session`, "Findings not acted on"), any criterion that must hold after the
+  work, any decision that may need an ADR, and a line for the record. A doc update you put off
+  is an `open` row, never just a line in `log.md`. The report's docs line names the rows this
+  session added.
 - At the end of a session: set its status in `plan.md`, append an entry to `log.md` (what was
   done, commit hashes, what is left, anything surprising), check `docs.md` is up to date, then
   tell the user it is a good point to `/clear`. In a committed setup, commit and push those
@@ -183,12 +190,12 @@ Under autopilot, "Autopilot" overrides these where it says so.
   asks the user to merge, naming the fix commits too: in a committed setup they go in the
   branch's last push, since after the merge the session is on the main branch.
 - A session that stops partway (`simple-session`, "Do the work", its "Stop partway") can be
-  split once the user says yes (record it in `decisions.md`), but never code from its own
-  tests. The work so far becomes this session and goes on to its report, review and commit.
-  The rest becomes new sessions after it in `plan.md` (for example `S<N>b`): each gets its
-  own `Needs:` and `Estimate:` lines (the user approves the estimate with the split), takes
-  the criteria this session no longer delivers, and is added to the `Needs:` of every session
-  that needed this one.
+  split once the user says yes (record it in `decisions.md`; autopilot decides it), but never
+  code from its own tests. The work so far becomes this session and goes on to its report,
+  review and commit. The rest becomes new sessions after it in `plan.md` (for example `S<N>b`):
+  each gets its own `Needs:` and `Estimate:` lines (the user approves the estimate with the
+  split), takes the criteria this session no longer delivers, and is added to the `Needs:` of
+  every session that needed this one.
 
 ## Running sessions in parallel
 
@@ -200,32 +207,31 @@ and follow it: when it is allowed, how to start one, and how to commit and merge
 
 ## Autopilot
 
-Autopilot runs every session after S0 without the user, on one mother branch, then writes one
-report and asks one question: commit and merge, or open a pull request (ADR-0012). It is on by default from S0's
-approval (step 6 of "Starting a new effort"). When it starts on approval, when the user
-turns it on or resumes it ("run autopilot", "continue autopilot"), or the folder's
-`README.md` says `Autopilot: on`, read `<this skill's directory>/../../reference/autopilot.md` and follow it. It overrides "Rules for every session" and "Closing out" where it says so.
+Autopilot runs every session after S0 without the user, on one mother branch, and parks a session
+that needs them. When none is ready it writes one report and asks one question: commit and merge,
+or open a pull request (ADR-0021). It is on by default from S0's approval (step 6 of "Starting a
+new effort"). When it starts on approval, when the user turns it on or resumes it ("run
+autopilot", "continue autopilot"), when a hook sends you back to a run, or the folder's
+`README.md` says `Autopilot: on`, read and follow
+`<this skill's directory>/../../reference/autopilot.md`. It overrides "Rules for every session"
+and "Closing out" where it says so.
 
-**Turning autopilot off.** When the user turns it off, at S0's approval or when resuming,
-write `Autopilot: off (<yyyy-mm-dd>).` under **Setup** in `README.md` (replacing any `on`
-line), a row in `decisions.md` saying they chose it, and the normal resume line. The effort
-then runs session by session. If sessions already ran under autopilot, their work is on its
-mother branch. In the local setup it is uncommitted: review and commit it first, as one
-session. Then ask whether the next sessions build on that branch or it is merged first.
+**Turning autopilot off.** When the user turns it off, write `Autopilot: off (<yyyy-mm-dd>).`
+under **Setup** in `README.md` (replacing any `on` line), a row in `decisions.md` saying they
+chose it, and the normal resume line. The effort then runs session by session. If sessions
+already ran, first follow "Turning it off partway" in `autopilot.md`.
 
 ## Closing out
-
-Under autopilot, close-out runs as "Autopilot" says.
 
 The folder is disposable. Its last session moves anything worth keeping somewhere that lasts,
 then the folder is deleted. Work from `docs.md`, row by row, not from memory or the log alone:
 
-- how the system works now → the reference docs that own each changed subject (the "Owns"
-  table in `docs/README.md`) and CLAUDE.md. Do every `open` row in `docs.md` and re-read each
-  `done` row's doc against the final code, since a later session may have changed it again.
-  Grep `docs/` and CLAUDE.md for every old name under "Renames and removals", and fix each
-  hit. Bump `updated:` on each doc you change. If there is a `spec.md`, check each criterion
-  is met, and put the behaviour it describes in those docs, not in a copy of the spec;
+- how the system works now → the reference docs that own each changed subject (the "Owns" table
+  in `docs/README.md`) and CLAUDE.md. Do every `open` row in `docs.md` and re-read each `done`
+  row's doc against the final code, since a later session may have changed it again. Grep
+  `docs/` and CLAUDE.md for every old name under "Renames and removals", and fix each hit. Bump
+  `updated:` on each doc you change. If there is a `spec.md`, check each criterion is met, and
+  put the behaviour it describes in those docs, not in a copy of the spec;
 - what must stay true after the work, however it is built → a requirement (the ledger's
   Requirements lines, and any lasting criterion in `spec.md`); the report asks for a yes to each;
 - what was built and why → a record in `docs/records/`, from the ledger's Record lines and
@@ -238,6 +244,6 @@ then the folder is deleted. Work from `docs.md`, row by row, not from memory or 
 The `write-doc` skill has the format for each. A repository with no `docs/README.md` (a lite
 install) has none of these: move what lasts into CLAUDE.md or `README.md` (a requirement into
 CLAUDE.md's `## Requirements` list), and list follow-ups for the user in the close-out entry.
-Mark each ledger row `done` or `none` as you go. When no row is `open`, mark every session done, write a close-out entry in `log.md`
-listing what is left for the user, and ask before deleting the folder. A committed folder is
-deleted in a commit of its own.
+Mark each ledger row `done` or `none` as you go. When no row is `open`, mark every session done,
+write a close-out entry in `log.md` listing what is left for the user, and ask before deleting
+the folder. A committed folder is deleted in a commit of its own.

@@ -10,7 +10,8 @@
 #     The step evaluator (steps.mjs) decides by the "commit" row of steps.json: the check
 #     has passed since the last edit, and both review skills ran in the review window,
 #     unless the branch changes only docs or the message has a `Review-skipped:` trailer
-#     (any reason; the refusal names the three the skills use).
+#     (any reason; the refusal names the four the skills use). A checkpoint commit starts no
+#     new window, so the squashed effort still needs its review (ADR-0021).
 #     The message comes from -m/--message (several join as paragraphs, and the
 #     `"$(cat <<'EOF' ... EOF)"` form is read), or -F/--file (a file, or `-` with the
 #     command's first heredoc after "commit"). A message it cannot read counts as none.
@@ -199,7 +200,7 @@ while IFS=$'\t' read -r dir sub skip msg; do
         echo "- scripts/check has not passed since the last edit: run it from $root and fix what fails." >&2 ;;
     esac
     [[ $missing == check ]] ||
-        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump' or 'pr-review'." >&2
+        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump', 'pr-review' or 'checkpoint'. 'checkpoint' is only for saving a finished session of a local autopilot run." >&2
     exit 2
 done <<<"$calls"
 exit 0

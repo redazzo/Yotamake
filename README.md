@@ -157,10 +157,13 @@ plugin/
     post-edit-check.sh             runs a fast per-file check after each edit
     post-edit-mark.sh              logs each edit (code or doc) for the step evaluator
     record-event.sh                logs review skill calls and user prompts for the step evaluator, and agent starts and stops
-    stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since
+    stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
     steps.json                     the steps each gated action needs, in order (ADR-0015)
+    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0021)
+    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0021)
+    autopilot.mjs                  the command Claude runs to start, resume and stop an autopilot run, and count attempts
     steps.mjs                      the step evaluator: logs events and agent runs, decides from steps.json, classifies docs
   status/
     collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
@@ -244,7 +247,7 @@ enforces it is in [rules-and-enforcers.md](./docs/reference/rules-and-enforcers.
 
 | Guard | What it does |
 |---|---|
-| [Stop gate](./docs/reference/hooks.md#the-stop-gate) | Blocks the end of a turn once when code changed since `scripts/check` last passed |
+| [Stop gate](./docs/reference/hooks.md#the-stop-gate) | Blocks the end of a turn once when code changed since `scripts/check` last passed, and [sends Claude back](./docs/reference/hooks.md#the-run-rule) to its own autopilot run while a session is ready |
 | [Commit gate](./docs/reference/hooks.md#the-commit-gate) | Refuses `git commit` until the check has passed and `/simplify` and `/code-review` have run; a docs-only branch needs only the check |
 | [Stop points](./docs/reference/hooks.md#stop-points-the-ask-rules) | `ask` rules make Claude Code ask before `git merge`, `push`, `rebase`, `reset --hard` and `tag`; `git commit` waits for your yes and the commit gate |
 | [Main branch](./docs/reference/hooks.md#no-edits-on-the-main-branch) | Refuses Edit and Write while the repository is on its main branch |
@@ -309,12 +312,18 @@ parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree ne
 
 **Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions run
 without you, each in a fresh built-in agent. S0's last message lists the open decisions with
-the recommendation autopilot will take for each, and each session's estimated size.
-Say "approve, step through" to run the sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
-the whole effort, which lands as one commit. It ends with one report and one question:
-commit and merge, or, where the project works through pull requests, commit, push and open
-one. With the pull request review on, Claude then answers that review as a single session
-does. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
+the recommendation autopilot will take for each, and each session's estimated size. Say
+"approve, step through" to run the sessions one at a time instead. A session that needs you is
+parked, and the run goes on with the others; only a step that is dangerous or cannot be undone,
+or a broken plan, stops it all. Each session runs `scripts/check` and is saved as a checkpoint
+commit on the effort's branch. The review runs once, on the whole effort, which lands as one
+commit. It ends with one report and one question: commit and merge, or, where the project works
+through pull requests, commit, push and open one. (An effort in a committed folder reviews,
+commits and pushes each session instead.) With the pull request review on, Claude then answers that review as a single session
+does. Approving the plan is your yes for the checkpoints, which are never pushed or merged; the
+effort's own commit, a push and a merge each wait for another
+([ADR-0021](./docs/decisions/0021-autopilot-runs-to-the-end.md);
+[`autopilot.md`](./plugin/reference/autopilot.md)).
 
 **Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`
 ([`status`](./plugin/skills/status/SKILL.md)). It shows what waits on you, each effort's
