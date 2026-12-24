@@ -6,9 +6,9 @@ status: current
 
 # ADR-0019: Lasting requirements have a reference doc of their own, apart from the ADRs
 
-- **Status:** Accepted (2026-12-24), after a trial in this repository.
+- **Status:** Accepted (2026-12-24), after a trial in this repository; amended 2026-12-24.
 - **Date:** 2026-12-24
-- **Work record:** none yet
+- **Work record:** [Requirements apart from the ADRs](../records/2026/2026-12-24-requirements-apart-from-adrs.md)
 
 ## Context
 
@@ -67,3 +67,13 @@ must stay true apart from how it is met, accepting one more doc to keep in step.
 - [requirements.md](../reference/requirements.md), [glossary.md](../reference/glossary.md)
 - [docs/README.md](../README.md), "When two documents disagree"
 - `CLAUDE.md`, Architecture
+
+## Amendment (2026-12-24): a lite install lists them in `CLAUDE.md`
+
+A lite install has no `docs/` folder, so the one reference doc (item 2) has no place there. Its
+requirements go in a `## Requirements` section of `CLAUDE.md`, which the first requirement
+creates. That section joins the ones
+[ADR-0002](./0002-project-facts-in-named-claude-md-sections.md) lets skills read by name. It is
+optional: when it is missing, the project lists none. The list costs a few lines in every session,
+which "Alternatives considered" gives as the reason against it; a lite install has nowhere else.
+In a full install the reference doc stays the only place.

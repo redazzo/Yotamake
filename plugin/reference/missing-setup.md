@@ -26,5 +26,6 @@ small to review. Say in the report which one was missing.
 - **No `/simplify`.** Check reuse by hand: for each new function or block, search for code
   that already does the same, and reuse it.
 - **No Agent tool.** Do the design read yourself: read the diff against the **Architecture**
-  section and the accepted ADRs it touches, looking for the same conflicts the brief lists.
+  section, the project's requirements if it lists any, and the accepted ADRs it touches,
+  looking for the same conflicts the brief lists.
 - **No `/code-review`.** Say so in the report and carry on.

@@ -10,6 +10,7 @@ skill is the short form, plus the templates.
 
 If the repository has no `docs/README.md`, it has no docs system (a lite install, or one
 never set up). Say so and ask where the doc should go; do not create the skeleton yourself.
+The exception is a requirement: it goes in `CLAUDE.md` (step 3), so do not ask.
 
 ## 1. Pick the kind
 
@@ -17,11 +18,13 @@ never set up). Say so and ask where the doc should go; do not create the skeleto
 |---|---|---|---|
 | How the system works now | reference | `docs/reference/<name>.md` | Corrected in place, `updated:` bumped |
 | How to do a task | guide | `docs/guides/<name>.md` | Corrected in place, `updated:` bumped |
+| What must stay true, however it is built | reference | `docs/reference/requirements.md` | Corrected in place, with the user's yes |
 | A choice that constrains future work | decision (ADR) | `docs/decisions/NNNN-<slug>.md` | Never edited; superseded, given a dated amendment, or withdrawn |
 | Work you did, and why | record | `docs/records/<year>/<YYYY-MM-DD>-<slug>.md` | Written once; only `status:` changes |
 | Something that needs doing | backlog entry | a `##` entry in `docs/backlog.md` | Deleted when the work lands |
 
-When two docs disagree: **code > decisions > reference > records.**
+When two docs disagree: **code > decisions > reference > records.** That order says
+what the system does today. Requirements sit outside it: code that breaks one is wrong.
 
 ## 2. Check nothing already owns the subject
 
@@ -41,9 +44,9 @@ detail doc (`docs/backlog/<slug>.md`), which has none: its entry in `docs/backlo
 the dates.
 
 Start from the template for the kind, in `templates/` in this skill's directory:
-`reference.md`, `guide.md`, `record.md`, `decision.md`, and `backlog-detail.md` for
-`docs/backlog/<slug>.md`. Each holds the front-matter, the sections that usually fit, and a
-comment under each heading saying what goes there. Copy what is inside its `~~~markdown` fence (the fence keeps the
+`reference.md`, `requirements.md`, `guide.md`, `record.md`, `decision.md`, and
+`backlog-detail.md` for `docs/backlog/<slug>.md`. Each holds the front-matter,
+the sections that usually fit, and a comment under each heading saying what goes there. Copy what is inside its `~~~markdown` fence (the fence keeps the
 placeholder links out of the docs linter). Drop the sections that do not fit, and delete
 every comment before you save.
 
@@ -51,6 +54,18 @@ every comment before you save.
 (where the **Domain language** line of `CLAUDE.md` points; `docs/reference/glossary.md` by
 default) has a format of its own: follow
 `<this skill's directory>/../../reference/domain-language.md`.
+
+**Requirement.** A statement of what must stay true that names no mechanism. The test: would
+we still want this if we threw the design away? If not, it is a choice: an ADR, or a detail
+of the doc that owns the subject. Most of a spec's criteria end with the work; only one that
+passes the test becomes a requirement.
+
+- Add a row to `docs/reference/requirements.md`, with the next unused ID (R1, R2, …). The
+  first requirement creates that doc from its template, with its "Owns" row. Without a `docs/README.md`, use a
+  short `## Requirements` list in `CLAUDE.md`.
+- Each one needs the user's yes. Write a new one on the branch and quote it in the report for
+  that yes; take it out on a no. Ask before you change or drop one.
+- Leave platform limits and design rules in `CLAUDE.md`, **Constraints** and **Boundaries**.
 
 **Guide.** Add it to the guides list in `docs/README.md`.
 
@@ -65,7 +80,8 @@ spans several documents. `status: current` while open, `historical` when complet
 3. **A real trade-off:** there were real alternatives, and one was chosen for a reason.
 
 Ask the user before writing one. Number it one above the highest in `docs/decisions/`, and
-add a row to the index in `docs/decisions/README.md`, under "In force" where it has one.
+add a row to the index in `docs/decisions/README.md`, under "In force" where it has one. One that
+would break a requirement stops: ask the user first.
 
 **Changing an ADR.** Amend or supersede as "Supersede or amend" in `docs/decisions/README.md`
 says; the decision template's last comment has the Status line wording for each case.

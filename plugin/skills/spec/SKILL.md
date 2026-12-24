@@ -19,13 +19,14 @@ reads **Project overview** and **Architecture** for context only; if they are un
 code answers instead. Whether the repository has a docs system is read from `docs/README.md`,
 not from `CLAUDE.md`. The session it hands over to reads its own sections: its design step
 checks the work against **Architecture**, so the spec does not repeat the design. If a
-criterion could only be met by breaking a boundary, a constraint or an accepted ADR, raise that as a
-question in step 2.
+criterion could only be met by breaking a boundary, a constraint, a requirement or an accepted
+ADR, raise that as a question in step 2.
 
 ## 1. Read first
 
 Read CLAUDE.md, the code the request touches, and the reference doc that owns the subject
-(the "Owns" table in `docs/README.md`, if there is one). Do not ask what these already answer.
+(the "Owns" table in `docs/README.md`, if there is one), and the project's
+requirements, if any (`docs/reference/requirements.md`, or a `## Requirements` list in CLAUDE.md). Do not ask what these already answer.
 
 Read the glossary the **Domain language** line of the **Architecture** section names, if
 it names one.
@@ -96,4 +97,6 @@ first (`simple-session`, "Do the work").
 
 The spec does not outlive the work. When the work is done, behaviour that lasts goes into the
 reference doc that owns it (or CLAUDE.md or `README.md` in a lite install), and its
-**Terms** go into the glossary. Then the spec is deleted; ask before deleting it.
+**Terms** go into the glossary. A criterion that must still hold after the work, however the
+thing is built, becomes a requirement, and a choice that meets the bar becomes an ADR
+(`write-doc`, "Write it", has the test for each). Then the spec is deleted; ask before deleting it.

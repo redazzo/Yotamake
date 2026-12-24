@@ -90,8 +90,8 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |
 | Look in Shared code before writing new code | Review (`/simplify` and the design read) |
 | A change that crosses a Boundary or goes against an ADR stops and asks | Review (the design read), after the change is made |
-| A change that would break a requirement stops and asks | Nothing for the rule itself: the design read's brief does not name requirements. What checks each one is in [requirements.md](./requirements.md) |
-| Only the user's yes adds, changes or drops a requirement | Nothing |
+| A change that would break a requirement stops and asks | Review (the design read), after the change is made. What checks each one is in [requirements.md](./requirements.md) |
+| Only the user's yes adds, changes or drops a requirement | Nothing. `write-doc` and the session's report ask for it |
 
 ## Docs
 

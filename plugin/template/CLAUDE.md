@@ -5,7 +5,8 @@
   The yotamake plugin's skills read the sections below BY NAME:
     Checks, Branching and releases, Migrations, Deploying, Conventions, Architecture.
   Keep those headings. Delete Migrations or Deploying if the project has none;
-  the skills then stop and ask instead of guessing.
+  the skills then stop and ask instead of guessing. Without a docs/ folder, a Requirements
+  section, once the project has a requirement, is read by name too.
 -->
 
 ## How to work here
@@ -61,7 +62,8 @@ Add a check by editing that script, not by listing it here.
 - `scripts/check --all` — every check. CI runs this.
 
 It prints one `PASS`/`FAIL` line per check. A person can skip the git hook once with
-`git commit --no-verify`. Claude never does unless the user asks.
+`git commit --no-verify`. Claude never does, even when asked: the user runs
+that command.
 
 **Test-first:** `no`. With `yes`, `simple-session` writes a failing test before a change in
 behaviour.
@@ -158,9 +160,10 @@ commands that have the same effect.
 ## Architecture
 
 The design every change follows. Before writing code, look in **Shared code** for something
-to reuse or extend. A change that would cross a **Boundary**, break a **Constraint**, go
-against an accepted ADR, or bring in a way of doing things that **Style** or **Patterns** does
-not list stops before any edit and is raised with the user, whoever asked for it.
+to reuse or extend. A change that would cross a **Boundary**, break a **Constraint** or a
+listed requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
+**Patterns** does not list stops before any edit and is raised with the user, whoever asked
+for it.
 
 <!-- FILL IN each line but Domain language. Keep the labels: the skills read them. Link
   to detailed docs rather than repeating them here. -->
@@ -182,5 +185,7 @@ not list stops before any edit and is raised with the user, whoever asked for it
   term is settled, or list terms here when there is no docs/ folder. -->
 <!-- yotamake:docs begin -->
 - **Decisions:** accepted ADRs in [docs/decisions/](./docs/decisions/README.md) are part of
-  the design. A change that needs a different one gets a new ADR first.
+  the design. A change that needs a different one gets a new ADR first. What must stay true
+  whatever the design is goes in `docs/reference/requirements.md`, which the first requirement
+  creates; only the user's yes changes it.
 <!-- yotamake:docs end -->

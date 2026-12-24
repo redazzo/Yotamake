@@ -29,15 +29,17 @@ change needs a new ADR instead. -->
 ## Context
 
 <!-- What forced a choice. The constraints, with numbers where you measured them. Say so if
-the rationale is inferred from the code. -->
+the rationale is inferred from the code. Cite each requirement this serves by its ID, with
+a few words on what it asks, e.g. "no double charge (R1)"; do not restate it. -->
 
 ## Decision
 
 In the context of <use case or component>, facing <concern>, we decided for <option> (and
 against <alternatives>) to achieve <quality>, accepting that <downside>.
 
-<!-- When the decision holds several choices, number them here, one paragraph each,
-starting with the choice in bold. -->
+<!-- Only the choice. What must stay true whatever you choose is a requirement, and goes in
+docs/reference/requirements.md. When the decision holds several choices, number them here,
+one paragraph each, starting with the choice in bold. -->
 
 ### Alternatives considered
 
@@ -49,7 +51,8 @@ starting with the choice in bold. -->
 
 - **Positive:** <what becomes easier>
 - **Negative / accepted trade-offs:** <what becomes harder>
-- **Invariants this protects:** <the rules the code must now keep>
+- **Invariants this protects:** <the rules this choice needs the code to keep; cite a
+  requirement by its ID, do not restate it>
 
 ## References
 

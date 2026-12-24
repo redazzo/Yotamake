@@ -64,7 +64,8 @@ Add a check by editing that script, not by listing it here.
 - `scripts/check --all` — every check. CI runs this.
 
 It prints one `PASS`/`FAIL` line per check. A person can skip the git hook once with
-`git commit --no-verify`. Claude never does unless the user asks.
+`git commit --no-verify`. Claude never does, even when asked: the user runs
+that command.
 
 **Test-first:** `no`. With `yes`, `simple-session` writes a failing test before a change in
 behaviour.
@@ -142,7 +143,7 @@ other commands that have the same effect.
 
 The design every change follows. Before writing code, look in **Shared code** for something
 to reuse or extend. A change that would cross a **Boundary**, break a **Constraint** or a
-requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
+listed requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
 **Patterns** does not list stops before any edit and is raised with the user, whoever asked
 for it.
 

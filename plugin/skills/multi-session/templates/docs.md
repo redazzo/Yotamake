@@ -25,4 +25,6 @@ Old names that docs may still use. Close-out greps `docs/` and CLAUDE.md for eac
 - **Record:** <what was built and why, in a line per session, for the record in `docs/records/`,
   written from `write-doc`'s record template>
 - **Backlog:** <follow-ups found along the way, each with its trigger>
+- **Requirements:** <criteria that must hold after the work, however it is built, with their
+  A-ID; `write-doc`, "Write it", has the test>
 - **ADR candidates:** <decisions that may meet the ADR bar, with the session and the D-ID>

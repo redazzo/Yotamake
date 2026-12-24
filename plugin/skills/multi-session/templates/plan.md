@@ -10,14 +10,14 @@ with the review loop on), `done`, `skipped`.
 ## Design
 
 <!-- For an effort that changes code. Agreed with the user before S1. Delete for a review or
-  docs-only effort. Read CLAUDE.md's Architecture section and the ADRs first. -->
+  docs-only effort. Read CLAUDE.md's Architecture section, any requirements and the ADRs first. -->
 
 - **Style:** <the Architecture style the new parts follow, and how; or a change to it, with
   its ADR>
 - **Modules touched:** <which modules change, and what each change is>
 - **Reused:** <existing code to reuse or extend, and where it lives>
 - **New:** <new interfaces, modules or shared code, and why nothing existing fits>
-- **Boundaries and constraints at risk:** <Architecture boundaries, constraints or ADRs this
+- **Boundaries and constraints at risk:** <Architecture boundaries, constraints, requirements or ADRs this
   work comes near, and how it keeps them; or "none">
 
 ---

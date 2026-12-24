@@ -18,8 +18,9 @@ good, and whether `CLAUDE.md` still describes the code. It finds three kinds of 
 It reads, reports and asks. It edits nothing, cuts no branch and writes no file. The work a
 candidate needs runs later, as a session.
 
-It reads the **Architecture** section of `CLAUDE.md` (all its lines) and the titles of the
-accepted ADRs in `docs/decisions/`; read an ADR in full only when a candidate touches it
+It reads the **Architecture** section of `CLAUDE.md` (all its lines), the project's
+requirements, if any (`docs/reference/requirements.md`, or a `## Requirements` list in
+`CLAUDE.md`), and the titles of the accepted ADRs in `docs/decisions/`; read an ADR in full only when a candidate touches it
 (step 3). If the section is missing or still holds `FILL IN` placeholders, say so once, judge
 the code by the structure it already has, and report no drift: there is nothing to compare
 against. Point out that `/yotamake:setup` can fill it in.
@@ -67,6 +68,7 @@ For each candidate:
 
 - **Rating:** `Strong` (the friction is clear and the change pays back soon), `Worth
   exploring`, or `Speculative`.
+- **Requirements:** if it would break one, drop it.
 - **ADRs:** if it goes against an accepted ADR, drop it, unless the friction is bad enough
   to reopen that ADR. Then keep it, and say which ADR and why it is worth reopening.
 - **Fit:** the deepened shape must fit **Style**, **Boundaries** and **Patterns**. If it
