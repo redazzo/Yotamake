@@ -7,6 +7,12 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- With the pull request review on, the final review is now your choice. After the first review
+  is answered, Claude rates its fixes on complexity, size and testing, recommends running or
+  skipping the final review with its likely cost, and asks. A skip is noted on the pull request.
+
 ## 0.46.0 — 2026-12-24
 
 - Autopilot in the local setup no longer pauses when a session passes the `Session size`

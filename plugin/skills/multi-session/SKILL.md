@@ -56,7 +56,7 @@ The user resumes with: **"Read <folder>/README.md and start the next session."**
 3. Read only the parts of `findings.md` the current session names.
 4. A session whose status says `waiting for review` has an open pull request: pick its
    review up as `<this skill's directory>/../../reference/pr-review.md` says, on that session's branch: from
-   "Read the review" if the review is in, else from "Say what comes next". Otherwise start the first session in `plan.md` whose status is not
+   "Read the review" if the review is in, else from "Run the review". Otherwise start the first session in `plan.md` whose status is not
    `done` and whose `Needs:` sessions are all `done`. Skip one marked `in progress` in another worktree (see "Running
    sessions in parallel"). Ask its questions from `decisions.md` before doing anything else,
    unless they already have answers. If the user resumes autopilot, follow "Autopilot"

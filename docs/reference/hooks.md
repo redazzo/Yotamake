@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-24
 owns: [hooks, ask-rules, run-log]
 ---
 
@@ -103,7 +103,7 @@ about to be `git add`ed is seen), and a commit message with a `Review-skipped: <
 trailer line. The gate accepts any reason; the skills use three, which the refusal names:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
 after the review, and `pr-review` for a commit that answers a finding of the pull request
-review ([ADR-0014](../decisions/0014-pr-review-loop.md)). The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
+review ([ADR-0020](../decisions/0020-optional-final-pr-review.md)). The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
 finishes a merge is not gated, nor is `git merge`. When the evaluator cannot read its input,
 the log or git, the commit goes through, and nothing else asks: `git commit` is under

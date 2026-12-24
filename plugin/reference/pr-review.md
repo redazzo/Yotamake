@@ -33,15 +33,14 @@ Read what it posted: the line comments, one per finding on the line it is about,
 summary comment, marked `<!-- yotamake:pr-review first -->`. Use the GitHub tools the
 environment provides, or `gh api repos/<owner>/<repo>/pulls/<number>/comments` and
 `gh api repos/<owner>/<repo>/issues/<number>/comments`. The summary's points count as
-findings too. If there are none, go on to "Merge, or one final review".
+findings too. If there are none, ask the user to merge.
 
 ## Answer every finding
 
 Each finding gets a fix or a reply on its thread saying why not:
 
 - **Fix it**, keeping to what the finding asks. Before the edit, take the fixes
-  through `simple-session`, "Design and reuse". Every pushed fix gets the final review
-  (below).
+  through `simple-session`, "Design and reuse".
 - **Do not fix it** when you judge it wrong, or when it lies outside this pull request's
   concern. A real problem outside the concern is also a finding not acted on: write it
   where `findings-not-acted-on.md`, beside this file, says, in this branch.
@@ -66,11 +65,34 @@ otherwise, why not, in a sentence or two. Use the GitHub tools the environment p
 `gh api`. If the one you use asks first, let it ask; do not switch to another command to
 avoid the prompt. Leave resolving the threads to the user.
 
-## Merge, or one final review
+## The final review: the user decides
 
-Ask the user to merge only when the review had no findings, or you pushed no fix and agreed
-with every finding you did not fix. Otherwise run the one final review, after your replies
-are posted, as in "Run the review", with `--final`:
+If you pushed no fix and disagreed with no finding, or the pull request already has a "Final
+review skipped" comment newer than your last fix, ask the user to merge. Otherwise, once
+your replies are posted, the user decides whether to run the one final review, which reads
+the whole pull request again. Never run or skip it by yourself. First rate your answer to the
+first review in a line each:
+
+- **Complexity:** do the fixes change logic, a gate, an interface or anything about security,
+  or only docs, tests and wording? Name any finding you disagreed with, and what it was about.
+- **Size:** the changed lines of the fixes, beside those of the pull request.
+- **Testing:** does each fix to behaviour have a test that failed before it, and does
+  `scripts/check` pass?
+
+Recommend skipping only when all of these hold: the fixes are small beside the pull request;
+every fix to behaviour is simple and has such a test; none touches a gate, an interface or
+security; and you disagreed with no finding about a real defect. Otherwise, or when unsure,
+recommend running it.
+
+Give the likely cost: the sum of the two costs the script printed for the first review, or
+"about the same as the first" when you do not have them. Then ask one question: run the final
+review, or skip it, which posts a comment on the pull request with these ratings.
+
+**On skip,** post one comment on the pull request, the way you posted the replies: "Final
+review skipped by the user's choice", then the three ratings. Then ask the user to merge.
+If they change their mind before the merge, the final review can still run.
+
+**On run,** do as in "Run the review", with `--final`:
 
 ```bash
 .claude/yotamake/pr-review.sh <number> --final
@@ -81,9 +103,9 @@ collaborators and bots only, and marks its summary `<!-- yotamake:pr-review fina
 It refuses a second final review; one that failed before its summary was posted may run
 again.
 
-When the final review is in, answer it as above, from "Read the review" on. Then ask the
-user to merge, whatever its result; say what is still open, if anything, and that fixes
-made for the final review are not reviewed again. Never ask for a second final review.
+When the final review is in, read and answer it the same way, from "Read the review" through
+"On yes: commit, push, reply". Then ask the user to merge, whatever its result; say what is
+still open, if anything, and that fixes made for the final review are not reviewed again.
 
 ## After the merge
 

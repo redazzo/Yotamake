@@ -78,7 +78,7 @@ where the thing is that file or folder.
   named in the report.
 - **Review loop:** with the pull request review on, the steps between opening a pull
   request and its merge: the review `pr-review.sh` posts, the author session's answer,
-  and at most one final review. _Avoid:_ PR bot, auto-merge.
+  and at most one final review, if the user chooses it. _Avoid:_ PR bot, auto-merge.
 - **Author session:** the Claude session that opened a pull request, and answers its
   review. _Avoid:_ poster.
 

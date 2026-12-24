@@ -156,7 +156,7 @@ for it.
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
   workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
   reviews a pull request with the model and effort a project pins, off by default; the
-  author session runs it (ADR-0014). A read-only local viewer in dependency-free Node shows
+  author session runs it (ADR-0020). A read-only local viewer in dependency-free Node shows
   where the work stands, in the terminal or on a page served only on 127.0.0.1; the user or a
   skill starts it, never a hook (ADR-0017). Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow

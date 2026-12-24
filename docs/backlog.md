@@ -98,31 +98,6 @@ Comparison of 2026-11-18 (Yotamake against Superpowers, Spec Kit, BMAD and other
 those, only Yotamake has an eval suite comparing runs with and without it, so Δ is the
 claim the others cannot make. Until it is published, that strength is still a plan.
 
-## Make the final pull request review optional
-
-**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
-**Next review date:** 2027-01-23 · **Added:** 2026-12-23 · **Trigger to act:** fired on 2026-12-23
-(below).
-
-With the review loop on, any pushed fix brings one final review of the whole pull request
-(`plugin/reference/pr-review.md`, "Merge, or one final review"). On #5 the first review cost
-$13.42 on about 2,200 lines. Its fixes were 94 lines, most of them docs and tests, and a final
-review would probably have cost about the same. The user skipped it.
-
-Make it depend on the fixes, by three things:
-
-- **Complexity:** do they change logic, a gate, an interface or anything about security, or only docs,
-  tests and wording?
-- **Size:** how many changed lines, beside the pull request itself.
-- **Testing:** does each fix have a test that failed first, and do all checks pass?
-
-The session rates the three in a line each, recommends running or skipping the final review with its
-likely cost, and the user decides. A skip is written on the pull request. Also consider a final
-review that reads only the fixes, which would cost less. This changes ADR-0014, which says that a
-pushed fix is followed by the final review, and ADR-0015 leans on that for the `pr-review`
-trailer. Settle first whether that needs a new ADR (`docs/decisions/README.md`, "Supersede or
-amend"). See also "Measure the cost of two reviews per change".
-
 ## LLM judges fail case 23 on text that meets them
 
 **Priority: Medium** · **Category:** Evals · **Status:** Blocked ·
@@ -211,10 +186,12 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([ADR-0014](./decisions/0014-pr-review-loop.md)). The user chose to keep both and measure
+([ADR-0020](./decisions/0020-optional-final-pr-review.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
-in-session review can be lighter when the loop is on.
+in-session review can be lighter when the loop is on, and whether a final review that reads
+only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
+final review (ADR-0020, item 3).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
@@ -426,6 +403,18 @@ findings ([record](./records/2026/2026-12-19-pr-review-loop.md)). A finding the 
 without a code change would probably come back the same way. Options: give the code review the
 threads too, or leave it out of the final review.
 
+## A stale reason for the draft pull request
+
+**Priority: Low** · **Category:** Skills · **Status:** Waiting ·
+**Next review date:** 2027-03-24 · **Added:** 2026-12-24 · **Trigger to act:** the first
+effort on an assigned branch with the review loop on, or the next change to that text.
+
+`multi-session`, on the committed setup, opens the effort's pull request as a draft because "a
+draft gets no review, so the sessions' pushes start none". That held for the dropped CI
+workflow. Now `pr-review.sh` reviews a draft like any other, and a push starts no review
+(`plugin/reference/pr-review.md`). Decide whether the draft is still wanted, and say when such
+an effort runs the review.
+
 ## An eval case for the review loop
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
@@ -435,7 +424,7 @@ request review can stand in for one.
 
 No eval case covers the author session's side of the review loop
 (`plugin/reference/pr-review.md`): running the review, answering every finding, the
-`Review-skipped: pr-review` trailer, asking to merge or running one final review, and asking
+`Review-skipped: pr-review` trailer, rating the fixes and asking about the final review, and asking
 before deleting the branch. The eval sandbox denies `git` and has no GitHub. Until then the
 loop is checked by hand on a scratch repository.
 

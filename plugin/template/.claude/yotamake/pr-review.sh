@@ -20,7 +20,7 @@
 # the final review. At most two reviews per pull request: a first, then one final.
 #
 # Fails loudly: exits non-zero when a run fails, returns nothing to post, or used a
-# model other than the pin, and when the summary is not posted (ADR-0014).
+# model other than the pin, and when the summary is not posted (ADR-0020).
 
 set -euo pipefail
 
