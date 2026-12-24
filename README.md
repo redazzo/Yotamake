@@ -46,8 +46,8 @@ every Claude Code session, from a `SessionStart` hook in the repo's `.claude/set
 If the repo already has its own version of a template file, such as a docs linter, list the
 harness path in `.claude/yotamake/skip` (one per line). The installer never writes a listed
 path, and adds no `allow` rule or hook entry for a listed script the repo does not have.
-Even unlisted, a file at a harness path that the harness did not write is kept and named, unless
-you pass `--force`.
+Even unlisted, a file at a harness path that the harness did not write is kept and named. To
+use the harness's instead, delete it and re-run (`--force` resets every project file).
 To turn off the `SessionStart` hook that sets `core.hooksPath`, list
 `.claude/yotamake/set-hooks-path.sh` there and delete the file. The same goes for
 `.claude/yotamake/session-context.sh`, the second `SessionStart` hook: at the start of each

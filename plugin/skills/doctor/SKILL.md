@@ -34,8 +34,8 @@ Each check gets one of three results:
      ok, unless it is the project's own and never calls `scripts/check`. Then warn. Fix: add
      `scripts/check --staged` to it.
    - Another hook tool or folder is in use (pre-commit, lefthook, a hook in `.git/hooks`, or
-     another `core.hooksPath`): ok if its config or hook calls `.githooks/pre-commit`,
-     otherwise warn. Fix: the snippet the script prints for that case with `--install`.
+     another `core.hooksPath`): ok if its config or hook calls `scripts/check`, or a
+     `.githooks/pre-commit` that does. Otherwise warn. Fix: the snippet the script prints for that case with `--install`.
    - Neither: fail. Commits skip `scripts/check --staged`. Fix:
      `git config core.hooksPath .githooks`.
 

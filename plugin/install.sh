@@ -60,8 +60,8 @@ managed=(scripts/docs/lint-docs.mjs scripts/docs/generate-records-index.mjs .git
 is_managed() { local f; for f in "${managed[@]}"; do [[ "$1" == "$f" ]] && return 0; done; return 1; }
 
 # harness_wrote <path>: true when the target's file there carries the line every version of
-# ours has. Without it the file is the project's own (R10). Never reword a line in the
-# template: copies already out there would stop being refreshed. Give a new file its own.
+# ours has. Without it the file is the project's own (R10). Never reword a line, here or
+# in the template: copies already out there would stop being refreshed. Give a new file its own.
 harness_wrote() {
     local mark
     case "$1" in
@@ -204,7 +204,7 @@ EOF
 
 chmod +x "$target/scripts/check" 2>/dev/null || true
 for f in "${managed[@]}"; do
-    if [[ "$f" != *.mjs ]] && harness_wrote "$f"; then chmod +x "$target/$f"; fi
+    if [[ "$f" != *.mjs ]] && harness_wrote "$f"; then chmod +x "$target/$f" 2>/dev/null || true; fi
 done
 
 # Record the plugin version these files came from. The sessions compare it with the
@@ -258,12 +258,12 @@ if [[ ${#skipped[@]} -gt 0 ]]; then
     printf '  %s\n' "${skipped[@]}"
 fi
 if [[ ${#own[@]} -gt 0 ]]; then
-    echo "kept ${#own[@]} file(s) of your own where the harness has one; --force replaces them:"
+    echo "kept ${#own[@]} file(s) of your own where the harness has one. To use the harness's, delete yours and re-run:"
     printf '  %s\n' "${own[@]}"
     [[ " ${own[*]} " == *" .githooks/pre-commit "* ]] &&
         echo "  To run the checks on commit, call scripts/check --staged from your pre-commit hook."
-    [[ " ${own[*]} " == *" scripts/docs/"* ]] &&
-        echo "  The docs scripts work as a pair: list both in .claude/yotamake/skip, delete the harness's one, and point scripts/check at yours."
+    [[ " ${own[*]} " == *" scripts/docs/generate-records-index.mjs "* ]] &&
+        echo "  The harness's docs linter needs its own generator: list both scripts/docs/*.mjs in .claude/yotamake/skip, delete the harness's linter if it was added, and point scripts/check at your own docs check."
 fi
 if [[ ${#opted_out[@]} -gt 0 ]]; then
     echo "did not install ${#opted_out[@]} file(s) listed in .claude/yotamake/skip:"

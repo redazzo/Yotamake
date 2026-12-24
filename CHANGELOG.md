@@ -11,7 +11,7 @@ how a release closes it.
 
 - The installer no longer replaces a file of your own that sits where the harness has one: a
   `.githooks/pre-commit`, a docs script or a records index. It keeps the file and names it.
-  `--force` still replaces it.
+  To use the harness's, delete yours and re-run.
 - The records index generator leaves an index you wrote yourself alone, and the docs check
   passes it.
 - `doctor` warns when your own pre-commit hook does not call `scripts/check`.

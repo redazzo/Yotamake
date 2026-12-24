@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [requirements]
 ---
 
@@ -57,7 +57,7 @@ limits. How each guard works is in [hooks.md](./hooks.md).
 | R9 | The harness fits any project, whatever its stack | [0002](../decisions/0002-project-facts-in-named-claude-md-sections.md), [0020](../decisions/0020-optional-final-pr-review.md) | Review (the design read) | — |
 | R10 | Installing or refreshing the harness never loses a project's edits to its own files. There are two exceptions: a person asks the installer to overwrite, and one permission rule that the harness itself added and has retired is removed | [0001](../decisions/0001-harness-owned-and-project-owned-files.md), [0013](../decisions/0013-commit-gated-not-prompted.md) | `test-install.sh`, for the settings, the project-owned files, and a project's own file where the harness has one | A project's change to a file the harness wrote and refreshes. Known conflict ([backlog](../backlog.md#a-refresh-puts-back-rules-and-hooks-a-project-deleted)): a refresh puts back harness permission rules and session hooks the project deleted (ADR-0004 chose this for the hooks) |
 | R11 | The harness never overrides a setting a person chose on their machine, and tells them when it fills in an empty one | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md) | `test-hooks.sh` and `test-install.sh`, for git's hooks setting, the only one it fills in | — |
-| R12 | Everyone who opens a clone in Claude Code gets the fast checks on commit and is told the session rule, with nothing to set up by hand, with or without the plugin. A clone that uses another hook tool keeps that tool, and a project can opt out | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md) | `test-hooks.sh` for both parts, and `test-install.sh` that an install includes them | An older install, until it is refreshed |
+| R12 | Everyone who opens a clone in Claude Code gets the fast checks on commit and is told the session rule, with nothing to set up by hand, with or without the plugin. A clone that uses another hook tool keeps that tool, and a project can opt out | [0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md) | `test-hooks.sh` for both parts, and `test-install.sh` that an install includes them | An older install, until it is refreshed. A project whose own `.githooks/pre-commit` does not call `scripts/check`: the installer and `doctor` say so, but commits there are unchecked until someone adds the call |
 | R16 | Secrets in a project's files stay out of Claude's context | None | Hook: `pre-edit-protect.sh`, on reads, with its cases in `test-hooks.sh` | A search or a shell command that prints the file, a secret in a file the project has not listed, and a session without the plugin |
 
 ## Watching the work

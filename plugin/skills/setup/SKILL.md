@@ -28,7 +28,8 @@ The installer also keeps, and names, a file it finds at a harness path that the 
 not write. Deal with each one it names:
 
 - `.githooks/pre-commit`: ask the user whether to add a `scripts/check --staged` call to it.
-- `scripts/docs/*.mjs`: do as above, and delete the harness's script if it installed one.
+- `scripts/docs/generate-records-index.mjs`: do as above, and delete the harness's linter if it
+  was added. The project's own linter alone needs nothing.
 
 For a small repository that does not want the docs system (ADRs, records, backlog), offer
 lite mode: add `--lite` to the command. It leaves out `docs/` and `scripts/docs/`, and
@@ -45,7 +46,8 @@ Before running it on a repository already set up, note the version in
 step 2 needs the old one.
 
 Report what it printed: files copied, harness files refreshed, project files kept. Do not
-re-run with `--force` unless the user asks; it overwrites the project's own files.
+re-run with `--force` unless the user asks: it overwrites every project file, `CLAUDE.md` too. To
+swap one file for the harness's, delete it and re-run.
 
 ## 2. Fill in the facts
 

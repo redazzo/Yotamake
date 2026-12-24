@@ -30,7 +30,7 @@ how it is split.
 
 - `plugin/template/` is what the installer copies: harness-owned files (listed in
   `install.sh` as `managed`) are refreshed on every run, project-owned ones copied once.
-- Before you change a project-owned template file or a working-folder template, rename a
+- Before you change a project-owned template file, a harness-owned file's header line or a working-folder template, rename a
   `CLAUDE.md` section, or point at another skill's step, read
   [docs/guides/changing-the-harness.md](./docs/guides/changing-the-harness.md).
 

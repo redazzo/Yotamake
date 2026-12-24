@@ -540,10 +540,13 @@ function main() {
   // without regenerating it is a record nothing links to.
   let indexStale = false;
   try {
-    execFileSync('node', [path.join(here, 'generate-records-index.mjs'), '--check'], {
+    const said = execFileSync('node', [path.join(here, 'generate-records-index.mjs'), '--check'], {
       cwd: REPO_ROOT,
       stdio: 'pipe',
+      encoding: 'utf8',
     });
+    // An index that lost its GENERATED line passes as the project's own, so say so.
+    if (!said.startsWith('records index: up to date')) console.log(`note: ${said.trim()}`);
   } catch (error) {
     indexStale = true;
     console.error(`\n${(error.stdout || '') + (error.stderr || '')}`.trimEnd());

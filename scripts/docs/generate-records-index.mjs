@@ -166,7 +166,7 @@ function main() {
   const check = process.argv.includes('--check');
   const current = existsSync(INDEX_FILE) ? readFileSync(INDEX_FILE, 'utf8') : '';
   if (current.trim() && !current.includes(GENERATED)) {
-    console.error(
+    console[check ? 'log' : 'error'](
       "docs/records/README.md is the project's own, not generated, so it was left alone. " +
         'Link new records from it by hand, or delete it to have it generated.'
     );
