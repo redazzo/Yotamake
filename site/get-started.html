@@ -69,7 +69,7 @@ claude plugin install yotamake@yotamake</code></pre></div>
       <p><strong>Other hook tools.</strong> If the repository has a <code>.pre-commit-config.yaml</code>, a lefthook config or a hook in <code>.git/hooks/</code>, the installer leaves <code>core.hooksPath</code> alone, so that tool keeps working. It prints the lines that call <code>.githooks/pre-commit</code> from your tool instead.</p>
     </div>
 
-    <p>If the repository already has its own version of a template file, such as a docs linter, list the path in <code>.claude/yotamake/skip</code>, one per line. The installer never writes a listed path.</p>
+    <p>If the repository already has its own version of a template file, such as a docs linter, list the path in <code>.claude/yotamake/skip</code>, one per line. The installer never writes a listed path. Even unlisted, a file the harness did not write is kept and named, unless you pass <code>--force</code>.</p>
 
     <h2 id="files">What gets installed</h2>
     <div class="table-wrap">

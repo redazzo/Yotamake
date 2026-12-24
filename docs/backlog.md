@@ -38,33 +38,6 @@ Each entry also carries these three fields:
 
 ---
 
-## The installer replaces a project's own files
-
-**Priority: High** · **Category:** Tooling · **Status:** Ready ·
-**Next review date:** 2027-01-24 · **Added:** 2026-12-24 · **Trigger to act:** fired: reproduced on
-2026-12-24.
-
-A first install into a repository that already has its own `.githooks/pre-commit` or
-`docs/records/README.md` replaces both, without `--force`. That breaks
-[R10](./reference/requirements.md). The project's own commit checks stop running, and the
-output says only `refreshed: .githooks/pre-commit`. The records index is even listed under "kept",
-then regenerated. Git can bring back a committed file, but only if someone notices. High because it
-breaks a requirement, can hit a new user on the first run, and nothing blocks the fix.
-
-The cause: `plugin/install.sh` refreshes every file in `managed`, and regenerates the index, without
-asking whether the harness wrote the file that is there. `scripts/docs/*.mjs` and the scripts in
-`.claude/yotamake/` take the same path. The way out today is to list the path in
-`.claude/yotamake/skip` first, which `setup` says and the installer does not. A fix: keep a file the
-harness did not write, and say so. Both files above carry a line that names the harness or
-the generator. Refreshing the harness's own copies must go on
-([ADR-0001](./decisions/0001-harness-owned-and-project-owned-files.md)).
-
-Add the cases to `scripts/test-install.sh`, with one that edits `CLAUDE.md`, `scripts/check` and a
-doc, then refreshes: those edits are kept today, but no test says so. Then update R10's "Open"
-cell. Ask the user about its last conflict: a refresh also puts back an `ask` rule or a session
-hook the project deleted. ADR-0004 accepts that for the hooks. ADR-0013
-has the installer merge the rules, but does not weigh a deleted one.
-
 ## Eval sandbox denies `git`
 
 **Priority: High** · **Category:** Evals · **Status:** Blocked ·
@@ -447,6 +420,20 @@ Both are "Open" in [requirements.md](./reference/requirements.md); the script is
 - **Line comments that failed to post look like none (R6).** The summary's "Line comments from the
   code review" is the change in GitHub's count, so a run that found something and could not
   post it shows 0. Compare the count with what the run says it found, and fail when they differ.
+
+## A refresh puts back rules and hooks a project deleted
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-24 · **Added:** 2026-12-24 · **Trigger to act:** a project deletes a
+harness `ask` rule or session hook on purpose and a refresh brings it back, or the next change to the
+settings merge in `plugin/install.sh`.
+
+The merge adds every harness entry that is missing from `.claude/settings.json`, so it cannot tell
+a deleted one from a new one. That goes against [R10](./reference/requirements.md).
+[ADR-0004](./decisions/0004-project-session-start-hook-sets-hooks-path.md) accepts it for the hooks,
+which the skip file can turn off. ADR-0013 has the installer merge the rules, but does not weigh a
+deleted one. Ask the user whether a deleted `ask` rule should stay deleted: they guard merge and
+push. If so, a way to list it in the skip file would do.
 
 ## A stale reason for the draft pull request
 

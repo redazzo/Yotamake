@@ -1,7 +1,7 @@
 ---
 kind: guide
 status: current
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Changing the harness
@@ -16,8 +16,9 @@ most plugin branches need them.
 
 `plugin/template/` is what `plugin/install.sh` copies into a target repository. The files
 `install.sh` lists as `managed` are harness-owned, and the installer refreshes them on every
-run. Everything else there is project-owned, and the installer copies it only when it is
-missing.
+run. It knows them by a header line (`harness_wrote`): never reword that line, and give each
+new file one, or its copies are taken for the project's own and never refreshed. Everything
+else there is project-owned, and the installer copies it only when it is missing.
 
 When you change a project-owned file, add an entry to `plugin/reference/upgrades.md`: how to
 check it is applied, and how to apply it. Older installs get the change from there.

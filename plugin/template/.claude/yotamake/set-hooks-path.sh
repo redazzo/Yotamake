@@ -46,10 +46,15 @@ fi
 
 if [[ -z "$hooks_path" && -z "$other_tool" ]]; then
     git -C "$root" config core.hooksPath .githooks || exit 0
+    runs="scripts/check --staged"
+    # The project's own hook, which the installer keeps, may not call the checks.
+    if [[ -f "$root/.githooks/pre-commit" ]] && ! grep -q 'scripts/check' "$root/.githooks/pre-commit"; then
+        runs="the project's own .githooks/pre-commit"
+    fi
     if [[ $mode == hook ]]; then
-        printf '{"systemMessage": "Set git core.hooksPath to .githooks in this clone, so commits run scripts/check --staged. To undo: git config --unset core.hooksPath"}\n'
+        printf '{"systemMessage": "Set git core.hooksPath to .githooks in this clone, so commits run %s. To undo: git config --unset core.hooksPath"}\n' "$runs"
     else
-        echo "set git core.hooksPath to .githooks (pre-commit runs scripts/check --staged)"
+        echo "set git core.hooksPath to .githooks (commits run $runs)"
     fi
 fi
 [[ $mode == hook ]] && exit 0

@@ -31,7 +31,8 @@ Each check gets one of three results:
    `<this skill's directory>/../../template/.claude/yotamake/set-hooks-path.sh` and sort the
    repository the way it does. Do not run it: without `--install` it sets `core.hooksPath`.
    - `core.hooksPath` is `.githooks`, and `.githooks/pre-commit` exists and is executable:
-     ok.
+     ok, unless it is the project's own and never calls `scripts/check`. Then warn. Fix: add
+     `scripts/check --staged` to it.
    - Another hook tool or folder is in use (pre-commit, lefthook, a hook in `.git/hooks`, or
      another `core.hooksPath`): ok if its config or hook calls `.githooks/pre-commit`,
      otherwise warn. Fix: the snippet the script prints for that case with `--install`.

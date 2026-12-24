@@ -6,7 +6,7 @@ status: current
 
 # ADR-0001: Template files are either harness-owned or project-owned
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-24
 - **Date:** 2026-11-09 (written after the fact; in force since the plugin's first release,
   2026-10-28)
 - **Work record:** none
@@ -56,3 +56,12 @@ needs an upgrades entry.
 - `plugin/install.sh` (`managed`)
 - `plugin/reference/upgrades.md`
 - [README.md](../../README.md), "How it is split" and "Updating"
+
+## Amendment (2026-12-24): a file the harness did not write is the project's own
+
+A path in `managed` does not make the file there ours. A repository may already have its own
+`.githooks/pre-commit` or docs linter, and the installer used to replace it, which broke R10. Now a
+harness-owned file is one that carries the header line every version of ours has
+(`harness_wrote` in `install.sh`). A file without it is project-owned: kept, and named in the
+output. The same goes for the generated `docs/records/README.md`, which the generator also
+refuses to overwrite. `--force` replaces them. Every file added to `managed` needs such a line.

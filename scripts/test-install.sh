@@ -69,7 +69,7 @@ eval_fixture() {
 
 refresh_regenerates_stale_index() {
     cd "$full"
-    echo stale > docs/records/README.md
+    echo stale >> docs/records/README.md
     local out
     out=$("$plugin/install.sh" "$full")
     grep -q 'regenerated docs/records/README.md' <<<"$out"
@@ -247,14 +247,68 @@ check_workflow_copied_once() {
     ! grep -q "toolchain setup to $f" <<<"$out"
 }
 
-# pr-review.sh is harness-owned: installed executable, and a changed copy is refreshed.
-pr_review_installed_and_refreshed() {
-    local f=.claude/yotamake/pr-review.sh
-    cd "$full"
-    test -x "$f"
-    echo '# changed' >> "$f"
-    "$plugin/install.sh" "$full" >/dev/null
-    cmp -s "$plugin/template/$f" "$f"
+# A file at a harness path that the harness did not write is the project's own (R10): kept on
+# the first install and on a refresh, mode included, and named; --force replaces it.
+own_files_at_harness_paths_kept() {
+    local r=$tmp/own f out run
+    local own=(.githooks/pre-commit docs/records/README.md scripts/docs/lint-docs.mjs
+               scripts/docs/generate-records-index.mjs .claude/yotamake/pr-review.sh)
+    git init -q -b main "$r"
+    for f in "${own[@]}"; do
+        mkdir -p "$r/$(dirname "$f")"
+        echo "// ours: $f" > "$r/$f"
+        chmod 644 "$r/$f"
+    done
+    for run in first refresh; do
+        out=$("$plugin/install.sh" "$r")
+        for f in "${own[@]}"; do
+            [[ "$(cat "$r/$f")" == "// ours: $f" ]]
+            test ! -x "$r/$f"
+            grep -qF "  $f" <<<"$out"
+        done
+        grep -q 'call scripts/check --staged' <<<"$out"
+        grep -q 'work as a pair' <<<"$out"
+        if grep -q 'commits run scripts/check' <<<"$out"; then return 1; fi
+        if grep -qE 'refreshed: |regenerated' <<<"$out"; then return 1; fi
+    done
+    "$plugin/install.sh" "$r" --force >/dev/null
+    for f in "${own[@]}"; do
+        if grep -q '^// ours' "$r/$f"; then return 1; fi
+    done
+    test -x "$r/.githooks/pre-commit"
+}
+
+# The project's own records index is kept when the harness's generator is installed too.
+own_records_index_kept() {
+    local r=$tmp/own-index f=docs/records/README.md out
+    git init -q -b main "$r" && mkdir -p "$r/docs/records"
+    echo '# Our records' > "$r/$f"
+    out=$("$plugin/install.sh" "$r")
+    [[ "$(cat "$r/$f")" == '# Our records' ]]
+    cmp -s "$plugin/template/scripts/docs/generate-records-index.mjs" \
+        "$r/scripts/docs/generate-records-index.mjs"
+    grep -qF "  $f" <<<"$out"
+    # The docs check passes it, and the generator refuses to write over it.
+    cd "$r"
+    node scripts/docs/lint-docs.mjs
+    if node scripts/docs/generate-records-index.mjs; then return 1; fi
+    [[ "$(cat "$f")" == '# Our records' ]]
+}
+
+# A refresh updates a changed copy of every file install.sh lists as managed, and keeps edits
+# to project-owned files.
+refresh_updates_ours_keeps_theirs() {
+    local r=$tmp/refresh f managed
+    local theirs=(CLAUDE.md scripts/check docs/README.md docs/backlog.md)
+    eval "$(sed -n '/^managed=(/,/)$/p' "$plugin/install.sh")"
+    [[ ${#managed[@]} -gt 0 ]]
+    git init -q -b main "$r"
+    "$plugin/install.sh" "$r" >/dev/null
+    for f in "${managed[@]}" "${theirs[@]}"; do echo '# changed' >> "$r/$f"; done
+    "$plugin/install.sh" "$r" >/dev/null
+    for f in "${managed[@]}"; do cmp -s "$plugin/template/$f" "$r/$f"; done
+    for f in "${theirs[@]}"; do [[ "$(tail -n1 "$r/$f")" == '# changed' ]]; done
+    test -x "$r/.claude/yotamake/pr-review.sh"
 }
 
 # A repository for pr-review.sh, with stub gh and claude on the PATH. The stubs log their
@@ -387,7 +441,11 @@ step "a skipped session-context script leaves only its hook entry out" \
 step "the installer's hooks-path notes are unchanged" installer_hooks_path_notes
 step "check.yml is copied once, kept when changed, and left out when skipped" \
     check_workflow_copied_once
-step "pr-review.sh is installed and refreshed" pr_review_installed_and_refreshed
+step "a project's own file at a harness path is kept, unless --force" \
+    own_files_at_harness_paths_kept
+step "a project's own records index is kept" own_records_index_kept
+step "a refresh updates every harness-owned file and keeps project edits" \
+    refresh_updates_ours_keeps_theirs
 step "pr-review.sh does nothing when the pin is none or missing" pr_review_off_does_nothing
 step "pr-review.sh passes the pin to both runs and posts one summary" \
     pr_review_passes_pin_and_posts_summary

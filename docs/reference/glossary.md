@@ -27,7 +27,8 @@ where the thing is that file or folder.
 - **Template:** the files in `plugin/template/` that the installer copies into a
   repository.
 - **Harness-owned file:** a template file the installer refreshes on every run. The
-  repository does not edit it. _Avoid:_ managed file (the installer's word for its list).
+  repository does not edit it. A header line marks it: a file without that line is the
+  project's own. _Avoid:_ managed file (the installer's word for its list).
 - **Project-owned file:** a template file the installer copies only when it is missing. The
   repository owns and edits it, so a later change to it reaches older installs only through
   an upgrade entry.

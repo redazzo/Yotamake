@@ -229,7 +229,7 @@ then the folder is deleted. Work from `docs.md`, row by row, not from memory or 
 - what must stay true after the work, however it is built → a requirement (the ledger's
   Requirements lines, and any lasting criterion in `spec.md`); the report asks for a yes to each;
 - what was built and why → a record in `docs/records/`, from the ledger's Record lines and
-  `log.md` (then run `node scripts/docs/generate-records-index.mjs`);
+  `log.md` (then its index, as `write-doc` says);
 - follow-ups and out-of-scope findings → `docs/backlog.md`, each with a trigger to act
   (the ledger's Backlog lines, and any finding no session fixed);
 - an architecturally significant decision → an ADR in `docs/decisions/` (the ledger's ADR
