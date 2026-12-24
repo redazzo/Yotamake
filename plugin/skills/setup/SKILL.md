@@ -20,8 +20,16 @@ bash "<this skill's directory>/../../install.sh" "$(git rev-parse --show-topleve
 
 If the repository already has its own version of a template file (most often a docs linter
 or records-index script), list the harness path in `.claude/yotamake/skip`, one per line,
-before running. The installer never writes a listed path, on this run or later ones. Then
-point `scripts/check` at the repository's own script.
+before running. The installer never writes a listed path, on this run or later ones. List
+both docs scripts, even when it has only one: the harness's linter needs its own generator.
+Then point `scripts/check` at the repository's own script.
+
+The installer also keeps, and names, a file it finds at a harness path that the harness did
+not write. Deal with each one it names:
+
+- `.githooks/pre-commit`: ask the user whether to add a `scripts/check --staged` call to it.
+- `scripts/docs/generate-records-index.mjs`: do as above, and delete the harness's linter if it
+  was added. The project's own linter alone needs nothing.
 
 For a small repository that does not want the docs system (ADRs, records, backlog), offer
 lite mode: add `--lite` to the command. It leaves out `docs/` and `scripts/docs/`, and
@@ -38,7 +46,8 @@ Before running it on a repository already set up, note the version in
 step 2 needs the old one.
 
 Report what it printed: files copied, harness files refreshed, project files kept. Do not
-re-run with `--force` unless the user asks; it overwrites project-owned files.
+re-run with `--force` unless the user asks: it overwrites every project file, `CLAUDE.md` too. To
+swap one file for the harness's, delete it and re-run.
 
 ## 2. Fill in the facts
 

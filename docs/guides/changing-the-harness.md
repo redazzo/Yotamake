@@ -1,16 +1,16 @@
 ---
 kind: guide
 status: current
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Changing the harness
 
-Four rules for keeping this repository in step when you change the plugin's template, a
-working-folder template, a `CLAUDE.md` section name, or a pointer between skills. `CLAUDE.md`
-points here. `scripts/check` enforces all four, so a miss shows up as a `FAIL` line. The other rules for
-changing the plugin (tests, version bump, release, site pages) stay in `CLAUDE.md`, because
-most plugin branches need them.
+Five rules for keeping this repository in step when you change the plugin's template, a
+harness-owned file's header, a working-folder template, a `CLAUDE.md` section name, or a
+pointer between skills. `CLAUDE.md` points here. `scripts/check` enforces all five, so a miss
+shows up as a `FAIL` line. The other rules for changing the plugin (tests, version bump,
+release, site pages) stay in `CLAUDE.md`, because most plugin branches need them.
 
 ## Project-owned template files
 
@@ -22,6 +22,13 @@ missing.
 When you change a project-owned file, add an entry to `plugin/reference/upgrades.md`: how to
 check it is applied, and how to apply it. Older installs get the change from there.
 `scripts/check` (`upgrades`) fails when the entry is missing.
+
+## Header lines of harness-owned files
+
+The installer knows a harness-owned file by a header line (`harness_wrote` in `install.sh`).
+Never reword that line, and give each new file one. Without it, copies are taken for the
+project's own and never refreshed. `scripts/check` (`install`) holds a frozen copy of each
+line, so add a new file's line to `old_headers_still_refreshed` in `scripts/test-install.sh`.
 
 ## Working-folder templates
 

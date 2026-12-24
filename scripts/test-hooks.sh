@@ -540,7 +540,7 @@ cg_expect 0 'git commit -m x'
 
 # --- set-hooks-path.sh: the template's SessionStart hook (ADR-0004) -------------
 shp="$hooks/../template/.claude/yotamake/set-hooks-path.sh"
-# hp_case <name> <want: set|unset|keep> <want output: notice|none> [setup commands...]
+# hp_case <name> <want: set|unset|keep> <want output: notice[ text]|none> [setup commands...]
 # Runs the hook in a fresh repository with .githooks/pre-commit, after the setup.
 hp_case() {
     local name=$1 want=$2 say=$3 r out status value; shift 3
@@ -556,8 +556,8 @@ hp_case() {
         unset) [[ -z "$value" ]] || ok=0 ;;
         keep) [[ "$value" == mine ]] || ok=0 ;;
     esac
-    if [[ $say == notice ]]; then
-        [[ $(wc -l <<<"$out") -eq 1 ]] && grep -q '"systemMessage".*git config --unset core.hooksPath' <<<"$out" || ok=0
+    if [[ $say == notice* ]]; then
+        [[ $(wc -l <<<"$out") -eq 1 && "$out" == *"${say#notice}"* ]] && grep -q '"systemMessage".*git config --unset core.hooksPath' <<<"$out" || ok=0
     else
         [[ -z "$out" ]] || ok=0
     fi
@@ -565,7 +565,14 @@ hp_case() {
 }
 export GIT_CONFIG_GLOBAL=$tmp/gitconfig GIT_CONFIG_NOSYSTEM=1
 : > "$GIT_CONFIG_GLOBAL"
-hp_case "sets it in a clean clone" set notice
+hp_case "sets it in a clean clone" set 'notice run scripts/check --staged.' 'echo scripts/check > .githooks/pre-commit'
+hp_case "does not claim the checks run from the project's own hook" set "notice run the project's own .githooks/pre-commit."
+hp_case "does not take a script with a longer name for the checks" set "notice run the project's own .githooks/pre-commit." \
+    'echo scripts/check-format.sh > .githooks/pre-commit'
+hp_case "does not take a comment for a call" set "notice run the project's own .githooks/pre-commit." \
+    'echo "  # was scripts/check --staged" > .githooks/pre-commit'
+hp_case "sees a quoted call" set 'notice run scripts/check --staged.' \
+    "echo 'exec \"\$root/scripts/check\" --staged' > .githooks/pre-commit"
 hp_case "leaves a local value" keep none 'git config core.hooksPath mine'
 hp_case "leaves a global value" keep none 'git config --global core.hooksPath mine'
 git config --global --unset core.hooksPath

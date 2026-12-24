@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [rule-enforcers]
 ---
 
@@ -74,6 +74,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 |---|---|
 | `main-branch` in `project.conf` matches the Main branch line | Check (`project conf`) |
 | A project-owned template change, a section rename, a pointer to another skill's step: [changing-the-harness.md](../guides/changing-the-harness.md) | Check (`upgrades`, `sections`, `step refs`) |
+| A harness-owned file keeps its header line, and a new one gets one | Check (`install`): the lines are frozen in `test-install.sh` |
 | A branch that changes something a site page sums up updates that page | Nothing. `scripts/check` names the pages to read |
 | The plugin and the marketplace pass `claude plugin validate --strict` | Check (`validate`) |
 | A new or changed rule, or `steps.json` step, updates its row in this table | Nothing |

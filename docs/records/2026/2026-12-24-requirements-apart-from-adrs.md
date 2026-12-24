@@ -64,8 +64,7 @@ Those marked "assumed" took the recommended answer under autopilot.
 
 ## What is left
 
-- The installer replaces a project's own files, which breaks R10 —
-  [backlog entry](../../backlog.md#the-installer-replaces-a-projects-own-files)
+- The installer replaces a project's own files, which breaks R10. Fixed right after, in 0.48.1.
 - Two gaps in the pull request review script (R6, R7) —
   [backlog entry](../../backlog.md#two-gaps-in-the-pull-request-review-script)
 - No eval case for a requirement conflict, or for a missing Migrations section (R3) —

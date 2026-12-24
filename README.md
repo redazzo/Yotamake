@@ -39,13 +39,15 @@ teammates who open the repo in Claude Code are prompted to install it.
 The installer points git at `.githooks/` (`core.hooksPath`). It leaves that setting alone when
 the repo already uses another hook tool (a `.pre-commit-config.yaml`, a lefthook config, or a
 hook in `.git/hooks/`), because git would stop running that tool's hooks. It then prints the
-lines that call `.githooks/pre-commit` from the other tool. The same tests run at the start of
+lines that run the checks from the other tool. The same tests run at the start of
 every Claude Code session, from a `SessionStart` hook in the repo's `.claude/settings.json`
 (ADR-0004), so a fresh clone gets the setting too.
 
 If the repo already has its own version of a template file, such as a docs linter, list the
 harness path in `.claude/yotamake/skip` (one per line). The installer never writes a listed
 path, and adds no `allow` rule or hook entry for a listed script the repo does not have.
+Even unlisted, a file at a harness path that the harness did not write is kept and named. To
+use the harness's instead, delete it and re-run (`--force` resets every project file).
 To turn off the `SessionStart` hook that sets `core.hooksPath`, list
 `.claude/yotamake/set-hooks-path.sh` there and delete the file. The same goes for
 `.claude/yotamake/session-context.sh`, the second `SessionStart` hook: at the start of each
@@ -68,8 +70,9 @@ the repo's own copy when there is one. Then restart Claude Code or run `/reload-
 
 Re-run `/yotamake:setup` (or `install.sh`) in a repo to refresh its harness-owned
 scripts; it never overwrites the files that belong to the project. It also regenerates
-`docs/records/README.md` when it is stale. That file is generated, not written by hand, and
-a refreshed generator could otherwise leave the docs check failing.
+`docs/records/README.md` when it is stale. That file is generated, and
+a refreshed generator could otherwise leave the docs check failing. An index you wrote yourself
+is left alone.
 
 When a new version needs something added to those files, such as a new line in `CLAUDE.md`,
 `plugin/reference/upgrades.md` says what and how to check for it. The installer records the

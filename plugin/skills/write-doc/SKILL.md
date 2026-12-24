@@ -71,7 +71,8 @@ passes the test becomes a requirement.
 
 **Record.** Date it when the work started. Use a directory with a `README.md` when the work
 spans several documents. `status: current` while open, `historical` when complete. Then run
-`node scripts/docs/generate-records-index.mjs`. Never edit `docs/records/README.md` by hand.
+`node scripts/docs/generate-records-index.mjs`. Never edit `docs/records/README.md` by hand,
+unless the generator says it is the project's own: then link the record from it.
 
 **Decision (ADR).** Offer one only when all three hold:
 
