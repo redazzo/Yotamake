@@ -6,8 +6,7 @@ status: current
 
 # ADR-0019: Lasting requirements have a reference doc of their own, apart from the ADRs
 
-- **Status:** Proposed (2026-12-24). The user accepts or drops it after a trial in this
-  repository.
+- **Status:** Accepted (2026-12-24), after a trial in this repository.
 - **Date:** 2026-12-24
 - **Work record:** none yet
 
