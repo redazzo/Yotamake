@@ -7,7 +7,7 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.49.0 — 2026-12-25
 
 - An autopilot run no longer stops at the first question. Claude decides what it can, and lists
   each decision in the report with what it costs if wrong. A session that needs you is parked,
