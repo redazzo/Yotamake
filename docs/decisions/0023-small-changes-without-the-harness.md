@@ -69,7 +69,8 @@ cheap, accepting that a wrong judgment reaches a commit without a review.
 - **Positive:** a small change costs one check and a short report. `git log --grep 'no harness'`
   lists every one.
 - **Negative / accepted trade-offs:**
-  - Claude judges the size, and nothing checks that judgment.
+  - Claude judges the size, and nothing checks that judgment. Nor does the gate see whether the
+    commit holds other, unreviewed work: the skill says not to start over it, and to stage by name.
   - A project's `CLAUDE.md` is its own file, so an older install gets the option by an upgrade.
   - This is ADR-0015's third amendment, after ADR-0021 and ADR-0022, where the
     [rule](./README.md#supersede-or-amend) asks for a new ADR that restates it. The two details do not

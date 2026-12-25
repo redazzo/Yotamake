@@ -20,10 +20,12 @@ All of these must hold. When unsure, use `simple-session`.
   behaviour where **Checks** says `Test-first: yes`. Other logic may be small.
 - It goes against nothing in `CLAUDE.md`, **Architecture**, that you know of.
 - No autopilot run is under way, and the change is not part of a multi-session effort.
+- A session has left no uncommitted work here, and no file this change touches has other uncommitted
+  edits (`git status --short`). The commit's trailer would take that work past its review.
 
 **When the user asks for it** ("without the harness"), do it even if a point above fails, and name
-that point in the line below. Never during an autopilot run, or for the checks, hooks or rules:
-those run as a session. Without that request, use this skill only if `CLAUDE.md`, "How to work
+that point in the line below. Never during an autopilot run, over uncommitted work as in the last
+point, or for the checks, hooks or rules: those run as a session. Without that request, use this skill only if `CLAUDE.md`, "How to work
 here", lets you.
 
 ## Do it
@@ -40,8 +42,8 @@ here", lets you.
 5. **Report in a few lines:** what changed, and that the check passed. Skip `/simplify`,
    `/code-review`, the design read, the evaluator and the pull request review.
 6. **Commit only when the user asked for it or says yes,** also at `Autonomy: pr`. Ask once for all
-   that is left: the commit and, where the project uses them, the push and the pull request. End
-   the message with this trailer line, which the commit gate needs and which keeps the reason:
+   that is left: the commit and, where the project uses them, the push and the pull request. Stage
+   the files of this change by name, never `git add -A` or `commit -a`. End the message with this trailer line, which the commit gate needs and which keeps the reason:
 
    ```
    Review-skipped: no harness, <reason>
@@ -56,7 +58,8 @@ Protected files stay protected.
 ## It covers one request
 
 Calling this skill lets you edit on the main branch until the user's next message, and commit there
-until the one after, so that they can say yes. If a hook still refuses, call it again. For another
+until the one after, so that they can say yes. If their yes to the commit comes later than that, call it again; never
+after a no. For another
 small change after that, judge again and call it again. If the user says "use the harness", run
 `simple-session` on what is there: on the main branch, first move the uncommitted work to a
 branch with `git switch -c`.

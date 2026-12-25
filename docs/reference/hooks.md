@@ -311,7 +311,9 @@ guard was tested with made-up hook input; ADR-0022 lists what was probed in Clau
 
 Nothing checks that a change made without the harness is small: Claude judges it. The user's prompt
 ends the exception only in the worktree the conversation is in, so one sent after Claude moved to
-another worktree leaves it open in the first.
+another worktree leaves it open in the first. The `no harness` line waives the review for the whole
+commit, so only the skill's text keeps other work out of it. A commit logs no event, so HEAD moving
+away and back is seen only when something was logged in between; the second prompt ends it anyway.
 
 The run log holds only what Claude Code reports to hooks. An agent that ends any other way
 leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that
