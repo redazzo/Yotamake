@@ -154,23 +154,6 @@ task needs it, so a small fix costs little. Here every code change pays for the 
 session. This is the main cost of the harness's strength (enforcement), so measure it before
 cutting anything.
 
-## A live autopilot run with the run rule
-
-**Priority: Medium** · **Category:** Hooks · **Status:** Waiting ·
-**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first autopilot
-run in a conversation that has the plugin with ADR-0021 loaded.
-
-The run rule was tested with made-up hook input, and its parts with probes in headless runs. No
-real run has used it, or `autopilot.md` as rewritten for it. In that first run, look at the
-`Stop` hook's message and whether Claude goes on, a parked session and its stash, the checkpoint
-commits, `git reset --soft` and the review after it, and a resume after `/clear`. An interactive
-conversation and automatic compaction were not probed at all.
-
-A single session at `Autonomy: pr` ran live on 2026-12-25
-([record](./records/2026/2026-12-25-one-approval-to-a-pull-request.md)). Not tried yet: a whole effort
-at `pr`, the push guard's answers in an interactive conversation, the stop before the push after a
-failed evaluation, and a final review the session chose to run.
-
 ## Run `toki check` once the work is complete
 
 **Priority: Medium** · **Category:** Skills · **Status:** Ready ·
@@ -197,6 +180,18 @@ To settle in the design step:
 - **How the plugin names it.** The plugin has to work for any project (Boundaries), so this is an
   optional tool that a skill looks for, not a requirement. A project fact that names a duplicate
   checker is the other way.
+
+## A live autopilot run with the run rule
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first autopilot
+run that parks a session partway, is cut off, or fails an evaluation.
+
+A single session and a small autopilot effort ran live at `Autonomy: pr` on 2026-12-25, headless
+([record](./records/2026/2026-12-25-one-approval-to-a-pull-request.md)). Not tried live: a session
+parked with work in a stash, a resume after `/clear` or automatic compaction, the stop before the push
+after a failed evaluation, a final review the session chose to run, and the push guard's prompts in an
+interactive conversation. In the first run that meets one of these, look at what Claude does.
 
 ## Gaps left in the git and protected-paths guards
 

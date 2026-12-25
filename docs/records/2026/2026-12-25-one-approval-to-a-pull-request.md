@@ -96,7 +96,7 @@ assumed, and the user has yet to confirm them.
 | A11 | At `ask`, the prompts are as before | `scripts/test-install.sh` |
 | A12 | The guard works without the plugin, and asks when its script is missing | `scripts/test-install.sh`, and the probes |
 | A13 | A fact that differs from its `CLAUDE.md` line is reported | `scripts/test-consistency.sh` here. `doctor`'s side is text, not run |
-| A14 | At `pr`, an effort reaches a reviewed pull request with no question in between | In part: the live run, for a single session. Not for a whole effort |
+| A14 | At `pr`, an effort reaches a reviewed pull request with no question in between | The two live runs below: a single session, and a small effort on autopilot |
 
 ## Not checked
 
@@ -110,9 +110,9 @@ assumed, and the user has yet to confirm them.
 
 ## What is left
 
-- A live run of a whole effort on autopilot —
-  [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule). The live run
-  of a single session is below
+- What the live runs did not reach —
+  [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule). The runs are
+  below
 - Gaps in the paid scripts:
   [the reviewer's `git` commands](../../backlog.md#the-reviewers-read-only-git-commands-can-still-write),
   [a review that cannot succeed](../../backlog.md#a-review-that-cannot-succeed-is-run-again),
@@ -122,7 +122,7 @@ assumed, and the user has yet to confirm them.
 - [Eval cases](../../backlog.md#eval-cases-for-autonomy-pr-and-the-evaluator), and
   [macOS](../../backlog.md#try-the-scripts-on-macos)
 
-## The live run, and this repository's switch
+## The live runs, and this repository's switch
 
 S11b ran one live single session at `Autonomy: pr`, on a private scratch repository with a small
 command-line tool: headless, in auto mode, with this branch's plugin (0.50.0). It built on
@@ -143,11 +143,23 @@ request named an approved spec with three criteria.
 - **One slip:** it reviewed first and evaluated after, and said so in its report. The order was only in
   `autonomy-pr.md`. `simple-session`, "Review", now gives it too.
 
-This checks A14 for a single session; the
-[backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule) lists what is still untried. The scratch folder was not a trusted
+The scratch folder was not a trusted
 workspace, so Claude Code left out the project's `allow` rules; its hooks and `ask` rules worked.
 
-After it, this repository switched to `Autonomy: pr`, pull requests, and `claude-fable-5-2, high` for
+**A small effort on autopilot** followed, on the same repository and models, with 0.50.1. It had three
+sessions of about 40 lines, one of them with a question that nobody may assume. The user approved the
+plan and was away. The pull request review was off, since the first run had tried it.
+
+- The session with the question was parked, with the question and a recommendation, and the other two
+  ran. Each left one checkpoint, and none was pushed.
+- The evaluator passed the two criteria of the finished sessions, and was not asked the third. Then
+  the checkpoints were undone, the whole effort was reviewed once, and it landed as one commit and a
+  bump, in a pull request. The parked question came first in the report.
+- No question, no denied call, and `main` did not move. **Cost:** $1.83, of which $0.51 the evaluator.
+- Claude never ended a turn with a session ready, so the run rule had nothing to do. A probe made it
+  happen ($0.08): the hook sent Claude back, named the session, and let the turn end after `stop`.
+
+After the first run, this repository switched to `Autonomy: pr`, pull requests, and `claude-fable-5-2, high` for
 the evaluator and the review. A GitHub rule on `main` now requires a pull request, with no approvals
 needed, and refuses force pushes.
 
