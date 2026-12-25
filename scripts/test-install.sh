@@ -144,7 +144,7 @@ settings_merge_adds_ask_rules() {
         if (!p.allow.includes("Bash(git branch:*)")) process.exit(1);'
 }
 
-# A refresh moves git commit from ask to allow in an older settings file (ADR-0013), and
+# A refresh moves git commit from ask to allow in an older settings file (ADR-0022), and
 # leaves the other ask rules and the repository's own rules alone.
 settings_merge_drops_commit_ask() {
     cd "$full"

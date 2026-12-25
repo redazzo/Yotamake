@@ -157,7 +157,7 @@ done < <(find "$src" -type f -print0 | sort -z)
 # Merge settings.json: add the harness's entries, keep everything else. An allow rule
 # or hook entry that names a script the repository opted out of, and does not have, is
 # left out. A hook entry is added once per event, known by the scripts it runs. Two rules can
-# leave the ask list: Bash(git commit:*), which older versions put there (ADR-0013), and
+# leave the ask list: Bash(git commit:*), which older versions put there (ADR-0022), and
 # Bash(git push:*) at Autonomy: pr, only when the push guard that takes its place is the
 # harness's own copy and its hook is in the settings (ADR-0022, item 10).
 mkdir -p "$target/.claude"

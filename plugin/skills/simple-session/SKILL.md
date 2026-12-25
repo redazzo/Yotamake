@@ -190,6 +190,9 @@ branch, say so and show the line, rather than fixing it in this branch.
 
 ## 6. Review
 
+At `Autonomy: pr`, with a spec and the evaluator on, evaluate first (`autonomy-pr.md`, "A single
+session").
+
 The review runs once per session, here, on the whole branch diff once the checks pass; never
 after each edit. Fixing its findings does not start another review; do step 3 for each fix. If the
 user asks for more changes after the report, run the full review once more, on what changed since:

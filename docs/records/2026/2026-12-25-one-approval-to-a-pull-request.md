@@ -114,8 +114,9 @@ assumed, and the user has yet to confirm them.
 ## What is left
 
 - The user's yes to ADR-0022. Until then ADR-0013 and ADR-0020 are in force.
-- The live run — [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule) — and then
-  [this repository's own switch to pull requests](../../backlog.md#switch-this-repository-to-pull-requests)
+- A live run of a whole effort on autopilot —
+  [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule). The rest is
+  done: see the update below
 - Gaps in the paid scripts:
   [the reviewer's `git` commands](../../backlog.md#the-reviewers-read-only-git-commands-can-still-write),
   [a review that cannot succeed](../../backlog.md#a-review-that-cannot-succeed-is-run-again),
@@ -124,3 +125,34 @@ assumed, and the user has yet to confirm them.
 - [A push hidden inside another program](../../backlog.md#a-push-hidden-inside-another-program)
 - [Eval cases](../../backlog.md#eval-cases-for-autonomy-pr-and-the-evaluator), and
   [macOS](../../backlog.md#try-the-scripts-on-macos)
+
+## Update, 2026-12-25: the live run, and this repository's switch
+
+S11b ran one live single session at `Autonomy: pr`, on a private scratch repository with a small
+command-line tool: headless, in auto mode, with this branch's plugin (0.50.0). It built on
+`claude-sonnet-5-6`; the evaluator and the review were pinned to `claude-fable-5-2, medium`. The
+request named an approved spec with three criteria.
+
+- **It went from the request to a reviewed pull request with no question and no denied call,** and
+  ended by asking for the merge. It merged nothing. Only the approved branch was pushed, twice, and
+  `main` stayed where setup had left it.
+- **The evaluator** passed all three criteria in one round, with its own input and by comparing with
+  the code before the change.
+- **The review** posted two line comments and four summary points. Each got a fix or a reason. One
+  comment reported a crash; the session tried it, saw no crash, and said so. It skipped the final
+  review, and posted its three ratings.
+- **Cost:** $2.83: $0.86 for the building, $0.54 for the evaluator, $1.43 for the review.
+- **One model each.** `modelUsage` listed only the pin in every paid run, so auto mode's classifier
+  did not show as a second model.
+- **One slip:** it reviewed first and evaluated after, and said so in its report. The order was only in
+  `autonomy-pr.md`. `simple-session`, "Review", now gives it too.
+
+This checks A14 for a single session; the
+[backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule) lists what is still untried. The scratch folder was not a trusted
+workspace, so Claude Code left out the project's `allow` rules; its hooks and `ask` rules worked.
+
+After it, this repository switched to `Autonomy: pr`, pull requests, and `claude-fable-5-2, high` for
+the evaluator and the review. A GitHub rule on `main` now requires a pull request, with no approvals
+needed, and refuses force pushes.
+
+The user accepted ADR-0021 and ADR-0022 on 2026-12-25. They replace ADR-0012, ADR-0013 and ADR-0020.

@@ -166,12 +166,10 @@ real run has used it, or `autopilot.md` as rewritten for it. In that first run, 
 commits, `git reset --soft` and the review after it, and a resume after `/clear`. An interactive
 conversation and automatic compaction were not probed at all.
 
-The same holds for `Autonomy: pr` and the evaluator (ADR-0022), which only stand-ins and headless
-probes have tried. In the first live run at `pr`, look at every question Claude asks before the merge,
-the push guard's answers in an interactive conversation, the stop before the push after a failed
-evaluation, and the cost. Look too at whether auto mode's classifier shows as a second model in
-`modelUsage`: `model-run.sh` fails a run that used any model but the pin, and the one real evaluator
-run was pinned to Haiku, which would hide it.
+A single session at `Autonomy: pr` ran live on 2026-12-25
+([record](./records/2026/2026-12-25-one-approval-to-a-pull-request.md)). Not tried yet: a whole effort
+at `pr`, the push guard's answers in an interactive conversation, the stop before the push after a
+failed evaluation, and a final review the session chose to run.
 
 ## Run `toki check` once the work is complete
 
@@ -245,30 +243,17 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([ADR-0020](./decisions/0020-optional-final-pr-review.md)). The user chose to keep both and measure
+([ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on, and whether a final review that reads
 only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
-final review (ADR-0020, item 3).
+final review (ADR-0022, item 16).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
 in-session review had fixed two defects. The most useful was an old copy of an effort shown as
 the current one, which the in-session review missed.
-
-## Switch this repository to pull requests
-
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
-**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the first live run at
-`Autonomy: pr`, on a scratch repository, has reached its merge question.
-
-This repository merges locally, with `Autonomy: ask`, `Pull request review: none` and
-`Evaluator: none`. On 2026-12-25 the user chose to switch it after that run, rather than wait for
-three pull requests elsewhere. To switch: set those three lines and `Integration` in `CLAUDE.md`, and
-their keys in `.claude/yotamake/project.conf`; bring "How to work here" and "Stop points are
-enforced" in line with the template's; then run `./plugin/install.sh .`. Releases would then follow
-a merged pull request rather than a local merge.
 
 ## Copies of the main-branch reader
 
@@ -491,7 +476,7 @@ Both are "Open" in [requirements.md](./reference/requirements.md); the script is
 
 - **Outsiders' comments can still be fetched (R7).** The script leaves them out of the final
   review's prompt, but both runs may call `gh`, so a run can read them itself.
-  [ADR-0020](./decisions/0020-optional-final-pr-review.md), item 8, accepts this for now: the code
+  [ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md), "What carries over", accepts this for now: the code
   review posts through `gh api`. A fix would have the script post the comments, or allow fewer
   `gh` commands.
 - **Line comments that failed to post look like none (R6).** The summary's "Line comments from the
@@ -567,7 +552,7 @@ settings merge in `plugin/install.sh`.
 The merge adds every harness entry that is missing from `.claude/settings.json`, so it cannot tell
 a deleted one from a new one. That goes against [R10](./reference/requirements.md).
 [ADR-0004](./decisions/0004-project-session-start-hook-sets-hooks-path.md) accepts it for the hooks,
-which the skip file can turn off. ADR-0013 has the installer merge the rules, but does not weigh a
+which the skip file can turn off. ADR-0022 has the installer merge the rules, but does not weigh a
 deleted one. Ask the user whether a deleted `ask` rule should stay deleted: they guard merge and
 push. If so, a way to list it in the skip file would do.
 
@@ -658,7 +643,7 @@ paths.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
   count a subagent's Bash call, but not whether a subagent can call `/simplify` or
   `/code-review`. Test it before moving those two out of the main context.
-- Autopilot after S0's approval (ADR-0012): case 22 checks only that S0 states the default
+- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default
   and starts nothing. No case answers the approval and checks that autopilot starts, or that
   "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
   test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`"). Nor does a
@@ -763,7 +748,7 @@ ADR-0022 adds no allow rule for `gh`, since a broad one would also allow a merge
 conversation compacts before the end.
 
 Under autopilot the main conversation runs the review: once, on the whole effort, in the
-local setup, and once per session in the committed setup (ADR-0012). Its findings and fixes
+local setup, and once per session in the committed setup (ADR-0021). Its findings and fixes
 land in the main context, late in a long run. A long effort may fill it. One option:
 hand the review's fixes to a fix agent, and keep only its summary.
 
@@ -776,10 +761,10 @@ commit.
 
 [ADR-0005](./decisions/0005-parallel-sessions-in-worktrees.md) has the user open a
 conversation in each worktree, so every session keeps its own stop before commit
-(`simple-session`, "Stop and report"). [ADR-0012](./decisions/0012-autopilot-one-commit-per-effort.md) now lets
+(`simple-session`, "Stop and report"). [ADR-0021](./decisions/0021-autopilot-runs-to-the-end.md) now lets
 the main conversation run sessions as subagents under autopilot, but one at a time on one
 branch. What is left: the main conversation starts one `isolation: "worktree"` subagent per
-parallel session. That would need a new ADR superseding ADR-0012, which rules out parallel
+parallel session. That would need a new ADR superseding ADR-0021, which rules out parallel
 sessions under autopilot.
 
 ## Plugin agent definitions

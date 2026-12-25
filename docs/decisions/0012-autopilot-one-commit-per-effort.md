@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-11-20
-status: current
+status: superseded
 ---
 
 # ADR-0012: Autopilot runs an approved effort in subagents, and commits and reviews it once
 
-- **Status:** Accepted (2026-11-20), amended 2026-11-20
+- **Status:** Superseded by [ADR-0021](./0021-autopilot-runs-to-the-end.md) (2026-12-25). Was Accepted (2026-11-20), amended 2026-11-20
 - **Date:** 2026-11-20
 - **Work record:** none yet
 - **Supersedes:** [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) (with its three

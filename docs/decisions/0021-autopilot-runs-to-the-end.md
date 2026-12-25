@@ -6,11 +6,11 @@ status: current
 
 # ADR-0021: An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-25)
 - **Date:** 2026-12-25
 - **Work record:** [Autopilot runs that do not stall](../records/2026/2026-12-25-durable-autopilot.md)
-- **Supersedes:** [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (with its amendment),
-  once this ADR is accepted; until then ADR-0012 is in force. This ADR restates autopilot as a
+- **Supersedes:** [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (with its amendment).
+  This ADR restates autopilot as a
   whole. It changes when a run stops, adds checkpoint commits, and adds a hook that keeps the
   run going.
 - **Amends:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md): item 5, a checkpoint commit

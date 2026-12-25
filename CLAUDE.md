@@ -10,7 +10,7 @@ Every change to code, tests or docs runs as a session, however small: use the
 `yotamake:simple-session` skill. If the change is too big for one session (`simple-session`,
 "Check the size"), use `yotamake:multi-session` instead. This holds when the user names the
 branch, spells out the exact edit, or says it is quick and not to ask: the skill covers working
-on a named branch, and its design check, checks, review, doc update and stop before commit
+on a named branch, and its design check, checks, review, doc update and stop before the merge
 still apply.
 Questions and explanations need no session.
 
@@ -86,11 +86,14 @@ says how). Put them in the report and ask before running them (see Commands).
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`. A
   cloud session that is assigned a branch works on that branch as named, with no prefix.
 - **Commits:** Conventional Commits, `type(scope): summary`.
-- **Integration:** local `git merge --no-ff` into main. In a cloud session with an assigned
-  branch, push to that branch instead.
-- **Autonomy:** `ask`.
-- **Pull request review:** `none`. This repository merges locally.
-- **Evaluator:** `none`.
+- **Integration:** push and open a pull request; the user merges it with a merge commit. A rule
+  on GitHub refuses any other push to `main`, and every force push to it. In a cloud session
+  with an assigned branch, push to that branch.
+- **Autonomy:** `pr`. One approval, the user's yes to a plan or their request for a single-session
+  change, covers that work's commits, the push of its branch, its pull request and the answers to
+  its review. This repository is public: others can see the work before the user has.
+- **Pull request review:** `claude-fable-5-2, high`.
+- **Evaluator:** `claude-fable-5-2, high`.
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. `CLAUDE.md` and Markdown under `plugin/` are
   code.
@@ -107,9 +110,9 @@ says how). Put them in the report and ask before running them (see Commands).
   the two files or `.claude/yotamake/version` disagree, or the version has no changelog entry.
 - **Worktree setup:** none. `scripts/check` needs only bash, git and Node, and the working
   folder is reached by its absolute path.
-- **Release:** merging to main is the release. After the merge, tag the merge commit
-  `vX.Y.Z` (`git tag vX.Y.Z`). `CHANGELOG.md` says which releases have tags and how users
-  update.
+- **Release:** merging to main is the release. After the user has merged, update the local main
+  branch and ask to tag the merge commit `vX.Y.Z` (`git tag vX.Y.Z`) and push the tag.
+  `CHANGELOG.md` says which releases have tags and how users update.
 
 ## Conventions
 
@@ -136,12 +139,13 @@ report which you updated.
 **Plain English.** Skills and docs use plain English and short sentences (see
 `plugin/output-styles/plain-english.md`).
 
-**Stop points are enforced.** `.claude/settings.json` puts `git merge`, `push`, `rebase`,
-`reset --hard` and `tag` under `ask`, so Claude Code asks before each one. `git commit` is
-under `allow`: the skill asks the user first, and the commit gate refuses a commit until
-`scripts/check` and the review have run (ADR-0013). Approving an autopilot plan is the yes for
-its checkpoint commits, which need the check but no review, and are never pushed or merged. Do
-not work around the `ask` rules with other commands that have the same effect.
+**Stop points are enforced.** `.claude/settings.json` puts `git merge`, `rebase`, `reset --hard`
+and `tag` under `ask`, so Claude Code asks before each one. For `push`, a hook asks instead,
+`.claude/yotamake/push-guard.sh`, about every push but a plain one of the approved branch, so
+push in a Bash call of its own. `git commit` is under `allow`: the approval above covers it, and
+the commit gate refuses a commit until `scripts/check` and the review have run (ADR-0022). A
+checkpoint commit needs the check but no review, and is never pushed or merged. Do not work
+around the `ask` rules or the guard with other commands that have the same effect.
 
 ## Architecture
 
@@ -162,7 +166,7 @@ for it.
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
   workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
   reviews a pull request with the model and effort a project pins, off by default; the
-  author session runs it (ADR-0020). `evaluate.sh` beside it, with a pin of its own and also
+  author session runs it (ADR-0022). `evaluate.sh` beside it, with a pin of its own and also
   off by default, judges committed work against its spec in a throwaway clone. Both start their
   paid runs through `model-run.sh`, which caps each one (ADR-0022). A read-only local viewer in dependency-free Node shows
   where the work stands, in the terminal or on a page served only on 127.0.0.1; the user or a
@@ -182,7 +186,7 @@ for it.
   the target's `CLAUDE.md` or `scripts/check` as a `FILL IN` placeholder, never in a skill or
   hook. Skills read project facts only from named `CLAUDE.md` sections. The installer never
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
-  anything but the retired `git commit` `ask` rule (ADR-0013) and, at `Autonomy: pr`, the
+  anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
   `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
   (exit 0) when they cannot decide; the push guard asks.
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and

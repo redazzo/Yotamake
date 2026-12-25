@@ -20,6 +20,7 @@ The enforcers, strongest first:
 - **Permission:** the `ask` list in `.claude/settings.json`, so a person approves the command.
 - **Check:** `scripts/check` fails. The name in brackets is the check's name in its output,
   or the rule name `scripts/consistency.mjs` prints.
+- **GitHub:** a rule in the repository's settings refuses it on the server, whoever pushes.
 - **Review:** a reviewer reads the diff (`simple-session`, "Review"). A judgment, not a
   guarantee.
 - **Nothing:** only the text.
@@ -42,6 +43,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Every change to code, tests or docs runs as a session | Nothing. `session-context.sh` restates it at session start. The rows below cover its checks and review |
 | No edits while the main branch is checked out | Hook: `pre-edit-main-branch.sh` |
 | No commits on the main branch | Hook: `pre-bash-git.sh` |
+| `main` changes only by a pull request, and is never force-pushed | GitHub: the "Protect main" ruleset of this repository, with no exceptions and no approvals needed. At `Autonomy: pr`, Hook: `push-guard.sh` asks first |
 | Leave the files in `.claude/yotamake/protected-paths.conf` alone | Hook: `pre-edit-protect.sh` |
 | Branch names use one of the prefixes | Nothing |
 | A change fits in one session (about 400 lines or 15 files) | Nothing. `simple-session`, "Check the size", is a judgment. Under local autopilot, `autopilot.md` sets when size splits a session |
@@ -63,7 +65,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Never skip the git hook with `--no-verify` | Hook: `pre-bash-git.sh` |
 | Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission. At `Autonomy: pr`, for a push, Hook: `push-guard.sh` asks about any but a plain one of an approved branch, and about `gh pr merge` (ADR-0022) |
 | At `Autonomy: pr`, an approval is recorded only after the user's yes | Nothing. `push-guard.sh approve` refuses only the main branch, a branch that does not exist, and a project at `ask` |
-| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints, and at `Autonomy: pr` one approval is the yes for the work's commits | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0013) |
+| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints, and at `Autonomy: pr` one approval is the yes for the work's commits | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0022) |
 | The installer removes nothing from `.claude/settings.json` but the retired `git commit` `ask` rule and, at `Autonomy: pr` with the push guard in place, the `git push` one | Check (`install`) |
 | A hook, installer or status view change adds a case to `scripts/test-hooks.sh`, `scripts/test-install.sh` or `scripts/test-status.sh` | Nothing. `scripts/check` runs the tests but does not see a missing case |
 | Ask before running the eval cases | Nothing. `scripts/check` notes which cases cover the change |

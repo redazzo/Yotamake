@@ -165,12 +165,12 @@ about to be `git add`ed is seen), and a commit message with a `Review-skipped: <
 trailer line. The gate accepts any reason; the refusal names four:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
 after the review, `pr-review` for a commit that answers a finding of the pull request
-review ([ADR-0020](../decisions/0020-optional-final-pr-review.md)), and `checkpoint` for a
+review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)), and `checkpoint` for a
 checkpoint, of an autopilot run or of a single session the evaluator tries. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
 finishes a merge is not gated, nor is `git merge`. When the evaluator cannot read its input,
 the log or git, the commit goes through, and nothing else asks: `git commit` is under
-`allow` ([ADR-0013](../decisions/0013-commit-gated-not-prompted.md)).
+`allow` ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)).
 
 ### Stop points: the ask rules
 
@@ -180,7 +180,7 @@ branch. The repo's settings also put `git merge`, `push`, `rebase`,
 `reset --hard` and `tag` under `ask`, so Claude Code asks every time, whatever a skill says (at `pr`, not for push: see below).
 Add your deploy command there too. `git commit` is under `allow`, so it does not prompt: the
 skill has already asked, and the commit gate above refuses a commit before the check and the
-review ([ADR-0013](../decisions/0013-commit-gated-not-prompted.md)). Older versions put it
+review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)). Older versions put it
 under `ask`; the installer removes that rule when it merges the settings. The only other rule it
 removes is the one for push, at `Autonomy: pr` ([the push guard](#the-push-guard)). To keep the prompt, put `Bash(git commit:*)` under `ask` in
 `.claude/settings.local.json` or your user settings. An `ask` rule wins over a matching `allow` rule, including
@@ -330,7 +330,7 @@ probes in ADR-0021 were run.
 | You want | Read |
 |---|---|
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
-| Why stop points are `ask` rules, and `git commit` is not | [ADR-0013](../decisions/0013-commit-gated-not-prompted.md) |
+| Why stop points are `ask` rules, and `git commit` is not | [ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md) |
 | Why a hook guards pushes at `Autonomy: pr` | [ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md) |
 | Why agent runs have a log of their own | [ADR-0016](../decisions/0016-agent-run-log.md) |
 | Why a run is kept going, and who owns it | [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md) |

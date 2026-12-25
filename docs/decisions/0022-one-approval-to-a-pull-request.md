@@ -6,12 +6,12 @@ status: current
 
 # ADR-0022: A project can let one approval reach a reviewed pull request, with a push guard and an independent evaluator
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-25)
 - **Date:** 2026-12-25
 - **Work record:** [One approval to a pull request](../records/2026/2026-12-25-one-approval-to-a-pull-request.md)
 - **Supersedes:** [ADR-0013](./0013-commit-gated-not-prompted.md) and
-  [ADR-0020](./0020-optional-final-pr-review.md), once this ADR is accepted; until then they are
-  in force. "What carries over" goes through their rules one by one. With `Autonomy: ask`, the
+  [ADR-0020](./0020-optional-final-pr-review.md).
+  "What carries over" goes through their rules one by one. With `Autonomy: ask`, the
   default, every one of them holds as before, but for a spend cap on the pull request review and
   a narrower tool list for its reviewer.
 - **Amends:** [ADR-0008](./0008-facts-hooks-read-in-project-conf.md): items 1 and 4, more keys

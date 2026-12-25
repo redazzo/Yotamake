@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-11-20
-status: current
+status: superseded
 ---
 
 # ADR-0013: `git commit` is gated by the hook, not prompted; other stop points keep their `ask` rules
 
-- **Status:** Accepted (2026-11-20)
+- **Status:** Superseded by [ADR-0022](./0022-one-approval-to-a-pull-request.md) (2026-12-25). Was Accepted (2026-11-20)
 - **Date:** 2026-11-20
 - **Work record:** none
 - **Supersedes:** [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md), which this ADR
