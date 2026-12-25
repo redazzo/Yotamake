@@ -527,6 +527,25 @@ be started in a sandbox that still lets a project's own setup run.
 prompt and auto mode's classifier keep the run from writing elsewhere on the disk (ADR-0022,
 Consequences). A sandbox that allows writes only in the clone and the tools' caches would enforce it.
 
+## Evaluator runs leave plugin entries behind
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the next change to
+`evaluate.sh`, or the leftover entries slow down or confuse `claude plugin list`.
+
+After three evaluator runs, `~/.claude/plugins/installed_plugins.json` had three project-scope entries
+for `yotamake@yotamake` whose folders, the runs' throwaway clones, were gone. Scratch folders set up
+with the harness had such entries too. The likely cause is `.claude/settings.json`: it enables the
+plugin, so Claude Code registers it for any folder it starts in. Nothing removes the entry when
+`evaluate.sh` deletes the clone. It looks harmless, but the list grows with each run. Claude Code
+writes it at startup, not the run's own commands, so the entry above, on what a run changes, does not
+cover it.
+
+First probe two things: whether a run can start without registering the plugin, and which of the
+plugin's hooks fire in the clone. The run has no Skill tool, but a hook such as `pre-edit-protect.sh`,
+which keeps secrets out of its context, should stay. `plugin/evals/_fixture/install-harness.sh` takes
+the plugin out of a fixture's settings; in the clone that same edit would leave the tree dirty.
+
 ## The evaluator with Git LFS, submodules or a partial clone
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
