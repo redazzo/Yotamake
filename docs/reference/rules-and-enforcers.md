@@ -97,7 +97,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Skills read project facts only from named `CLAUDE.md` sections | Check (`sections`) for the names. Review for the rest |
 | Hooks let the edit through (exit 0) when they cannot decide; the push guard asks | Review, and the cases in `scripts/test-hooks.sh` |
 | The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0017) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`. Review (the design read) that no hook starts it |
-| Only `bash`, `git` and Node 18+; no npm dependencies | Nothing. Check (`syntax`) only sees that files parse |
+| Only `bash`, `git` and Node 18+; no npm dependencies. The paid review scripts and toki are extras nothing requires | Nothing. Check (`syntax`) only sees that files parse |
 | Every paid run a harness script starts has a spend cap, and one that hits it fails (ADR-0022) | Check (`install`), for `pr-review.sh` and `evaluate.sh`. Review that a new script starts its runs through `model-run.sh` |
 | The evaluator changes nothing in the user's tree, branch, stash or gate log, and only a complete verdict counts (ADR-0022) | Check (`install`), with a stand-in for `claude`. Nothing stops a real run from changing files outside its clone but its instructions and auto mode |
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |

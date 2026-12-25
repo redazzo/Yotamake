@@ -123,8 +123,8 @@ pull request, branch `<branch>`". Record the approval once the mother branch is 
 **During the run,** follow `autopilot.md`. In the committed setup, the approval is the yes for each
 session's push. Open no draft pull request early.
 
-**The end of the run.** Do "The end" of `autopilot.md` up to and including the review. Then, unless
-something above stops the work, do not write the report or ask its question yet:
+**The end of the run.** Do "The end" of `autopilot.md` up to and including the duplicate
+check. Then, unless something above stops the work, do not write the report or ask its question yet:
 
 1. **Write the pull request's text** (below) in a file outside the repository, while the folder is
    there to read.

@@ -141,8 +141,8 @@ integrate. If a merge has happened anyway, the review runs again after it.
 > If the working tree already holds part of S<N>'s work, carry on from it. Add this session's
 > rows to `docs.md`, as the `multi-session` skill's "Rules for every session" says. Every answer
 > in `decisions.md` counts, `assumed` ones too. Do not switch branches, commit, push, merge,
-> stash, run `/simplify` or `/code-review`, or start agents of your own. Do not edit `plan.md`,
-> `decisions.md` or `log.md`.
+> stash, run `/simplify`, `/code-review` or `toki check`, or start agents of your own. Do not
+> edit `plan.md`, `decisions.md` or `log.md`.
 >
 > Where a step or skill says to ask the user, decide instead: take the recommendation, or the
 > best choice you can defend from the spec, the plan and the findings. Report each decision with
@@ -247,10 +247,15 @@ When no session is ready:
    whole effort. Fix what it finds and run `scripts/check` again. Add what it found, fixed and
    left to `log.md`. A design conflict you cannot fix goes at the top of the report, as part of
    the question.
-5. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
+5. **Check for duplicates (both setups).** If `command -v toki` prints a path, follow
+   `duplicate-check.md`, beside this file, on the whole effort. Local: start it in the background
+   during the review, once `/simplify`'s fixes are in. Write the result in `log.md`. Committed: wait
+   for the result, then run `scripts/check`, commit the folder's update alone, with
+   `Review-skipped: trivial`, and push, before you go on.
+6. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
    `templates/` into the folder, fill it in, show it, and notify the user. Parked sessions come
    first: what each waits for, and which sessions wait for it.
-6. **One question.** End the report with it: commit the effort and merge the mother branch into
+7. **One question.** End the report with it: commit the effort and merge the mother branch into
    the main branch, or, if the `Integration` line says pull requests or the environment assigns
    the branch, commit, push it and open a pull request. Change nothing before the answer.
 
@@ -316,6 +321,7 @@ Then go on from where the run was:
 ## Turning it off partway
 
 Run `stop "user turned it off"`. `multi-session`, "Autopilot", says what to write in the folder.
-Local only: the work so far is in checkpoints, which must not stay. Do **Undo the checkpoints**
-and **Review** in "The end" on it, report, and commit it after the user's yes, as one session. Then run `stop "landed"`.
+Local only: the work so far is in checkpoints, which must not stay. Do **Undo the checkpoints**,
+**Review** and **Check for duplicates** in "The end" on it, report, and commit it after the user's
+yes, as one session. Then run `stop "landed"`.
 Then ask whether the next sessions build on that branch or it is merged first.

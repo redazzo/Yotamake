@@ -189,6 +189,7 @@ plugin/
   reference/pr-review.md           simple-session: answer the pull request review, then the merge
   reference/missing-setup.md       simple-session: no gate, no Architecture, or a review tool missing
   reference/resolving-duplicates.md  simple-session, multi-session: size and shape the fix for code in two places
+  reference/duplicate-check.md     simple-session, multi-session: run toki on the complete work, if installed
   install.sh                       installs template/ into a repo
   template/                        the per-repo files
   evals/                           the eval suite (see below)
@@ -313,7 +314,9 @@ Trivial branches skip it (every changed line a comment or a prose typo). Docs-on
 get a fit read instead, which moves detail that has outgrown a doc to its owner. The
 `Docs-only` line in `CLAUDE.md` says which files are docs; the top of `simple-session` has
 the default, says what counts as trivial, and says where findings the branch does not fix
-go. When the `Integration` line in `CLAUDE.md` says the project works
+go. If [toki](https://github.com/redazzo/toki) is installed, it also looks once for new code that
+copies old code, and reports only
+([`duplicate-check.md`](./plugin/reference/duplicate-check.md)). When the `Integration` line in `CLAUDE.md` says the project works
 through pull requests, the session ends by pushing and opening one instead of merging
 locally. When the `Pull request review` line names a model and an effort as well (it says
 `none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which

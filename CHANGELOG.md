@@ -8,6 +8,13 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- **A duplicate check with toki, if you have it.** When [toki](https://github.com/redazzo/toki) is
+  installed, Claude runs `toki check` once on the complete work: in a single session's review, or at
+  the end of a multi-session effort. It lists what it finds in the report and changes nothing for a
+  finding without your yes. Without toki, nothing changes.
+
 ## 0.51.0 — 2026-12-25
 
 - **Small changes without the harness.** For a change of a few lines that is easy to undo and touches

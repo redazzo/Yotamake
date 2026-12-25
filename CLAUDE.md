@@ -218,9 +218,10 @@ for it.
   the project facts hooks read are in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0008).
   Skills name the `CLAUDE.md` sections they read in bold and say what to do when one is
   missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
-- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. The one
-  exception is opt-in: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
-  needs `claude`, where a project runs them.
+- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Two
+  exceptions, neither required: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
+  needs `claude`, where a project runs them; and a skill may use toki when it finds it installed
+  (`duplicate-check.md`), and works the same without it.
   Every paid run a harness script starts has a spend cap. Runs on Linux
   and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
   passes for the plugin and the marketplace.
