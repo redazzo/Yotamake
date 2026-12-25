@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.52.0 — 2026-12-25
 
 - **A duplicate check with toki, if you have it.** When [toki](https://github.com/redazzo/toki) is
   installed, Claude runs `toki check` once on the complete work: in a single session's review, or at
