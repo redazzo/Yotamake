@@ -191,7 +191,7 @@ for it.
   out, and owns no rules).
 - **Boundaries:** the plugin stays generic: anything specific to one stack or project goes in
   the target's `CLAUDE.md` or `scripts/check` as a `FILL IN` placeholder, never in a skill or
-  hook. Skills read project facts only from named `CLAUDE.md` sections. The installer never
+  hook (toki is the exception, see **Constraints**: no project has to name it). Skills read project facts only from named `CLAUDE.md` sections. The installer never
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
   anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
   `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through

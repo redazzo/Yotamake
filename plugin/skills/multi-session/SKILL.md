@@ -248,7 +248,7 @@ The `write-doc` skill has the format for each. A repository with no `docs/README
 install) has none of these: move what lasts into CLAUDE.md or `README.md` (a requirement into
 CLAUDE.md's `## Requirements` list), and list follow-ups for the user in the close-out entry.
 
-If `command -v toki` prints a path, check the whole effort for duplicates, as
+When a line starting `Duplicate check:` is in your context, check the whole effort for duplicates, as
 `<this skill's directory>/../../reference/duplicate-check.md` says. Under autopilot, leave that to
 "The end" of `autopilot.md`.
 

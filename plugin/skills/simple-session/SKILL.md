@@ -230,9 +230,9 @@ Otherwise review the branch's diff against the main branch in three parts:
 3. **Bugs.** Run the built-in `/code-review` skill at low effort. Fix each finding that is a
    real defect in this branch's change.
 
-Outside a `multi-session` effort, once part 1's fixes are in, run `command -v toki`. If it prints
-a path, read `<this skill's directory>/../../reference/duplicate-check.md` and follow it beside
-parts 2 and 3.
+When a line starting `Duplicate check:` is in your context, and this is not a session of a
+`multi-session` effort, read `<this skill's directory>/../../reference/duplicate-check.md` once
+part 1's fixes are in, and follow it beside parts 2 and 3.
 
 If any part changed a file, run `scripts/check` again.
 
@@ -255,7 +255,7 @@ sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell
 - the check results (one line each);
 - the review: which skills you ran, what they found and fixed; on a docs-only branch, what
   the fit read moved, or that nothing had outgrown its doc; or why it was skipped as trivial;
-- the duplicate check's result, if toki is installed;
+- the duplicate check's result, if there was one to run;
 - any side-fixes, each finding not acted on and where it went (a backlog entry, the ledger,
   or this report), and the findings you dropped as wrong, one line each;
 - the commit message you propose (Conventional Commits, `type(scope): summary`, ending with

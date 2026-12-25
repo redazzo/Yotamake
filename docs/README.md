@@ -57,6 +57,7 @@ Yotamake" section says how it is published and kept in step.
 | [reference/requirements.md](./reference/requirements.md) | What must stay true of the harness, however it is built: each requirement, the ADRs that serve it and what checks it |
 | [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates and the autopilot run rule decide, the push guard, and what gets past them; the run log of agent starts and stops |
 | [evaluate.md](../plugin/reference/evaluate.md) | The evaluator: when it runs, its exit codes, the rounds, and what a result means |
+| [duplicate-check.md](../plugin/reference/duplicate-check.md) | The duplicate check with toki: when it runs, when to ask first, and what the harness adds to toki's own rules |
 | [reference/status-view.md](./reference/status-view.md) | The status view: the command, the live page, the status model, what each state means, and its gaps |
 | [reference/rules-and-enforcers.md](./reference/rules-and-enforcers.md) | Each rule in `CLAUDE.md` and what enforces it |
 | [CHANGELOG.md](../CHANGELOG.md) | Release history: what changed in each version |

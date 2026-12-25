@@ -247,11 +247,12 @@ When no session is ready:
    whole effort. Fix what it finds and run `scripts/check` again. Add what it found, fixed and
    left to `log.md`. A design conflict you cannot fix goes at the top of the report, as part of
    the question.
-5. **Check for duplicates (both setups).** If `command -v toki` prints a path, follow
-   `duplicate-check.md`, beside this file, on the whole effort. Local: start it in the background
+5. **Check for duplicates (both setups).** When a line starting `Duplicate check:` is
+   in your context, follow `duplicate-check.md`, beside this file, on the whole effort. Local: start it in the background
    during the review, once `/simplify`'s fixes are in. Write the result in `log.md`. Committed: wait
    for the result, then run `scripts/check`, commit the folder's update alone, with
-   `Review-skipped: trivial`, and push, before you go on.
+   `Review-skipped: trivial`, before you go on. Push that commit only when the work has passed its
+   evaluation, if it had one, and nothing else stops it (`evaluate.md`, "What it means for the rest").
 6. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
    `templates/` into the folder, fill it in, show it, and notify the user. Parked sessions come
    first: what each waits for, and which sessions wait for it.

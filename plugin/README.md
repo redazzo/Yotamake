@@ -42,6 +42,7 @@ Hooks:
 - `record-event.sh`: logs review skill calls and user prompts for the step evaluator, and agent starts and stops.
 - `stop-check-ran.sh`: blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going.
 - `session-upgrades.sh`: at session start, tells Claude when the repo's harness is older than the plugin.
+- `session-tools.sh`: at session start, tells Claude when toki, an optional duplicate checker, is installed.
 - `lib.sh`: shared by the hooks: reads the hook input and project.conf, finds the gate files.
 <!-- /inventory -->
 

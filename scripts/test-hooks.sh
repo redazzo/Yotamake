@@ -1066,6 +1066,22 @@ lines=$(cd "$c/sub" && bash "$scx" | wc -l)
 ctx_has "says how many efforts it left out" '^  and 4 more$'
 session_start_basics "$scx"
 
+# --- session-tools.sh: one line when toki is installed ---
+st=$tmp/tools
+mkdir -p "$st/with" "$st/bin" "$st/plain" "$st/repo/scripts" && touch "$st/repo/scripts/check"
+printf '#!/bin/sh\n' > "$st/with/toki" && chmod +x "$st/with/toki"
+for t in bash cat git node; do ln -s "$(command -v "$t")" "$st/bin/$t"; done
+# st_check <want output> <name> <PATH> <project dir>
+st_check() {
+    local out status
+    out=$(PATH=$3 CLAUDE_PROJECT_DIR=$4 bash "$hooks/session-tools.sh" </dev/null 2>&1); status=$?
+    [[ $status -eq 0 && $out == "$1" ]] ||
+        { echo "FAIL session-tools.sh $2: status $status, output '$out'"; failed=1; }
+}
+st_check "Duplicate check: toki is installed." "speaks when toki is there" "$st/with:$st/bin" "$st/repo"
+st_check "" "is quiet without toki" "$st/bin" "$st/repo"
+st_check "" "is quiet in a project without the harness" "$st/with:$st/bin" "$st/plain"
+
 # --- session-upgrades.sh: one line when the repo's harness is older (ADR-0004) ---
 u=$tmp/upgrades
 git init -q "$u" && mkdir -p "$u/.claude/yotamake" "$u/sub"

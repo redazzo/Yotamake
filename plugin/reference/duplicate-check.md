@@ -1,9 +1,13 @@
 # The duplicate check (toki)
 
-Three places send you here, once they have seen that toki is installed: `simple-session`,
-"Review"; `multi-session`, "Closing out"; and `autopilot.md`, "The end".
+Three places send you here when a session-start hook (`session-tools.sh`) has said that toki is
+installed: `simple-session`, "Review"; `multi-session`, "Closing out"; and `autopilot.md`, "The end".
 [toki](https://github.com/redazzo/toki) is an optional tool that finds new code which copies or
 re-writes code already in the repository.
+
+What turns the check on is toki on this machine, not a setting in the project: it runs in every
+repository that has the harness, also one where nobody ran `toki setup`. When the project's
+`CLAUDE.md` or the user says not to run it, do not.
 
 ## When
 
@@ -23,10 +27,21 @@ an effort's sessions are already merged, it would not see them: run
 
 For a phase whose branch was cut from the phase before it, run `toki check --main <that branch>`.
 
+## First: does code leave the machine?
+
+A repository's `.toki/config.toml` can name a hosted embedding service. The check then sends code
+there, with a key from the user's environment, and costs money. So before the first check, run
+`toki status`, which calls no service. When it names a hosted service, do not run the check until the
+user has said yes to that service for this repository. An approval of the work is not that yes.
+Report the check as "not run", with the service, and ask; under autopilot, nobody may assume it.
+
+This holds whatever the project's own toki section says.
+
 ## How
 
-**The project's own rule wins.** With a `toki-check` skill or a toki section in `CLAUDE.md`, follow
-that, for when to run the check as well as how, and do not repeat it here on work it has covered.
+**The project's own rule wins.** With a `toki-check` skill or a toki section in `CLAUDE.md`
+(`## Duplicate check (toki)`), follow that, for when to run the check as well as how, and do not
+repeat it here on work it has covered.
 
 Otherwise run `toki instructions` and follow what it prints: how to run the check, and how to
 decide, record and report each finding. If that command fails, say so in the report and go on. Do

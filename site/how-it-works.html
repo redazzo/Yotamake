@@ -137,6 +137,7 @@
           <tr><td><code>record-event</code></td><td>Logs each <code>/simplify</code> and <code>/code-review</code> run, whether Claude calls it or you type it, and each prompt you send, for the step evaluator. It also logs when an agent starts and stops, in a log no gate reads.</td></tr>
           <tr><td><code>stop-check-ran</code></td><td>Blocks the end of a turn once when code changed and <code>scripts/check</code> has not passed since. The step evaluator decides, from the table in <code>steps.json</code>. A run in which no check ran does not count as a pass. A second stop goes through, so Claude can still stop to ask a question. Edits made by a subagent do not block it; the commit gate still counts them. It also sends Claude back to its own autopilot run while a session is ready, at most three times in a row with the plan unchanged.</td></tr>
           <tr><td><code>session-upgrades</code></td><td>At session start, says when the repository's harness is older than the plugin.</td></tr>
+          <tr><td><code>session-tools</code></td><td>At session start, says when toki, an optional duplicate checker, is installed.</td></tr>
         </tbody>
       </table>
     </div>

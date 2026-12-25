@@ -178,6 +178,18 @@ parked with work in a stash, a resume after `/clear` or automatic compaction, th
 after a failed evaluation, a final review the session chose to run, and the push guard's prompts in an
 interactive conversation. In the first run that meets one of these, look at what Claude does.
 
+## The duplicate check has not run in a live session
+
+**Priority: Low** · **Category:** Evals · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first session in a
+TypeScript or Python project with toki installed, or "Eval sandbox denies `git`" is closed.
+
+toki's commands were tried by hand, but no session has followed
+[`duplicate-check.md`](../plugin/reference/duplicate-check.md) from start to end, and no eval case covers
+it. In the first such session, look at what Claude does. An eval case could put a stand-in `toki` on the
+`PATH` and check that it runs once, that "not checked" is not reported as "none", that a hosted service is
+asked about first, and that no finding changes code without a yes.
+
 ## Gaps left in the git and protected-paths guards
 
 **Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
