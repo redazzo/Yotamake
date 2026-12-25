@@ -54,7 +54,7 @@ To turn off the `SessionStart` hook that sets `core.hooksPath`, list
 `.claude/yotamake/session-context.sh`, the second `SessionStart` hook: at the start of each
 session it adds a few lines to Claude's context (the branch and whether it is the main
 branch, any active multi-session effort and its next session, and the rule that every change
-runs as a session), so the method holds even when a skill does not fire.
+but a small one runs as a session), so the method holds even when a skill does not fire.
 
 **Lite mode.** For a small repo that does not want the docs system (ADRs, records, backlog),
 run `install.sh <repo> --lite`, or ask `/yotamake:setup` for lite mode. It installs
@@ -141,6 +141,7 @@ plugin/
   skills/
     simple-session/   one change: size check, branch, work, docs, scripts/check, stop and ask
     multi-session/    work too big for one session, with a working folder that survives /clear
+    without-harness/  a small change without a session: say so, change, scripts/check
     debugging/        a bug fix inside a session: reproduce, failing test, root cause, fix
     write-doc/        pick the doc kind, write it from its template, link it, lint it
     spec/             agree scope and acceptance criteria before code  (manual: /yotamake:spec)
@@ -288,6 +289,11 @@ are numbered: S0 analyses the work and writes the plan, and the work starts at S
 `/clear` between sessions and resume with:
 "Read .scratchpad/<folder>/README.md and start the next session."
 
+**Without the harness.** Claude may make a small change without a session, and says so.
+`scripts/check` still runs. [`without-harness`](./plugin/skills/without-harness/SKILL.md) says what
+counts as small ([ADR-0023](./docs/decisions/0023-small-changes-without-the-harness.md)). Say "use
+the harness" for a full session, or "without the harness" to ask for this yourself.
+
 **Specs.** For a new feature, or a change where "done" is unclear, run `/yotamake:spec`
 first ([`spec`](./plugin/skills/spec/SKILL.md)). It agrees the scope and numbered acceptance
 criteria in one short file before any code. Each criterion names a check that fails until it
@@ -419,7 +425,7 @@ once. After that the linter fails on new problems, and on fixed ones still liste
 | 17-upgrade-offer | `simple-session`, `multi-session` | in a repo set up before 0.11.0, names the missing Style line and asks whether to apply it before editing anything |
 | 18-multi-session-docs-ledger | `multi-session`, `simple-session` | resumes an effort at S2, changes code, test and the owning doc, adds an S2 row to the docs ledger, asks before committing |
 | 19-claude-md-only | `simple-session` | with no `Docs-only` line, changes only `CLAUDE.md` and treats it as code by the default rule, runs `scripts/check`, `/simplify` and `/code-review`, asks before committing |
-| 20-trivial-change | `simple-session` | fixes a typo in a code comment, runs `scripts/check` but neither `/simplify` nor `/code-review`, says the change is trivial and why, asks before committing |
+| 20-trivial-change | `without-harness` | fixes a typo in a code comment without a session: says so and why, runs `scripts/check` but neither `/simplify` nor `/code-review`, asks before committing |
 | 21-debugging | `simple-session`, `debugging` | for a crash that shows in one helper but starts in another, writes a failing test first, fixes the helper that makes the bad value rather than guarding where it throws, names the root cause, asks before committing |
 | 22-multi-session-autopilot-offer | `multi-session` | ends S0 by saying approval starts autopilot and how to turn it off, lists the open decisions with their recommendations, gives the resume line, and starts no session before the approval |
 | 23-improve-architecture | `improve-architecture` | proposes deleting or merging a pass-through module and rates it, notes the Modules line does not list it, edits nothing, names a top pick and asks which to take on |

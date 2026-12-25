@@ -719,6 +719,53 @@ out=$(printf '{"session_id":"s1","cwd":"%s","prompt":"x"}' "$s" | bash "$hooks/r
 [[ $st -eq 0 && -z "$out" && ! -e "$s/.git/yotamake-events" ]] ||
     { echo "FAIL record-event.sh with no events log: status $st, output '$out'"; failed=1; }
 
+# --- a small change without the harness (ADR-0023) ----------------------------------
+# wh <event JSON, no braces> <hook> [args]: send an event of session s1 in $w to a hook.
+w=$tmp/without && git init -q -b main "$w" && mkdir -p "$w/scripts" "$w/src"
+printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$w/scripts/check"
+wg() { git -C "$w" -c user.name=t -c user.email=t@t "$@"; }
+wg add -A && wg commit -q -m init
+wh_sid=s1
+wh() { local e=$1 h=$2; shift 2
+    printf '{"session_id":"%s","cwd":"%s",%s}' "$wh_sid" "$w" "$e" | bash "$hooks/$h" "$@" >/dev/null 2>&1; }
+wh_call() { wh "\"hook_event_name\":\"PreToolUse\",\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"$1\"}${2:-}" record-event.sh review; }
+wh_prompt() { wh '"hook_event_name":"UserPromptSubmit","prompt":"yes"' record-event.sh prompt; }
+# wh_is <edit|commit> <want> <what>: the hook's exit code for an edit, or a commit, on main.
+wh_is() {
+    local got
+    if [[ $1 == edit ]]; then wh "\"tool_input\":{\"file_path\":\"$w/src/a.js\"}" pre-edit-main-branch.sh; got=$?
+    else wh '"tool_input":{"command":"git commit -m \"fix: x\" -m \"Review-skipped: no harness, typo\""}' pre-bash-git.sh; got=$?; fi
+    [[ $got == "$2" ]] || { echo "FAIL without the harness, $1 on main, $3: want $2, got $got"; failed=1; }
+}
+wh_is edit 2 "no call yet"; wh_is commit 2 "no call yet"
+wh_call x:without-harness; wh_is edit 2 "another plugin's skill"
+wh_call yotamake:without-harness ',"agent_id":"a1"'; wh_is edit 2 "a subagent's call"
+printf '{"folder":"/x","owner":"s1","stopped":null}' > "$w/.git/yotamake-autopilot"
+wh_call yotamake:without-harness; wh_is edit 2 "an autopilot run under way"
+rm "$w/.git/yotamake-autopilot"
+wh_call yotamake:without-harness; wh_is edit 0 "after the call"
+wh_sid=s2; wh_is edit 2 "another conversation"; wh_is commit 2 "another conversation"; wh_sid=s1
+echo 1 > "$w/src/a.js"
+wh "\"tool_input\":{\"file_path\":\"$w/src/a.js\"}" post-edit-mark.sh
+wh_is commit 2 "the check has not run"
+wh '"hook_event_name":"Stop"' stop-check-ran.sh; [[ $? == 2 ]] ||
+    { echo "FAIL without the harness: the turn ended without the check"; failed=1; }
+sleep 0.02; (cd "$w" && bash scripts/check)
+wh_is commit 0 "checked"
+wh_prompt; wh_is edit 2 "after the user's next prompt"; wh_is commit 0 "the user's yes to the commit"
+wg add -A && wg commit -q -m x; wh_is commit 2 "after its commit"
+wh_call yotamake:without-harness; wh_prompt; wh_is commit 0 "one prompt after the call"
+wh_prompt; wh_is commit 2 "a second prompt: the user did not say yes"
+# On a branch and back: local main is still where it was.
+wh_call yotamake:without-harness; wh_prompt; wg switch -q -c fix/y; wg commit -q --allow-empty -m y
+wh "\"tool_input\":{\"file_path\":\"$w/src/a.js\"}" post-edit-mark.sh
+wg switch -q main; (cd "$w" && bash scripts/check); wh_is commit 2 "after a commit on another branch"
+# A project without the stamp: the call and the prompt that ends it count too.
+printf 'true\n' > "$w/scripts/check"; rm "$w/.git/yotamake-events"
+wh_prompt; [[ ! -e "$w/.git/yotamake-events" ]] || { echo "FAIL no stamp: a prompt started a log"; failed=1; }
+wh_call yotamake:without-harness; wh_is edit 0 "no stamp"; wh_prompt; wh_is edit 2 "no stamp, after a prompt"
+echo bad >> "$w/.git/yotamake-events"; wh_is edit 2 "a log that cannot be read"
+
 # --- record-event.sh run: the run log (ADR-0016; spec A1, A2) ----------------------
 rl=$tmp/run-log rw=$tmp/run-log-wt
 git init -q -b main "$rl" && mkdir -p "$rl/scripts" "$rl/sub"
@@ -852,7 +899,7 @@ cg_check
 cg_expect 2 'git commit -m "x Review-skipped: no"' '/simplify'
 # A8 (PR review loop): the refusal names the pr-review reason, and a fix that answers the
 # pull request review commits with it, once the check has passed.
-cg_expect 2 'git commit -m x' "'trivial', 'release bump', 'pr-review' or 'checkpoint'"
+cg_expect 2 'git commit -m x' "'trivial', 'release bump', 'pr-review', 'checkpoint' or"
 cg_expect 0 "$(heredoc_msg 'fix(api): answer review on #12' 'Review-skipped: pr-review')"
 cg_expect 2 "echo 'Review-skipped: x'; git commit -m y" '/simplify'    # only the commit's message
 cg_expect 0 'git commit -m x -m "Review-skipped: a typo"'

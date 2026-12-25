@@ -75,7 +75,7 @@ from guesses:
   what the repository shows; if it shows nothing, ask whether to delete those sections.
 - **`CLAUDE.md`, Autonomy** — ask which setting the user wants for the `Autonomy` line; `ask`
   unless they choose `pr`. Explain it like this: "With `ask`, Claude asks again before it commits,
-  pushes or merges. With `pr`, your yes to a plan, or your request for a small change, also covers
+  pushes or merges. With `pr`, your yes to a plan, or your request for a single-session change, also covers
   the commits, pushing that branch and opening its pull request; you still merge. A hook then asks
   about any other push, in place of the rule that asks about every one."
   - `pr` needs an `Integration` line that says to push and open a pull request. If the project

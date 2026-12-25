@@ -22,7 +22,8 @@ log (ADR-0015). The `Stop` hook also keeps an autopilot run going (ADR-0021). On
 (ADR-0016). Beside them, the repository's `.claude/settings.json` puts risky git commands
 under `ask` (not `git commit`, which the commit gate covers), and `.githooks/pre-commit` runs `scripts/check --staged`. At `Autonomy: pr` a project hook,
 the [push guard](#the-push-guard), takes the place of the `ask` rule for push. A hook that cannot
-decide lets the action through, except the push guard, which asks.
+decide lets the action through, except the push guard, which asks. One that cannot tell whether a
+small change goes without the harness keeps the main-branch rule.
 
 ```
   Edit / Write ──► post-edit-mark ──►  yotamake-events  ◄── record-event (reviews, prompts)
@@ -162,11 +163,12 @@ with `Review-skipped: checkpoint`.
 Two cases need the check but no review: a branch
 whose changes against the main branch are all docs (untracked files count, so a code file
 about to be `git add`ed is seen), and a commit message with a `Review-skipped: <reason>`
-trailer line. The gate accepts any reason; the refusal names four:
+trailer line. The gate accepts any reason; the refusal names five:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
 after the review, `pr-review` for a commit that answers a finding of the pull request
-review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)), and `checkpoint` for a
-checkpoint, of an autopilot run or of a single session the evaluator tries. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
+review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)), `checkpoint` for a
+checkpoint, of an autopilot run or of a single session the evaluator tries, and `no harness` for a
+small change made without the harness. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
 finishes a merge is not gated, nor is `git merge`. When the evaluator cannot read its input,
 the log or git, the commit goes through, and nothing else asks: `git commit` is under
@@ -239,6 +241,15 @@ multi-session `.scratchpad/` folder). A repository that works on main on purpose
 with an empty file at `.claude/yotamake/allow-edits-on-main`. The protected-paths list stops
 Claude creating it with Edit or Write; a person makes it.
 
+**A small change without the harness**
+([ADR-0023](../decisions/0023-small-changes-without-the-harness.md)) may be made on the main branch.
+When Claude calls the `without-harness` skill, `record-event.sh` logs a `without-harness` event in
+`yotamake-events`. The edit hook then lets that conversation edit there until the user's next prompt.
+The commit hook lets it commit there after that prompt too, since the prompt may be the user's yes,
+until HEAD moves or the user sends another. This works also where `scripts/check` writes no stamp. A subagent's call, and one in a worktree with an autopilot run under way, are not
+logged. When the log cannot be read, the edit is refused as usual. The Stop gate and the commit gate
+do not change.
+
 ### No reading secrets
 
 The same protected-paths hook also runs on Read, so a protected file such as `.env` or a key
@@ -298,6 +309,12 @@ Claude Code 2.1.314 on. A person who sets
 `disableAllHooks` in their own settings has no guard, and at `pr` no `ask` rule for push. The
 guard was tested with made-up hook input; ADR-0022 lists what was probed in Claude Code.
 
+Nothing checks that a change made without the harness is small: Claude judges it. The user's prompt
+ends the exception only in the worktree the conversation is in, so one sent after Claude moved to
+another worktree leaves it open in the first. The `no harness` line waives the review for the whole
+commit, so only the skill's text keeps other work out of it. A commit logs no event, so HEAD moving
+away and back is seen only when something was logged in between; the second prompt ends it anyway.
+
 The run log holds only what Claude Code reports to hooks. An agent that ends any other way
 leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that
 fails, and a session that crashes with agents running.
@@ -334,6 +351,7 @@ probes in ADR-0021 were run.
 | Why a hook guards pushes at `Autonomy: pr` | [ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md) |
 | Why agent runs have a log of their own | [ADR-0016](../decisions/0016-agent-run-log.md) |
 | Why a run is kept going, and who owns it | [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md) |
+| When a small change may go without a session | [ADR-0023](../decisions/0023-small-changes-without-the-harness.md) |
 | Why the gates read a step table | [ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) |
 | Why hooks read facts from `project.conf` | [ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md) |
 | How the hooks behave in worktrees | [ADR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |

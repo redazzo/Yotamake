@@ -45,8 +45,11 @@ where the thing is that file or folder.
 ## Working
 
 - **Session:** one change on one branch with one merge, small enough to review as one diff
-  and revert on its own, with its decisions settled first. Every change to code, tests or docs runs as one.
+  and revert on its own, with its decisions settled first. Every change to code, tests or docs runs as one, except a small change.
   `simple-session`, "Check the size", owns the rule. _Avoid:_ task, job.
+- **Small change:** a change of a few lines that Claude makes without a session, because one would
+  cost more than it protects. `scripts/check` still runs. The `without-harness` skill says what
+  counts. _Avoid:_ quick fix. Not a trivial branch, which is a session.
 - **Multi-session effort:** work too big for one session, run as numbered sessions that share
   a working folder. _Avoid:_ project, epic.
 - **S0, S1, …:** the numbered sessions of a multi-session effort. S0 analyses the work and

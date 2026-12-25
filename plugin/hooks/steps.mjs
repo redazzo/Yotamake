@@ -5,6 +5,9 @@
 //       Append one event to the events log of the worktree it belongs to.
 //   node steps.mjs record run
 //       Append an agent's start or stop to the repository's run log (ADR-0016).
+//   node steps.mjs without-harness edit|commit --tree <dir>
+//       Print "yes" when the conversation is making a small change without the harness there,
+//       so the main-branch hooks let that action through (ADR-0023), and nothing otherwise.
 //   node steps.mjs decide stop|commit [--tree <dir>] [--message <text> | --message-json <json>]
 //       Print one line per worktree with a missing step, "<tree>\t<step>,<step>", and
 //       nothing when the action may go ahead. stop looks in every worktree of the
@@ -18,21 +21,23 @@
 // yotamake-events in the worktree's git directory: one JSON line per event, in the order
 // written, each with the HEAD it saw. An edit event goes to the edited file's worktree; a
 // review or prompt event, which has no path, to the worktree of the hook's cwd. Only
-// repositories whose scripts/check writes the yotamake-check-passed stamp get events.
+// repositories whose scripts/check writes the yotamake-check-passed stamp get events, but for a
+// call of the without-harness skill and the prompts after it.
 //
 // The run log is yotamake-runs in the common git directory, which all worktrees share. No
 // decision reads it; the status view does. Format and rotation: docs/reference/hooks.md.
 // The status view (plugin/status/collect.mjs) imports the exports below, and only reads.
 //
 // It never blocks by itself and always exits 0. Any error (unreadable input, log or git)
-// prints nothing, which lets the action through: hooks let the action through when they
+// prints nothing, which lets the action through (for without-harness, it leaves the
+// main-branch rule in force): hooks let the action through when they
 // cannot decide (CLAUDE.md, Boundaries).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { sendBack } from './run-file.mjs';
+import { readRun, sendBack } from './run-file.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const LOG = 'yotamake-events';
@@ -285,8 +290,12 @@ export function record(kind, input) {
     // A Skill call made by Claude, or a command the user typed. Exact names only: a
     // plugin's x:simplify is another skill.
     const skill = input.tool_input?.skill ?? input.command_name;
-    if (typeof skill !== 'string' || !reviewSkills(loadTable()).has(skill)) return;
-    extra = { skill };
+    const table = loadTable();
+    if (table.withoutHarness.skills.includes(skill)) {
+      if (input.agent_id) return;
+      extra = { event: 'without-harness' };
+    } else if (typeof skill !== 'string' || !reviewSkills(table).has(skill)) return;
+    else extra = { skill };
   } else if (kind === 'prompt') {
     // A background agent finishing, or handing back its report, sends a prompt too; it is
     // not the user's. record-event.sh mirrors these prefixes.
@@ -295,10 +304,34 @@ export function record(kind, input) {
     extra = {};
   } else return;
   const tree = hookTree(input);
-  if (!tree || !usesStamp(tree)) return;
-  const gd = gitDir(tree);
+  const gd = tree && gitDir(tree);
   if (!gd) return;
+  // The main-branch rule holds without the stamp too, so a call of without-harness counts
+  // there, and so does the prompt that ends it.
+  const small = extra.event === 'without-harness';
+  if (!usesStamp(tree) && !small && !(kind === 'prompt' && isFile(path.join(gd, LOG)))) return;
+  if (small) {
+    // Not while an autopilot run is under way here (ADR-0023, item 4).
+    const run = readRun(gd);
+    if (run && !run.stopped) return;
+  }
   append(gd, { ...base, ...extra, head: headOf(tree) });
+}
+
+// withoutHarness(name, tree, session): true when this conversation's last call of the skill
+// still covers the action (edit or commit). steps.json says how many of the user's prompts end
+// it: the first for an edit, the second for a commit, since the first may be the yes to it.
+// Past a prompt, a commit is covered only while HEAD has not moved since the call.
+export function withoutHarness(name, tree, session) {
+  const gd = gitDir(tree);
+  const events = (gd && session && readEvents(gd)) || [];
+  const start = findLast(events, 0, events.length, (e) => e.event === 'without-harness' && e.session === session);
+  if (start < 0) return false;
+  const later = events.slice(start + 1);
+  const prompts = later.filter((e) => e.event === 'prompt' && e.session === session).length;
+  if (!(prompts < loadTable().withoutHarness.endsAtPrompt[name])) return false;
+  const head = events[start].head;
+  return prompts === 0 || (headOf(tree) === head && later.every((e) => e.head === head));
 }
 
 // readEvents(gd): the events in log order, or null when there is no log. Throws on a line
@@ -477,6 +510,9 @@ function main(argv) {
   const input = JSON.parse(fs.readFileSync(0, 'utf8')) || {};
   if (typeof input !== 'object') return;
   if (cmd === 'record') record(name, input);
+  else if (cmd === 'without-harness') {
+    if (withoutHarness(name, opts.tree, input.session_id)) process.stdout.write('yes\n');
+  }
   else if (cmd === 'decide') {
     let missing = [];
     try { missing = decide(name, input, opts); } catch {}

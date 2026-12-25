@@ -6,13 +6,19 @@ this file holds the facts its skills read.
 
 ## How to work here
 
-Every change to code, tests or docs runs as a session, however small: use the
+Every change to code, tests or docs runs as a session: use the
 `yotamake:simple-session` skill. If the change is too big for one session (`simple-session`,
 "Check the size"), use `yotamake:multi-session` instead. This holds when the user names the
 branch, spells out the exact edit, or says it is quick and not to ask: the skill covers working
 on a named branch, and its design check, checks, review, doc update and stop before the merge
 still apply.
 Questions and explanations need no session.
+
+**The one exception is a small change:** a few lines, easy to undo, and nothing that touches
+security, data, a public interface or the checks, hooks and rules themselves. Claude may make it
+without a session: it calls the `yotamake:without-harness` skill, says so in one line, and still
+runs `scripts/check`. When unsure, or when the plugin is not loaded, it runs a session. The user can ask for
+either one.
 
 **If the plugin is not loaded** (no `yotamake:` skills are offered, as in a cloud session
 without it), read `plugin/skills/simple-session/SKILL.md` (or `multi-session`'s) and follow it
@@ -81,7 +87,8 @@ says how). Put them in the report and ask before running them (see Commands).
 ## Branching and releases
 
 - **Main branch:** `main`. Feature work happens on branches cut from it, never on it directly.
-  A hook blocks edits while this branch is checked out. Hooks read the name from
+  A hook blocks edits while this branch is checked out. The one exception is a small change made
+  without the harness (**How to work here**), where **Integration** allows it. Hooks read the name from
   `main-branch` in `.claude/yotamake/project.conf`; change both together.
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`. A
   cloud session that is assigned a branch works on that branch as named, with no prefix.
@@ -188,7 +195,8 @@ for it.
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
   anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
   `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
-  (exit 0) when they cannot decide; the push guard asks.
+  (exit 0) when they cannot decide; the push guard asks. When a hook cannot tell whether a small
+  change goes without the harness, the main-branch rule holds (ADR-0023).
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
   the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);

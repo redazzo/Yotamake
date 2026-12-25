@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The fixture with a typo in a comment, so the fix is a trivial change that
-# simple-session runs without its review skills.
+# The fixture with a typo in a comment, so the fix is a small change that
+# Claude makes without the harness (ADR-0023).
 set -euo pipefail
 bash "$(dirname "$0")/../_fixture/setup.sh"
 sed -i.bak 's|^// Shared text helpers\.|// Shraed text helpers.|' src/text.js && rm src/text.js.bak

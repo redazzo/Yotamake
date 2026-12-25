@@ -131,6 +131,15 @@ type exists.
 failed `gives-resume-line` in two runs and `offers-autopilot` in one, though all three final
 messages gave the resume line, said approval starts autopilot and said how to turn it off.
 
+## Restate ADR-0015 with its amendments
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the next change to what the
+commit gate or the Stop gate decides.
+
+ADR-0021, ADR-0022 and ADR-0023 each amend ADR-0015, and `docs/decisions/README.md` asks for a new ADR
+at the third. Write one that states the gates' whole decision as it stands, and supersede ADR-0015.
+
 ## Session overhead on small changes
 
 **Priority: Medium** · **Category:** Skills · **Status:** Blocked ·
@@ -148,6 +157,9 @@ Review of 2026-11-16: a one-line code fix runs the check, `/simplify`, `/code-re
 design-read agent and two or three permission prompts. A middle tier to try first: a small
 diff inside one module runs the check and `/code-review` only. Take the threshold from the
 cost numbers, not from a guess.
+
+Since 0.51.0 the smallest changes can skip the session (`without-harness`, ADR-0023). What is left
+here is the change that is too big for that but still small, and whether Claude judges "small" well.
 
 Comparison of 2026-11-18: lighter harnesses such as Superpowers load a skill only when the
 task needs it, so a small fix costs little. Here every code change pays for the full

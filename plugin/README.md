@@ -18,6 +18,7 @@ Skills:
 <!-- inventory: plugin/skills/*/ names -->
 - `simple-session`: one change: size check, branch, work, docs, scripts/check, stop and ask.
 - `multi-session`: work too big for one session, with a working folder that survives /clear.
+- `without-harness`: a small change without a session: say so, change, scripts/check.
 - `debugging`: a bug fix inside a session: reproduce, failing test, root cause, fix.
 - `write-doc`: pick the doc kind, write it from its template, link it, lint it.
 - `spec`: agree scope and acceptance criteria before code (manual: `/yotamake:spec`).

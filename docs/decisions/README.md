@@ -60,6 +60,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0019](./0019-requirements-apart-from-decisions.md) | Lasting requirements have a reference doc of their own, apart from the ADRs | Accepted |
 | [0021](./0021-autopilot-runs-to-the-end.md) | An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready | Accepted |
 | [0022](./0022-one-approval-to-a-pull-request.md) | A project can let one approval reach a reviewed pull request, with a push guard and an independent evaluator | Accepted |
+| [0023](./0023-small-changes-without-the-harness.md) | Claude may make a small change without the harness, and says so | Accepted |
 
 ### Superseded and withdrawn
 

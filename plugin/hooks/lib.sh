@@ -99,5 +99,15 @@ guarded_main_branch() {
     return 1
 }
 
+# main_branch_blocks <edit|commit> <repo root> <hook input>: print the main branch when it blocks
+# the action, and succeed. It does not when Claude is making a small change without the harness
+# (ADR-0023). When steps.mjs cannot tell, it blocks. Needs $here, the hooks' directory.
+main_branch_blocks() {
+    local on
+    on=$(guarded_main_branch "$2") || return 1
+    [[ -z "$(node "$here/steps.mjs" without-harness "$1" --tree "$2" <<<"$3" 2>/dev/null)" ]] || return 1
+    printf '%s' "$on"
+}
+
 # MAIN_OPT_OUT: the sentence both main-branch hooks end their message with.
 MAIN_OPT_OUT="If this repository works on main on purpose, the user can create .claude/yotamake/allow-edits-on-main."
