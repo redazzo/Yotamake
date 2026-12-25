@@ -527,6 +527,19 @@ be started in a sandbox that still lets a project's own setup run.
 prompt and auto mode's classifier keep the run from writing elsewhere on the disk (ADR-0022,
 Consequences). A sandbox that allows writes only in the clone and the tools' caches would enforce it.
 
+## Evaluator runs leave plugin entries behind
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the next change to
+`evaluate.sh`, or the leftover entries slow down or confuse `claude plugin list`.
+
+After three evaluator runs, `~/.claude/plugins/installed_plugins.json` had three project-scope entries
+for `yotamake@yotamake` whose folders, the runs' throwaway clones, were gone. The likely cause is the
+clone's `.claude/settings.json`: it enables the plugin, so Claude Code installs it for that folder.
+Nothing removes the entry when `evaluate.sh` deletes the clone. It looks harmless, but the list grows
+with each run, and it is a change outside the clone. First probe whether the run can start without
+installing the plugin, which it does not use: its Skill tool is off.
+
 ## The evaluator with Git LFS, submodules or a partial clone
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
