@@ -73,6 +73,17 @@ from guesses:
   `Test-first` line in **Checks**, ask whether a change in behaviour should start with a
   failing test; `no` unless the user says yes. Fill in Migrations and Deploying only from
   what the repository shows; if it shows nothing, ask whether to delete those sections.
+- **`CLAUDE.md`, Autonomy** — ask which setting the user wants for the `Autonomy` line; `ask`
+  unless they choose `pr`. Explain it like this: "With `ask`, Claude asks again before it commits,
+  pushes or merges. With `pr`, your yes to a plan, or your request for a small change, also covers
+  the commits, pushing that branch and opening its pull request; you still merge. A hook then asks
+  about any other push, in place of the rule that asks about every one."
+  - `pr` needs an `Integration` line that says to push and open a pull request. If the project
+    merges locally, say so and keep `ask`, unless the user changes that line too.
+  - After you change the setting in `CLAUDE.md` and `project.conf`, run the installer of step 1
+    again: it adds or removes the `ask` rule for `git push`. Pass on what it says about that rule.
+  - At `pr`, suggest a GitHub rule on the main branch that requires a pull request and blocks force
+    pushes, because the hook stops mistakes, not bad faith. Do not check for one or set it up.
 - **`CLAUDE.md`, Architecture** — read the layout, the imports between top-level folders and
   any existing design docs or ADRs. Propose each line: **Style** (the style or styles the code
   follows and where, named from the "Signs in code" entries in
@@ -103,9 +114,11 @@ from guesses:
 - **`.claude/yotamake/project.conf`** — the facts the hooks read, copied from what you wrote
   in `CLAUDE.md`: `main-branch` is the `Main branch` name, and the `docs` lines are the globs
   of the `Docs-only` line (one per line; a glob with no `/` matches only root files; a `!`
-  line is an exception), and `pr-review-model` and `pr-review-effort` are the model and
-  effort of the `Pull request review` line (`pr-review-model none` when it says `none`).
-  Keep that line `none` unless the user asks for pull request reviews: each costs money.
+  line is an exception), `autonomy` is the value of the `Autonomy` line, and `pr-review-model` and `pr-review-effort` are the model and
+  effort of the `Pull request review` line (`pr-review-model none` when it says `none`), and
+  `pr-review-budget` its cap, if it names one. `evaluator-model`, `evaluator-effort` and
+  `evaluator-budget` copy the `Evaluator` line the same way.
+  Keep the review and evaluator lines `none` unless the user asks for these runs: each costs money.
   `CLAUDE.md` stays the source: when the two differ, change the conf.
 
 Leave a placeholder in place, and list it in the report, wherever the repository does not
@@ -114,4 +127,5 @@ answer the question.
 ## 3. Report
 
 List what was installed, what you filled in, and what is still `FILL IN`. Propose a commit
-message, then ask before committing.
+message, then ask before committing, at `Autonomy: pr` too: setup is not a session, so no earlier
+approval covers it.

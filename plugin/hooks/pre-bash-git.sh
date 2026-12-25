@@ -200,7 +200,7 @@ while IFS=$'\t' read -r dir sub skip msg; do
         echo "- scripts/check has not passed since the last edit: run it from $root and fix what fails." >&2 ;;
     esac
     [[ $missing == check ]] ||
-        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump', 'pr-review' or 'checkpoint'. 'checkpoint' is only for saving a finished session of a local autopilot run." >&2
+        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump', 'pr-review' or 'checkpoint'. 'checkpoint' is only for saving a finished session of a local autopilot run, or work the evaluator tries before the review." >&2
     exit 2
 done <<<"$calls"
 exit 0

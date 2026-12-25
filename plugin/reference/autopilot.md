@@ -8,6 +8,10 @@ A session that needs the user is parked, and the run goes on with the others. Wh
 is ready, it writes one report and asks one question: commit and merge, or push and open a
 pull request. ADR-0021 has the reasons.
 
+This file is written for `Autonomy: ask`. When the `Autonomy` line in CLAUDE.md, **Branching and
+releases**, says `pr`, also read `autonomy-pr.md`, beside this file, before you start, resume or
+end a run: "An effort" there changes what the approval covers and how the run ends.
+
 Each session still does the `simple-session` work and checks. What goes is the stop, the report
 and the `/clear` between sessions. Commits and the review depend on the setup:
 
@@ -230,18 +234,23 @@ When no session is ready:
    sessions, it covers the finished ones only: rows and criteria of the others stay open. If
    both attempts fail, set its changes aside as "Set its changes aside" says, go on, and say
    in the report what is not closed out and where its changes are.
-2. **Undo the checkpoints (local only).** Write the last checkpoint's hash in `log.md` as
+2. **Evaluate.** Follow `evaluate.md`, beside this file, when the project has the evaluator on and
+   the effort has a `spec.md`. A round of fixes is one more checkpoint, with the summary
+   `<type>(<scope>): save evaluation fixes of <effort-slug>`; committed: one more commit, reviewed
+   and pushed like a session's. After the third round, fix nothing more. In the committed setup,
+   the last round's results in `log.md` are committed before you go on.
+3. **Undo the checkpoints (local only).** Write the last checkpoint's hash in `log.md` as
    `Last checkpoint <hash>`, so nothing is lost if the run is cut off here. Then run
    `git reset --soft <started from>`, with the commit `show` gives (with no run file, `log.md`'s). The whole
    effort is uncommitted again, which the review needs.
-3. **Review (local only).** Run the review as `simple-session`, "Review", says, once, on the
+4. **Review (local only).** Run the review as `simple-session`, "Review", says, once, on the
    whole effort. Fix what it finds and run `scripts/check` again. Add what it found, fixed and
    left to `log.md`. A design conflict you cannot fix goes at the top of the report, as part of
    the question.
-4. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
+5. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
    `templates/` into the folder, fill it in, show it, and notify the user. Parked sessions come
    first: what each waits for, and which sessions wait for it.
-5. **One question.** End the report with it: commit the effort and merge the mother branch into
+6. **One question.** End the report with it: commit the effort and merge the mother branch into
    the main branch, or, if the `Integration` line says pull requests or the environment assigns
    the branch, commit, push it and open a pull request. Change nothing before the answer.
 
@@ -298,6 +307,7 @@ Then go on from where the run was:
   on from it.
 - **`log.md` has a `Last checkpoint` after its last `Run started from`:** the end had begun. Go
   on there, from the step the log and `git log` show.
+- **`log.md` has the close-out entry but no `Last checkpoint`:** go on at **Evaluate** in "The end".
 - **Finished sessions with no checkpoint** (local; an effort an older plugin started, or whose
   log has no `Run started from`): their work is uncommitted. If no session is `in progress`, run
   `scripts/check` and save it all as one checkpoint. If one is, let it finish, and the

@@ -15,7 +15,8 @@ The enforcers, strongest first:
 
 - **Hook:** a plugin hook in `plugin/hooks/` blocks the action as it happens. How each one
   works, and what gets past them (edits made from the shell), is in
-  [hooks.md](./hooks.md).
+  [hooks.md](./hooks.md). One hook is the project's, not the plugin's, and asks instead of
+  blocking: the push guard, `.claude/yotamake/push-guard.sh`.
 - **Permission:** the `ask` list in `.claude/settings.json`, so a person approves the command.
 - **Check:** `scripts/check` fails. The name in brackets is the check's name in its output,
   or the rule name `scripts/consistency.mjs` prints.
@@ -54,13 +55,16 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | An autopilot run goes on while a session is ready (ADR-0021) | Hook: `stop-check-ran.sh`, for the conversation that owns the run, at most three times in a row with `plan.md` unchanged |
 | A session gets two attempts under autopilot | `autopilot.mjs attempt` refuses a third. Nothing makes Claude count one |
 | Under autopilot, a session that needs the user is parked, and only four things stop the run (ADR-0021) | Nothing. `autopilot.md` lists both |
-| A checkpoint is never pushed or merged | Permission, for the push and the merge. Nothing sees that a commit is a checkpoint |
+| The evaluator, when it is on, runs before the review; work it has not passed is not pushed without the user's yes (ADR-0022) | `evaluate.sh` refuses a fourth round for a spec on one branch. Nothing for the rest: `evaluate.md` and `autonomy-pr.md` say it |
+| At `Autonomy: pr`, one repeat of a failed pull request review, and the final review skipped only by the criteria | `pr-review.sh` refuses a second first or final review, and a fourth start for one pull request without `--again`. Nothing for the rest: that `--again` follows the user's yes, or how the final review is decided |
+| A checkpoint is never pushed or merged | Permission, for the push and the merge; it does not see that a commit is a checkpoint. At `Autonomy: pr`, Hook: `push-guard.sh` asks about a push that would send one |
 | `scripts/check` passes before a commit | Hook: `pre-bash-git.sh` (the commit gate). The git pre-commit hook also runs `scripts/check --staged` |
 | Both review skills run before a commit | Hook: `pre-bash-git.sh` (the commit gate), except on a docs-only branch or with a `Review-skipped:` trailer. Squashed autopilot checkpoints still need them |
 | Never skip the git hook with `--no-verify` | Hook: `pre-bash-git.sh` |
-| Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission |
-| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0013) |
-| The installer removes nothing from `.claude/settings.json` but the retired `git commit` `ask` rule | Check: `scripts/test-install.sh` |
+| Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission. At `Autonomy: pr`, for a push, Hook: `push-guard.sh` asks about any but a plain one of an approved branch, and about `gh pr merge` (ADR-0022) |
+| At `Autonomy: pr`, an approval is recorded only after the user's yes | Nothing. `push-guard.sh approve` refuses only the main branch, a branch that does not exist, and a project at `ask` |
+| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints, and at `Autonomy: pr` one approval is the yes for the work's commits | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0013) |
+| The installer removes nothing from `.claude/settings.json` but the retired `git commit` `ask` rule and, at `Autonomy: pr` with the push guard in place, the `git push` one | Check (`install`) |
 | A hook, installer or status view change adds a case to `scripts/test-hooks.sh`, `scripts/test-install.sh` or `scripts/test-status.sh` | Nothing. `scripts/check` runs the tests but does not see a missing case |
 | Ask before running the eval cases | Nothing. `scripts/check` notes which cases cover the change |
 
@@ -76,7 +80,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 | Rule | Enforcer |
 |---|---|
-| `main-branch` in `project.conf` matches the Main branch line | Check (`project conf`) |
+| Every key in `project.conf` matches its `CLAUDE.md` line | Check (`project conf`), here and in the template; its cases are in `scripts/test-consistency.sh`. In other projects, `/yotamake:doctor` when someone runs it |
 | A project-owned template change, a section rename, a pointer to another skill's step: [changing-the-harness.md](../guides/changing-the-harness.md) | Check (`upgrades`, `sections`, `step refs`) |
 | A harness-owned file keeps its header line, and a new one gets one | Check (`install`): the lines are frozen in `test-install.sh` |
 | A branch that changes something a site page sums up updates that page | Nothing. `scripts/check` names the pages to read |
@@ -89,9 +93,11 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 |---|---|
 | The plugin stays generic: nothing specific to one stack or project | Review (the design read) |
 | Skills read project facts only from named `CLAUDE.md` sections | Check (`sections`) for the names. Review for the rest |
-| Hooks let the edit through (exit 0) when they cannot decide | Review, and the cases in `scripts/test-hooks.sh` |
+| Hooks let the edit through (exit 0) when they cannot decide; the push guard asks | Review, and the cases in `scripts/test-hooks.sh` |
 | The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0017) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`. Review (the design read) that no hook starts it |
 | Only `bash`, `git` and Node 18+; no npm dependencies | Nothing. Check (`syntax`) only sees that files parse |
+| Every paid run a harness script starts has a spend cap, and one that hits it fails (ADR-0022) | Check (`install`), for `pr-review.sh` and `evaluate.sh`. Review that a new script starts its runs through `model-run.sh` |
+| The evaluator changes nothing in the user's tree, branch, stash or gate log, and only a complete verdict counts (ADR-0022) | Check (`install`), with a stand-in for `claude`. Nothing stops a real run from changing files outside its clone but its instructions and auto mode |
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |
 | Look in Shared code before writing new code | Review (`/simplify` and the design read) |
 | A change that crosses a Boundary or goes against an ADR stops and asks | Review (the design read), after the change is made |

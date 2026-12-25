@@ -15,9 +15,14 @@ can `/clear` between them.
 Each session follows the `simple-session` skill for branching, checks, review, reporting and
 integration. This skill adds the working folder and the order of sessions.
 
-Before starting or resuming an effort, check for harness upgrades once per conversation, as
-in `simple-session`, "Harness upgrades". An upgrade applied then gets its own branch and
-merge, outside the effort's sessions and its `plan.md`.
+Before starting or resuming an effort, check for harness upgrades once per conversation, as in
+`simple-session`, "Harness upgrades". An upgrade applied then gets its own branch and merge, outside
+the effort's sessions and its `plan.md`.
+
+This skill is written for `Autonomy: ask`. When the `Autonomy` line in CLAUDE.md, **Branching and
+releases**, says `pr`, read `<this skill's directory>/../../reference/autonomy-pr.md` before you
+end S0 or resume an effort: "An effort" there changes S0's last message, when you ask before a
+commit or push, and the end.
 
 ## Where the folder lives, and how branches are used
 
@@ -119,17 +124,15 @@ session, offer to resume that effort instead of starting a new one.
    `<this skill's directory>/../../reference/architecture-styles.md`. Put the options and
    the recommendation in the Design section, and order the sessions as "Changing the style"
    says.
-4. Split the work into sessions in `plan.md`, below its S0 heading. Each is one branch and one
-   merge (on an assigned branch, one set of commits), sized by `simple-session`, "Check the
-   size", so a `/clear` never lands mid-change. A step that cannot be undone gets a session of
-   its own; a signal the plan already accounts for does not stop a session later. Give each an
-   `Estimate:` line (files and changed lines). Never split code from its own tests to get under
-   the limit; step 6 names a session that stays over it. Order them so each makes the next one
-   easier (bugs first, then deletions, then refactors, docs last so they describe the final
-   state). With a spec, each session names the criteria it delivers, and every criterion is in
-   some session. Give each session a `Needs:` line naming the sessions it depends on
-   (`Needs: S1, S2`, or `Needs: none`), and list the files it will change when another session
-   could run beside it.
+4. Split the work into sessions in `plan.md`, below its S0 heading, sized by
+   `simple-session`, "Check the size", so a `/clear` never lands mid-change. A step that cannot be undone gets a session of its own; a signal the
+   plan already accounts for does not stop a session later. Give each an `Estimate:` line (files
+   and changed lines). Never split code from its own tests to get under the limit; step 6 names a
+   session that stays over it. Order them so each makes the next one easier (bugs first, then
+   deletions, then refactors, docs last so they describe the final state). With a spec, each
+   session names the criteria it delivers, and every criterion is in some session. Give each
+   session a `Needs:` line naming the sessions it depends on (`Needs: S1, S2`, or `Needs: none`),
+   and list the files it will change when another session could run beside it.
 5. Put every question for the user in `decisions.md`, tagged with the session that needs the
    answer. Give a recommendation with each. Ask at the start of that session, not all up front:
    by then the earlier sessions may have changed the question. Step 6 still lists them at the
@@ -146,6 +149,8 @@ session, offer to resume that effort instead of starting a new one.
      pushed or merged; committed, the session's own;
    - say that a permission prompt waits for them, so a run they will not watch is best in auto
      mode (in a committed setup, each push still prompts);
+   - with a spec, and a model on the `Evaluator` line (CLAUDE.md, **Branching and releases**): say
+     that up to three paid evaluator runs try the criteria at the end, and the cap of each;
    - say how to turn it off in the same answer (for example, "approve, step through"),
      and give the resume line for that case;
    - give each session's estimate and the total, naming any session over the `Session size`
@@ -164,8 +169,6 @@ session, offer to resume that effort instead of starting a new one.
 
 ## Rules for every session
 
-- Branch from an up-to-date main branch, as in `simple-session`, or stay on the assigned
-  branch in a committed setup. Never work on the main branch.
 - Before proposing a commit, run `scripts/check` (see `simple-session`, "Run the checks").
   Save its output to `s<N>-checks.log` in the folder and report only the summary lines.
 - Commit, version bump, push and merge only after the user says yes. In a committed setup,
@@ -223,8 +226,8 @@ already ran, first follow "Turning it off partway" in `autopilot.md`.
 
 ## Closing out
 
-The folder is disposable. Its last session moves anything worth keeping somewhere that lasts,
-then the folder is deleted. Work from `docs.md`, row by row, not from memory or the log alone:
+The last session moves anything worth keeping somewhere that lasts, then the folder is deleted.
+Work from `docs.md`, row by row, not from memory or the log alone:
 
 - how the system works now → the reference docs that own each changed subject (the "Owns" table
   in `docs/README.md`) and CLAUDE.md. Do every `open` row in `docs.md` and re-read each `done`

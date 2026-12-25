@@ -39,6 +39,7 @@ Ask <decision IDs> first.
 4. `scripts/check` and the review, then propose commit, version bump (if the project uses
    one) and merge or pull request. With the review loop on, the session ends after the
    pull request's review is answered and the user has merged it.
+   <!-- At `Autonomy: pr`, write instead: "`scripts/check`, the review, commit, pull request." -->
 
 User involvement: <approvals, manual tests; name what autopilot cannot decide alone>.
 

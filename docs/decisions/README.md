@@ -62,6 +62,7 @@ Each row's status matches the ADR's Status line. `scripts/check` fails when they
 | [0019](./0019-requirements-apart-from-decisions.md) | Lasting requirements have a reference doc of their own, apart from the ADRs | Accepted |
 | [0020](./0020-optional-final-pr-review.md) | An opt-in script reviews each pull request, the author session answers it, and the user decides on a final review and merges | Accepted |
 | [0021](./0021-autopilot-runs-to-the-end.md) | An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready | Proposed |
+| [0022](./0022-one-approval-to-a-pull-request.md) | A project can let one approval reach a reviewed pull request, with a push guard and an independent evaluator | Proposed |
 
 ### Superseded and withdrawn
 

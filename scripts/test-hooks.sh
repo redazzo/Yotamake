@@ -93,24 +93,18 @@ git_expect 2 'git commit -m x'                  # on main
 git_expect 2 'git add a && git commit -am "x"' "$b/sub"   # compound, subfolder
 git_expect 2 "git -C $b commit -m x" "$tmp"          # git -C
 git_expect 2 "cd $b && git commit -m x" "$tmp"       # cd first
-git_expect 2 '{ git commit -m x; }'             # wrapped forms (backlog, 2026-11-16)
-git_expect 2 'if true; then git commit -m x; fi'
-git_expect 2 'for f in a; do git commit -m x; done'
-git_expect 2 'time git commit -m x'
-git_expect 2 'time -p git commit -m x'
-git_expect 2 'nohup git commit -m x'
-git_expect 2 '! git commit -m x'
-git_expect 2 'env A=1 git commit -m x'
-git_expect 2 'env -u HOME git commit -m x'
-git_expect 2 'bash -c "git commit -m x"'
-git_expect 2 "sh -c 'cd sub && git commit -m x'"
-git_expect 2 "/bin/bash -lc 'git add a; git commit -m x'"
-git_expect 0 'bash -c "echo git commit"'          # quoted text inside the script
+# The push guard has a command reader of its own (ADR-0022), so it reads the same forms below:
+# COMMAND stands for the git command, which runs in the first list and not in the second.
+runs=('{ COMMAND; }' 'if true; then COMMAND; fi' 'for f in a; do COMMAND; done' 'time COMMAND' 'time -p COMMAND'
+    'nohup COMMAND' '! COMMAND' 'env A=1 COMMAND' 'env -u HOME COMMAND' 'bash -c "COMMAND"'
+    "sh -c 'cd sub && COMMAND'" "/bin/bash -lc 'git add a; COMMAND'")   # wrapped forms (backlog, 2026-11-16)
+runs_not=('bash -c "echo COMMAND"' 'echo "COMMAND"')
+for form in "${runs[@]}"; do git_expect 2 "${form//COMMAND/git commit -m x}"; done
+for form in "${runs_not[@]}"; do git_expect 0 "${form//COMMAND/git commit}"; done
 git_expect 0 'bash script.sh commit'              # no -c: not read
 git_expect 2 "bash -c 'cd $tmp'; git commit -m x"   # a cd inside the script stays there
 git_expect 0 'command -v git && echo commit'      # a lookup, not a git call
 git_expect 0 'git status'                       # not a commit
-git_expect 0 'echo "git commit"'                # quoted text
 git_expect 0 'git commit -m x' "$tmp"                # not a repository
 git -C "$b" switch -q -c feat/x
 git_expect 0 'git commit -m x'                  # on a branch
@@ -137,6 +131,203 @@ mkdir -p "$b/.claude/yotamake" && touch "$b/.claude/yotamake/allow-edits-on-main
 git_expect 0 'git commit -m x'                  # opted out
 git_expect 2 'git commit --no-verify -m x'      # but never --no-verify
 git_expect 0 'git commit -m x' "$tmp/empty"     # no commits yet
+
+# --- push-guard.sh, in the template (ADR-0022; spec A10) ---------------------------
+guard=$hooks/../template/.claude/yotamake/push-guard.sh
+pg=$tmp/guard-repo
+git init -q --bare "$tmp/remote.git"
+git init -q -b main "$pg"
+git -C "$pg" config user.name t; git -C "$pg" config user.email t@t
+mkdir -p "$pg/.claude/yotamake" "$pg/sub"
+printf 'main-branch main\nautonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+printf '{"permissions":{"ask":["Bash(git merge:*)"]}}\n' > "$pg/.claude/settings.json"
+echo x > "$pg/sub/x"; git -C "$pg" add -A; git -C "$pg" commit -q -m init
+git -C "$pg" remote add origin "$tmp/remote.git"; git -C "$pg" push -q origin main
+for b in feat/a feat/b feat/tagged; do git -C "$pg" branch "$b"; done
+git -C "$pg" switch -q feat/a
+pg_file=$pg/.git/yotamake-approval
+# guard_cmd <exit code> <text in its output> <argument>...: run a command of the guard in $pg.
+guard_cmd() {
+    local want=$1 text=$2 out got; shift 2
+    out=$(cd "$pg" && bash "$guard" "$@" 2>&1); got=$?
+    [[ $got == "$want" && "$out" == *"$text"* ]] || { echo "FAIL push-guard.sh $*: want $want '$text', got $got '$out'"; failed=1; }
+}
+# guard_is <ask|allow|-> <command> [mode, default "default"] [cwd]: the hook's answer; - is none.
+# The cases run side by side, so call guard_wait before you change the repository.
+guard_n=0
+guard_is() {
+    guard_n=$((guard_n + 1))
+    (( guard_n % 24 )) || wait
+    guard_one "$@" >> "$tmp/guard-fails" &
+}
+guard_wait() { wait; [[ ! -s "$tmp/guard-fails" ]] || { cat "$tmp/guard-fails"; : > "$tmp/guard-fails"; failed=1; }; }
+guard_one() {
+    local want=$1 c=$2 mode=${3-default} out got=-
+    c=${c//\\/\\\\}; c=${c//\"/\\\"}; c=${c//$'\n'/\\n}
+    out=$(printf '{"cwd":"%s","permission_mode":"%s","tool_input":{"command":"%s"}}' "${4:-$pg}" "$mode" "$c" |
+        CLAUDE_PROJECT_DIR=$pg bash "$guard" 2>&1) || got="exit $?"
+    case "$out" in
+        '') ;;
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'*'}}') got=ask ;;
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow",'*'}}') got=allow ;;
+        *) got=$out ;;
+    esac
+    [[ "$got" == "$want" ]] || echo "FAIL push-guard.sh, $mode, '$2': want $want, got $got: $out"
+}
+
+guard_is ask 'git push'; guard_is ask 'git push origin feat/a'      # nothing approved yet
+guard_wait
+guard_cmd 0 "approved feat/a" approve feat/a
+guard_cmd 0 "approved feat/tagged" approve feat/tagged
+guard_cmd 1 "main branch" approve main
+guard_cmd 1 "no local branch" approve nope
+for args in "" "approve" "approve a b" "show a" "revoke a b" "toString"; do
+    [[ -z "$args" ]] || guard_cmd 2 "usage" $args
+done
+grep -Eq $'^feat/a\t[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$' "$pg_file" || { echo "FAIL push-guard.sh: the approval line"; failed=1; }
+
+# A plain push of the approved branch.
+for c in 'git push' 'git push origin' 'git push origin feat/a' 'git push -u origin HEAD' 'git push origin HEAD:feat/a' \
+    'git push --set-upstream -v --progress --porcelain origin feat/a:feat/a' "git -C $pg push -q" "cd $pg && git push --quiet" \
+    'git push 2>&1' 'git push origin feat/a 2>&1 | tail -5' 'git push | head -n 3' 'git push "origin" '"'feat/a'" \
+    'cd sub && git push --verbose' $'git push\n'; do
+    guard_is allow "$c"
+    guard_is - "$c" auto                              # the classifier still reads it
+done
+for m in acceptEdits dontAsk bypassPermissions; do guard_is allow 'git push' $m; done
+guard_is - 'git push' plan; guard_is - 'git push' ''; guard_is - 'git push' new-mode
+
+# Every other push asks, in auto mode too.
+for c in 'git push origin main' 'git push origin feat/a:main' 'git push origin HEAD:main' 'git push origin HEAD:refs/heads/main' \
+    'git push origin main:feat/a' 'git push origin feat/b' 'git push origin refs/heads/feat/a' 'git push origin feat/a:refs/heads/feat/a' \
+    'git push origin HEAD:HEAD' 'git push origin @' 'git push origin feat/a main' 'git push origin feat/a:' \
+    'git push -f' 'git push --force origin feat/a' 'git push --force-with-lease' 'git push --force-if-includes' 'git push origin +feat/a' \
+    'git push -uf origin feat/a' 'git push origin feat/a -f' 'git push --all' 'git push --mirror' 'git push --tags' 'git push --follow-tags' \
+    'git push origin v1' 'git push origin tag v1' 'git push --delete origin feat/a' 'git push -d origin feat/a' \
+    'git push origin :feat/a' 'git push --prune' 'git push --no-verify' 'git push -o ci.skip' 'git push --recurse-submodules=on-demand' \
+    'git push --receive-pack=x' 'git push --repo=x' 'git push -- origin feat/a' 'git push --dry-run' \
+    'git push upstream feat/a' "git push $tmp/remote.git feat/a" 'git push https://example.invalid/x.git feat/a' 'git push .' \
+    'git push origin $b' 'git push $r feat/a' 'git push origin "$b"' 'git push origin $(cat b)' 'git push origin `cat b`' \
+    'git push origin feat/{a,b}' 'git push origin feat/*' 'git push origin feat/a > out' 'git push origin feat/a2>&1' \
+    'git push; git push origin main' 'git push && gh pr create' 'git push || true' 'git push & true' $'git push\ngit tag v1' \
+    'git add a && git push' 'git switch main && git push' 'git push | tee log' 'git push | tail -f' 'git push | tail 5' 'git push | sh' \
+    'cd $d && git push' 'cd - && git push' 'cd ~/x && git push' 'cd sub; git push' 'cd nope && git push' "cd $tmp/remote.git && git push" \
+    "git -C $b push" "cd $b && git push" 'git -C nope push' 'git -C sub -C .. push' \
+    'git -c push.default=upstream push' 'git -c alias.p=push p' 'git --git-dir=x push' 'git --no-pager push' 'git -p push' \
+    'GIT_DIR=x git push' 'GIT_DIR=x; git push' 'export GIT_DIR=x && git push' 'env git push' 'command git push' 'sudo git push' \
+    'sudo -u me git push' 'timeout 9 git push' 'echo origin main | xargs git push' 'echo push | xargs git' 'echo push | xargs -I{} git {}' \
+    'find . -exec git push origin main \;' '\git push' '"git" push' "git 'push'" 'git $'"'push'" '/usr/bin/git push' 'git pu""sh; echo push' \
+    '$GIT push; git status' 'git $sub; echo push' 'c="git push"; $c' '$(which git) push' 'eval "git push"' 'eval "$c"; echo git push' \
+    '(git push)' 'f() { git push; }; f' 'x=$(git push)' 'echo "$(git push)"' 'echo "a `git push`"' 'echo ${x:-$(git push)}' \
+    'cat <(git push)' 'git commit -m "$(git push)"' $'cat <<EOF\n$(git push)\nEOF' $'cat <<\'EOF\'\nx\nEOF\ngit push' \
+    $'bash <<EOF\ngit push\nEOF' 'echo "git push" | bash' 'bash <<< "git push"' 'bash <(echo git push)' "bash -c 'bash -c \"git push\"'" \
+    'bash -c "$c"; echo git push' '"$GIT" push origin main' '$GH pr merge 5' "trap 'git push' EXIT" "alias p='git push'" "ssh h 'git push'" "env -S 'git push'" 'git subtree push -P x origin main' \
+    "git submodule foreach 'git push'" 'git submodule foreach git push' "git rebase --exec 'git push' main" 'git for-each-repo --config=x push' \
+    $'git \\\npush' $'echo $((1<<2))\ngit push' $'((x<<2))\ngit push' $'echo a # it\'s\ngit push' $'echo $\'it\\\'s\'; git push' \
+    'echo "$(case x in x) git push;; esac)"' 'git push "unclosed' 'case x in x) git push;; esac' 'git log 2>&1 >&2; git push' \
+    'gh pr merge' 'gh pr merge 5 --auto --squash' 'gh -R o/r pr merge 5' 'gh pr -R o/r merge 5' 'gh pr --repo=o/r merge' 'cd x && gh pr merge' \
+    'bash -c "gh pr merge"' 'sudo gh pr merge' 'gh pr $x; echo merge'; do
+    guard_is ask "$c" auto
+done
+for form in "${runs[@]}"; do guard_is ask "${form//COMMAND/git push}" auto; done
+
+# No push and no merge: nothing.
+for form in "${runs_not[@]}"; do guard_is - "${form//COMMAND/git push}"; done
+for c in 'git stash push -m x' 'git status' 'git commit -m "docs: say when git push asks"' "git commit -m 'gh pr merge'" 'git merge feat/b' \
+    'git config push.default' 'grep -rn "git push" docs' 'git log --grep push' 'command -v git && git stash push' 'echo hi # git push' \
+    $'git commit -F - <<\'EOF\'\nwhen git push asks, $(git push)\nEOF' $'git commit -m "$(cat <<\'EOF\'\nit\'s git push\nEOF\n)"' \
+    'gh pr create --title "merge it"' 'gh pr view 5; git merge x' 'bash push.sh' 'git branch pushed' 'cat push.md > push.txt'; do
+    guard_is - "$c"
+done
+guard_is ask 'git push' auto "$tmp/none"
+guard_wait
+
+# Git's own settings that change what a push sends.
+for kv in push.default=upstream push.default=matching push.default=nothing remote.origin.push=refs/heads/feat/a:refs/heads/main \
+    remote.origin.mirror=true push.followTags=true push.recurseSubmodules=on-demand submodule.recurse=true push.pushOption=x \
+    remote.pushDefault=other branch.feat/a.pushRemote=. branch.feat/a.remote=gone; do
+    git -C "$pg" config "${kv%%=*}" "${kv#*=}"
+    guard_one ask 'git push' >> "$tmp/guard-fails"
+    git -C "$pg" config --unset "${kv%%=*}"
+done
+git -C "$pg" config push.default current; git -C "$pg" config push.followTags false
+guard_one allow 'git push' >> "$tmp/guard-fails"
+git -C "$pg" config branch.feat/a.remote origin; git -C "$pg" config branch.feat/a.merge refs/heads/main
+guard_one allow 'git push origin feat/a' >> "$tmp/guard-fails"
+got=$(cd "$pg" && git push -q origin feat/a 2>&1; git -C "$tmp/remote.git" branch --format='%(refname:short)' | paste -sd, -)
+[[ $got == feat/a,main ]] || { echo "FAIL push-guard.sh: an allowed push sent $got"; failed=1; }
+
+# Where HEAD is, other worktrees, and branches that changed.
+git -C "$pg" tag feat/tagged
+git -C "$pg" switch -q feat/tagged 2>/dev/null; guard_is ask 'git push'; guard_is ask 'git push origin feat/tagged'; guard_wait
+git -C "$pg" switch -q main; guard_is ask 'git push' auto; guard_is allow 'git push origin feat/a'; guard_is ask 'git push origin HEAD:feat/a'; guard_wait
+git -C "$pg" switch -q --detach; guard_is ask 'git push' auto; guard_is ask 'git push origin HEAD:feat/a'; guard_wait
+git -C "$pg" worktree add -q "$tmp/guard-wt" feat/b
+guard_is ask 'git push' auto "$tmp/guard-wt"; guard_is ask 'git push origin feat/a' auto "$tmp/guard-wt"
+guard_is ask "git -C $tmp/guard-wt push" auto; guard_wait
+(cd "$tmp/guard-wt" && bash "$guard" approve feat/b >/dev/null)
+guard_is allow 'git push' default "$tmp/guard-wt"; guard_is allow "cd $tmp/guard-wt && git push"; guard_is ask 'git push origin feat/b'; guard_wait
+git -C "$pg" switch -q feat/a
+git clone -q "$pg" "$tmp/guard-clone"                 # another repository, with an approval of its own
+(cd "$tmp/guard-clone" && bash "$guard" approve feat/a >/dev/null)
+guard_is ask 'git push' auto "$tmp/guard-clone"; guard_is ask "cd $tmp/guard-clone && git push"
+guard_is ask "git -C $tmp/guard-clone push" auto; guard_wait
+git -C "$pg" commit -q --allow-empty -m $'S1\n\nReview-skipped: checkpoint\nCo-Authored-By: x <x@x>'
+git -C "$pg" commit -q --allow-empty -m later
+guard_is ask 'git push' auto; guard_is ask 'git push origin feat/a' auto; guard_wait
+git -C "$pg" reset -q --soft HEAD~2
+printf 'main-branch feat/a\nautonomy pr\n' > "$pg/.claude/yotamake/project.conf"; guard_is ask 'git push' auto; guard_wait
+printf 'autonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+git -C "$pg" branch master
+guard_cmd 1 "main branch" approve main; guard_cmd 1 "main branch" approve master
+printf -- '- **Main branch:** `feat/a`.\n' > "$pg/CLAUDE.md"; guard_is ask 'git push' auto; guard_wait; rm "$pg/CLAUDE.md"
+git -C "$pg" branch -q -m feat/a feat/new; guard_is ask 'git push' auto; guard_is ask 'git push origin feat/a' auto; guard_wait
+guard_cmd 0 "approved feat/new" approve feat/new      # drops the renamed branch's line
+guard_cmd 0 $'feat/new\t' show
+grep -q '^feat/a' "$pg_file" && { echo "FAIL push-guard.sh approve kept a branch that is gone"; failed=1; }
+guard_is allow 'git push'; guard_wait
+guard_cmd 0 "revoked" revoke feat/new; guard_is ask 'git push' auto; guard_wait
+guard_cmd 0 "approved" approve feat/new; guard_cmd 0 "revoked every" revoke
+[[ -s "$pg_file" ]] && { echo "FAIL push-guard.sh revoke left an approval"; failed=1; }
+guard_cmd 0 "approved" approve feat/new
+
+# At ask, a missing key or another value: Claude Code's own rule does the work, or the guard asks.
+for conf in 'autonomy ask' 'main-branch main' 'autonomy PR' 'autonomy pr now' ''; do
+    printf '%s\n' "$conf" > "$pg/.claude/yotamake/project.conf"
+    guard_cmd 1 "not pr" approve feat/new
+    guard_is ask 'git push' auto; guard_is ask 'bash -c "git push"'; guard_is - 'gh pr merge 5'; guard_is - 'git stash push'
+    guard_wait
+done
+echo '{' > "$pg/.claude/settings.json"; guard_is ask 'git push' auto; guard_wait
+for kind in ask deny; do
+    printf '{"permissions":{"%s":["Bash(git push:*)"]}}\n' "$kind" > "$pg/.claude/settings.json"
+    guard_is - 'git push'; guard_is - 'git push -f' auto; guard_is - 'bash -c "git push"' auto; guard_wait
+done
+rm "$pg/.claude/settings.json"; guard_is ask 'git push' auto; guard_wait
+# Input it cannot read, and a machine without Node.
+printf 'autonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+mkdir "$tmp/no-node"; printf '#!/bin/sh\nexit 127\n' > "$tmp/no-node/node"; chmod +x "$tmp/no-node/node"
+for in in 'not json: git push' '{"tool_input":{"command":"git push"}}' '{"tool_input":{"command":"gh pr merge"}}'; do
+    out=$(printf '%s' "$in" | CLAUDE_PROJECT_DIR=$pg PATH="$tmp/no-node:$PATH" bash "$guard") || out="exit $?"
+    [[ $out == *'"permissionDecision":"ask"'* ]] || { echo "FAIL push-guard.sh without Node, '$in': '$out'"; failed=1; }
+done
+# no_node <ask|-> <autonomy> <settings.json> <command>: the answer without Node.
+no_node() {
+    local out got=-
+    printf 'autonomy %s\n' "$2" > "$pg/.claude/yotamake/project.conf"; printf '%s\n' "$3" > "$pg/.claude/settings.json"
+    out=$(printf '{"tool_input":{"command":"%s"}}' "$4" | CLAUDE_PROJECT_DIR=$pg PATH="$tmp/no-node:$PATH" bash "$guard") || got="exit $?"
+    [[ $out != *'"permissionDecision":"ask"'* ]] || got=ask
+    [[ $got == "$1" ]] || { echo "FAIL push-guard.sh without Node, autonomy $2, '$3', '$4': want $1, got $got"; failed=1; }
+}
+for kind in ask deny; do
+    rule='{"permissions":{"allow":["Bash(ls:*)"],"'$kind'": [ "Bash(git tag:*)",'$'\n''  "Bash(git push:*)" ]}}'
+    no_node - ask "$rule" 'git push'; no_node - 'pr now' "$rule" 'git push'
+    no_node ask pr "$rule" 'git push'
+done
+no_node ask ask '{"permissions":{"ask":["Bash(git tag:*)"],"allow":["Bash(git push:*)"]}}' 'git push'
+no_node ask ask '{}' 'git push'; no_node - ask '{}' 'gh pr merge 5'; no_node - pr '{}' 'git status'
+no_node ask pr '{}' '$GIT push'
+rm "$pg/.claude/settings.json"
 
 # --- post-edit-check.sh -------------------------------------------------------
 c=$tmp/check

@@ -2,6 +2,7 @@
 
 Autopilot run, <yyyy-mm-dd>. Mother branch `<branch>`; the work is uncommitted until your yes
 (in a committed setup: <N> commits ahead of `<main-branch>`).
+<At `Autonomy: pr`, instead: Mother branch `<branch>`, pull request <link>.>
 <One or two sentences: what the effort set out to do, and whether it did.>
 
 ## Parked: needs your answer
@@ -50,12 +51,18 @@ count once the review's `git add -N` has run).
 |---|---|---|
 | A1 | yes | <test name, check or manual step> |
 
+**Evaluator:** <its last result for each criterion, with the evidence in a line and the rounds
+used. `fail` first, then `could-not-check`, with what the user should do to check it. Or "did not
+run", and why.>
+
 ## Checks and review
 
 - **`scripts/check`:** <the summary lines from the last run>
 - **Review:** <the one review of the whole effort, from `log.md`: what each part of
   `simple-session`, "Review", found, fixed and left and why, or why it was skipped
   (docs-only, trivial)>
+- **Pull request review:** <only at `Autonomy: pr`, with the review on: what it found, what was
+  fixed or not and why, and whether the final review ran. Otherwise leave this line out.>
 - **Size:** <per session, the estimate beside the real size, from `log.md`; then the total>
 - **From the sessions' reports:** <tests seen failing first (Test-first), root causes of bug
   fixes> or "none"
@@ -83,3 +90,5 @@ anything for the user to do.>
 **Merge `<branch>` into `<main-branch>`?** <Or: push `<branch>` and open a pull request?>
 <When the `Pull request review` line in CLAUDE.md names a model, add that you will then
 run the pull request review, which costs money, and answer it.>
+<At `Autonomy: pr`, ask only this instead: **Will you merge <link>?** When something stopped the
+work before the push, keep the question above, and say what stopped it.>

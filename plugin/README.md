@@ -1,7 +1,7 @@
 # yotamake
 
 A development harness for Claude Code: small sessions on branches, one check command,
-stop-and-ask before commit and deploy, and a docs system that stays true.
+your yes before anything is committed or deployed, and a docs system that stays true.
 
 Install:
 

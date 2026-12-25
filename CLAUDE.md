@@ -71,7 +71,8 @@ that command.
 behaviour.
 
 For a hook change, add its case to `scripts/test-hooks.sh`; for an installer change, to
-`scripts/test-install.sh`; for the status view, to `scripts/test-status.sh`.
+`scripts/test-install.sh`; for the status view, to `scripts/test-status.sh`; for the drift
+check of `project.conf`, to `scripts/test-consistency.sh`.
 
 The eval cases are not in the gate: they cost money. On a branch that changes the plugin,
 `scripts/check` ends with a note naming the cases that cover the change (`README.md`, Evals,
@@ -87,7 +88,9 @@ says how). Put them in the report and ask before running them (see Commands).
 - **Commits:** Conventional Commits, `type(scope): summary`.
 - **Integration:** local `git merge --no-ff` into main. In a cloud session with an assigned
   branch, push to that branch instead.
+- **Autonomy:** `ask`.
 - **Pull request review:** `none`. This repository merges locally.
+- **Evaluator:** `none`.
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. `CLAUDE.md` and Markdown under `plugin/` are
   code.
@@ -153,12 +156,15 @@ for it.
   ADR-0016, and a Stop rule that keeps an autopilot run going, ADR-0021), and a copy-in template installed by `install.sh`, whose files are either
   harness-owned (refreshed) or project-owned (copied once). Besides the plugin's hooks, the template's
   `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned session
-  script in `.claude/yotamake/` (ADR-0004), so they work without the plugin. The hooks that gate a
+  script in `.claude/yotamake/` (ADR-0004), so they work without the plugin, and one `PreToolUse`
+  hook, the push guard (`push-guard.sh`), which asks rather than refuses (ADR-0022). The hooks that gate a
   step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
   step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
   workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
   reviews a pull request with the model and effort a project pins, off by default; the
-  author session runs it (ADR-0020). A read-only local viewer in dependency-free Node shows
+  author session runs it (ADR-0020). `evaluate.sh` beside it, with a pin of its own and also
+  off by default, judges committed work against its spec in a throwaway clone. Both start their
+  paid runs through `model-run.sh`, which caps each one (ADR-0022). A read-only local viewer in dependency-free Node shows
   where the work stands, in the terminal or on a page served only on 127.0.0.1; the user or a
   skill starts it, never a hook (ADR-0017). Beside the plugin, a
   static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
@@ -176,8 +182,9 @@ for it.
   the target's `CLAUDE.md` or `scripts/check` as a `FILL IN` placeholder, never in a skill or
   hook. Skills read project facts only from named `CLAUDE.md` sections. The installer never
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
-  anything but the retired `git commit` `ask` rule (ADR-0013). Hooks let the edit through
-  (exit 0) when they cannot decide.
+  anything but the retired `git commit` `ask` rule (ADR-0013) and, at `Autonomy: pr`, the
+  `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
+  (exit 0) when they cannot decide; the push guard asks.
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
   the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);
@@ -186,6 +193,8 @@ for it.
   changes only through `plugin/hooks/autopilot.mjs`;
   `plugin/status/collect.mjs` for the status model, the only reader of efforts, both logs and
   `claude agents --json` for a view;
+  `.claude/yotamake/model-run.sh` in the template for every paid run a harness script starts:
+  the pin, the cap and the checks on the result (ADR-0022);
   `plugin/reference/` for text several skills need;
   `plugin/skills/multi-session/templates/` for working-folder files (`spec` uses `spec.md`);
   `generate-records-index.mjs` exports the front-matter reader `lint-docs.mjs` uses;
@@ -198,7 +207,9 @@ for it.
   Skills name the `CLAUDE.md` sections they read in bold and say what to do when one is
   missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
 - **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. The one
-  exception is opt-in: `pr-review.sh` also needs `gh` and `claude` where a project runs it. Runs on Linux
+  exception is opt-in: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
+  needs `claude`, where a project runs them.
+  Every paid run a harness script starts has a spend cap. Runs on Linux
   and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
   passes for the plugin and the marketplace.
 - **Domain language:** [docs/reference/glossary.md](./docs/reference/glossary.md).

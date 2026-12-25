@@ -7,6 +7,53 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+One approval can now reach a pull request that is ready to merge. This is off by default: until you
+set it, Claude asks as before. Two changes reach every project that uses the pull request review:
+its spend cap, and what its reviewer may run.
+
+**New: `Autonomy`**
+
+- A new `Autonomy` line in `CLAUDE.md` says how far one approval reaches. `ask` is the default. At
+  `pr`, your yes to a plan, or your request for a single-session change, covers the commits, pushing
+  that branch, opening its pull request and answering its review. Claude then asks only for the
+  merge. Before you approve a plan, it says what your yes covers, what others will see before you
+  do, and the largest cost.
+- An action that cannot be undone, a design conflict or a failed evaluation still stops the work
+  before the push.
+- At `pr`, a hook, the push guard, takes the place of the `ask` rule for `git push`. A plain push of
+  an approved branch goes ahead. Any other push asks, and so does `gh pr merge`. It works without
+  the plugin. It stops mistakes, not bad faith, so also protect the main branch on GitHub.
+- **To turn it on:** update the plugin, then run `/yotamake:setup` in the repository and choose `pr`.
+  The project must work through pull requests (the `Integration` line). By hand: set `Autonomy` in
+  `CLAUDE.md` and `autonomy` in `.claude/yotamake/project.conf`, then run the installer again, which
+  removes the `ask` rule. Use auto mode, or Claude Code still prompts for other commands.
+
+**New: the evaluator**
+
+- `.claude/yotamake/evaluate.sh <spec>` starts a fresh run that did not write the change. It tries
+  each acceptance criterion in a throwaway clone, and says pass, fail or could-not-check, with
+  evidence. Off until the new `Evaluator` line in `CLAUDE.md` names a model. $5 a run unless you name
+  another cap, and three runs for a spec on one branch, whatever else you evaluate in between.
+- When it is on, an autopilot run with a spec evaluates its work before the review, at either
+  `Autonomy` setting, and fixes what fails. At `pr`, a single session with a spec does too. The
+  report gives the result of every criterion.
+
+**Changed**
+
+- Each of the two model runs of a pull request review now stops at a spend cap: $15, or what you
+  name on the `Pull request review` line and as `pr-review-budget` in `project.conf`. A run that hits
+  its cap fails, and the message names the key to raise.
+- The pull request reviewer gets only the `git` commands that read, in place of all of them.
+- Stopping `pr-review.sh` now also stops the model run it started.
+- At `Autonomy: pr`, `pr-review.sh` refuses a fourth start for one pull request. `--again` allows
+  one more, and Claude uses it only after your yes.
+- `/yotamake:doctor` compares every key in `project.conf` with its `CLAUDE.md` line, and says when
+  the push rule, the push guard or the `Integration` line does not fit the `Autonomy` setting.
+- Run the installer again to get the new scripts. `pr-review.sh` now needs one of them,
+  `model-run.sh`.
+
 ## 0.49.0 — 2026-12-25
 
 - An autopilot run no longer stops at the first question. Claude decides what it can, and lists

@@ -42,7 +42,7 @@ const STAMP = 'yotamake-check-passed';
 // subagent handing back its report.
 const MACHINE_PROMPTS = ['<task-notification>', '<agent-message '];
 // The default Docs-only rule (CLAUDE.md, Branching and releases).
-const DEFAULT_DOCS = ['docs/*', '*.md', '!CLAUDE.md'];
+export const DEFAULT_DOCS = ['docs/*', '*.md', '!CLAUDE.md'];
 // Past this size the events log keeps only its newer half, and the run log starts a new file.
 const TRIM_BYTES = 512 * 1024;
 // A rotation lock older than this was left by a process that died.

@@ -35,7 +35,8 @@ Inside a worktree session:
   so), commit on the session's branch as soon as the checks and the review pass, then report.
   The opt-in is the user's yes, so no prompt follows; the commit gate still refuses a commit
   before the check and the review. Without that row, stop and ask as usual.
-  Merge, push, rebase, `reset --hard`, tag and the release always keep their stop.
+  Merge, push, rebase, `reset --hard`, tag and the release always keep their stop, at
+  `Autonomy: pr` too: never record an approval in a session's worktree.
 
 Merging, one branch at a time:
 

@@ -81,6 +81,9 @@ run syntax bash -c '
 # (versions, section names, Architecture labels, the eval list, harness copies).
 run consistency node scripts/consistency.mjs
 
+touches '^scripts/(consistency\.mjs|test-consistency)' &&
+    run drift bash scripts/test-consistency.sh
+
 run docs node scripts/docs/lint-docs.mjs
 
 # The landing site's links (its skills cards are a consistency rule).
