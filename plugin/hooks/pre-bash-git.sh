@@ -5,12 +5,12 @@
 #   - `git commit` while the repository is on its main branch, read as
 #     pre-edit-main-branch.sh reads it (`simple-session`, "Branch"). Finishing a merge
 #     (MERGE_HEAD exists) is allowed, and so is a repository with
-#     .claude/yotamake/allow-edits-on-main.
+#     .claude/yotamake/allow-edits-on-main, and a small change without the harness (ADR-0023).
 #   - `git commit` while a session step it needs is missing: the commit gate (ADR-0015).
 #     The step evaluator (steps.mjs) decides by the "commit" row of steps.json: the check
 #     has passed since the last edit, and both review skills ran in the review window,
 #     unless the branch changes only docs or the message has a `Review-skipped:` trailer
-#     (any reason; the refusal names the four the skills use). A checkpoint commit starts no
+#     (any reason; the refusal names the five the skills use). A checkpoint commit starts no
 #     new window, so the squashed effort still needs its review (ADR-0021).
 #     The message comes from -m/--message (several join as paragraphs, and the
 #     `"$(cat <<'EOF' ... EOF)"` form is read), or -F/--file (a file, or `-` with the
@@ -188,7 +188,7 @@ while IFS=$'\t' read -r dir sub skip msg; do
     [[ "$dir" == /* ]] || dir="$cwd/$dir"
     root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || continue
     git -C "$root" rev-parse -q --verify MERGE_HEAD >/dev/null && continue
-    if on=$(guarded_main_branch "$root"); then
+    if on=$(main_branch_blocks commit "$root" "$input"); then
         echo "BLOCKED: $root is on its main branch '$on'. Commit on a branch (e.g. git switch -c fix/<topic>), then merge it. $MAIN_OPT_OUT" >&2
         exit 2
     fi
@@ -200,7 +200,7 @@ while IFS=$'\t' read -r dir sub skip msg; do
         echo "- scripts/check has not passed since the last edit: run it from $root and fix what fails." >&2 ;;
     esac
     [[ $missing == check ]] ||
-        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump', 'pr-review' or 'checkpoint'. 'checkpoint' is only for saving a finished session of a local autopilot run, or work the evaluator tries before the review." >&2
+        echo "- The review has not run on this change: run the missing review skills (simple-session, \"Review\"), fix what they find, then run scripts/check again. If the branch is trivial, this is the release bump commit, or it answers a finding of the pull request review, add a trailer line to the commit message instead: 'Review-skipped: <reason>', with the reason 'trivial', 'release bump', 'pr-review', 'checkpoint' or, after a call of the without-harness skill, 'no harness, <why>'. 'checkpoint' is only for saving a finished session of a local autopilot run, or work the evaluator tries before the review." >&2
     exit 2
 done <<<"$calls"
 exit 0

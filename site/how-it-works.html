@@ -59,7 +59,7 @@
     <p>Skills read project facts only from named <code>CLAUDE.md</code> sections, such as <strong>Checks</strong> or <strong>Deploying</strong>. When a section is missing, the skill says so and uses a stated default, or stops and asks.</p>
 
     <h2 id="session">A session, step by step</h2>
-    <p>A session is one change: one branch, one merge, one diff you can review and revert alone, with its decisions settled first. It is what <a href="skills.html#simple-session"><code>simple-session</code></a> runs for every change to code, tests or docs.</p>
+    <p>A session is one change: one branch, one merge, one diff you can review and revert alone, with its decisions settled first. It is what <a href="skills.html#simple-session"><code>simple-session</code></a> runs for every change to code, tests or docs, except a small one: a few lines with nothing risky in them. Claude may make that <a href="skills.html#without-harness">without the harness</a>, says so, and still runs <code>scripts/check</code>.</p>
     <ol class="flow">
       <li><strong>Check the size</strong><p>Before branching. Unless the change is trivial, Claude estimates the files and changed lines and weighs them against the project's <code>Session size</code> limit and a few signals. If the change is too big, it offers a multi-session plan instead. The rules are in <a href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/simple-session/SKILL.md"><code>simple-session</code>, "Check the size"</a>.</p></li>
       <li><strong>Branch</strong><p>Cut a branch from main with a prefix such as <code>feat/</code> or <code>fix/</code>. Never edit on main.</p></li>
@@ -130,7 +130,7 @@
         <thead><tr><th>Hook</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>pre-edit-protect</code></td><td>Blocks edits to the files listed in <code>protected-paths.conf</code>, and reads of them, so secrets stay out of Claude's context. By default that is <code>.env</code> files, keys and certificates.</td></tr>
-          <tr><td><code>pre-edit-main-branch</code></td><td>Blocks Edit and Write while the repository is on its main branch.</td></tr>
+          <tr><td><code>pre-edit-main-branch</code></td><td>Blocks Edit and Write while the repository is on its main branch, except for a small change made without the harness.</td></tr>
           <tr><td><code>pre-bash-git</code></td><td>Blocks <code>--no-verify</code>, and <code>git commit</code> on the main branch. It also refuses a commit until <code>scripts/check</code> has passed since the last edit and both <code>/simplify</code> and <code>/code-review</code> have run on the change. A docs-only branch, or a commit message with a <code>Review-skipped: &lt;reason&gt;</code> line, needs the check but no review. When an autopilot run squashes its checkpoints into one commit, that commit still needs the review.</td></tr>
           <tr><td><code>post-edit-check</code></td><td>Runs a fast per-file check after each edit, from <code>post-edit-checks.conf</code>.</td></tr>
           <tr><td><code>post-edit-mark</code></td><td>Logs each edit for the step evaluator, and marks doc edits as docs: the doc paths come from <code>project.conf</code>, else files under <code>docs/</code> and root Markdown other than <code>CLAUDE.md</code>.</td></tr>
@@ -140,7 +140,7 @@
         </tbody>
       </table>
     </div>
-    <p>The repository also has two SessionStart hooks of its own, which work without the plugin. One sets <code>core.hooksPath</code>. The other tells Claude the branch, any active multi-session effort, and that every change runs as a session. A third hook of its own, on Bash, is the <a href="#stops">push guard</a>.</p>
+    <p>The repository also has two SessionStart hooks of its own, which work without the plugin. One sets <code>core.hooksPath</code>. The other tells Claude the branch, any active multi-session effort, and that every change but a small one runs as a session. A third hook of its own, on Bash, is the <a href="#stops">push guard</a>.</p>
     <p>A repository that works on main on purpose can opt out with an empty file at <code>.claude/yotamake/allow-edits-on-main</code>. A person creates it; Claude cannot.</p>
     <p>How each hook decides, and what gets past it, is in <a href="https://github.com/redazzo/Yotamake/blob/main/docs/reference/hooks.md">docs/reference/hooks.md</a>.</p>
 

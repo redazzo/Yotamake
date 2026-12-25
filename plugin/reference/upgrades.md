@@ -20,6 +20,16 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.51.0 — Small changes without the harness
+
+- **Check:** `CLAUDE.md`, **How to work here**, mentions `without-harness`.
+- **Apply:** tell the user what the option does: for a small change, Claude skips the session, says
+  so in one line, and still runs `scripts/check`, so no one reviews it. If they want it, copy the
+  paragraph "The one exception is a small change" from the plugin's `template/CLAUDE.md`, and take
+  "however small" out of the first sentence. In **Branching and releases**, copy the exception on
+  the `Main branch` line. If they do not, add "The `without-harness` skill is used
+  only when the user asks for it." instead, which also passes the check.
+
 ## 0.50.0 — Spend cap for the pull request review; the evaluator; Autonomy
 
 Three parts, each with its own check.

@@ -42,9 +42,16 @@
 
       <div class="card skill" id="simple-session">
         <div class="skill-head"><h3>simple-session</h3><span class="badge auto">automatic</span></div>
-        <p>Runs any change to code, tests or docs as one session: size check, branch, design and reuse, the work and its doc, <code>scripts/check</code>, review, then stop and ask before commit (with <code>Autonomy: pr</code>, before the merge). Used for every change, even a one-line fix.</p>
+        <p>Runs any change to code, tests or docs as one session: size check, branch, design and reuse, the work and its doc, <code>scripts/check</code>, review, then stop and ask before commit (with <code>Autonomy: pr</code>, before the merge). Used for every change but a small one.</p>
         <p class="muted">Reads: Checks, Branching and releases, Architecture.</p>
         <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/simple-session/SKILL.md">Read SKILL.md →</a>
+      </div>
+
+      <div class="card skill" id="without-harness">
+        <div class="skill-head"><h3>without-harness</h3><span class="badge auto">automatic</span></div>
+        <p>Makes a small change without a session: a few lines, easy to undo, and nothing that touches security, data, a public interface or the checks themselves. Claude says so in one line, makes the change and still runs <code>scripts/check</code>. It asks before a commit you did not ask for.</p>
+        <p class="muted">Claude decides. Say "use the harness" for a full session, or "without the harness" to ask for this.</p>
+        <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/without-harness/SKILL.md">Read SKILL.md →</a>
       </div>
 
       <div class="card skill" id="multi-session">

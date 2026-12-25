@@ -167,5 +167,5 @@ if [[ ${#efforts[@]} -gt 0 ]]; then
     [[ ${#efforts[@]} -gt 5 ]] && echo "  and $(( ${#efforts[@]} - 5 )) more"
 fi
 
-echo "Every change to code, tests or docs runs as a session (yotamake:simple-session, or yotamake:multi-session). Without those skills, see CLAUDE.md, \"How to work here\"."
+echo "Every change to code, tests or docs runs as a session (yotamake:simple-session, or yotamake:multi-session), except a small one that yotamake:without-harness covers, where CLAUDE.md allows it. Without those skills, see CLAUDE.md, \"How to work here\"."
 exit 0

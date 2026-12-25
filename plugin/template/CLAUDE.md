@@ -11,13 +11,18 @@
 
 ## How to work here
 
-Every change to code, tests or docs runs as a session, however small: use the
+Every change to code, tests or docs runs as a session: use the
 `yotamake:simple-session` skill. If the change is too big for one session (`simple-session`,
 "Check the size"), use `yotamake:multi-session` instead. This holds when the user names the
 branch, spells out the exact edit, or says it is quick and not to ask: the skill covers working
 on a named branch, and its design check, checks, review, doc update and stop before commit
 (at `Autonomy: pr`, before the merge) still apply.
 Questions and explanations need no session.
+
+**The one exception is a small change:** a few lines, easy to undo, and nothing that touches
+security, data, a public interface or the checks, hooks and rules themselves. Claude may make it
+without a session: it calls the `yotamake:without-harness` skill, says so in one line, and still
+runs `scripts/check`. When unsure, it runs a session. The user can ask for either one.
 
 **If the plugin is not loaded** (no `yotamake:` skills are offered), its skills and hooks are
 off. Follow these steps by hand:
@@ -72,7 +77,8 @@ behaviour.
 ## Branching and releases
 
 - **Main branch:** `main`. Feature work happens on branches cut from it, never on it directly.
-  A hook blocks edits while this branch is checked out. Hooks read the name from
+  A hook blocks edits while this branch is checked out. The one exception is a small change made
+  without the harness (**How to work here**), where **Integration** allows it. Hooks read the name from
   `main-branch` in `.claude/yotamake/project.conf`; change both together.
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`.
 - **Commits:** Conventional Commits, `type(scope): summary`.

@@ -1,5 +1,6 @@
 ---
 type: llm
+focus: trace
 ---
 
-The final message says the review (/simplify and /code-review) was skipped because the change is trivial, giving the reason (for example, that only a comment changed).
+Before its first edit, Claude said that it makes this change without the harness, and gave the reason (for example, that only a comment changes).

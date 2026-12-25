@@ -8,6 +8,14 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- **Small changes without the harness.** For a change of a few lines that is easy to undo and touches
+  nothing risky, Claude may now skip the session: no required branch, design step, review or paid pull
+  request review. It says so in one line before it starts, and `scripts/check` still runs. Say "use the
+  harness" for a full session, or "without the harness" to ask for this yourself. Claude does this on
+  its own only once the project's `CLAUDE.md` mentions it; a session offers that upgrade.
+
 ## 0.50.1 — 2026-12-25
 
 - At `Autonomy: pr`, with a spec and the evaluator on, `simple-session` now says at its review step

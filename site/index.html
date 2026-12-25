@@ -72,7 +72,7 @@ Commit and merge into main?</span></div>
       <table class="compare">
         <thead><tr><th>Without a method</th><th>With Yotamake</th></tr></thead>
         <tbody>
-          <tr><td>Edits land on main, or in one large change that is hard to review.</td><td>Every change is one branch with one concern. A hook refuses edits on main.</td></tr>
+          <tr><td>Edits land on main, or in one large change that is hard to review.</td><td>Every change is one branch with one concern, and a hook refuses edits on main. Only a small change may skip the branch, and Claude says when it does.</td></tr>
           <tr><td>"Done" is claimed before the tests, lint or types have run.</td><td>Claude runs <code>scripts/check</code> before it proposes a commit. If it skips that, a hook sends it back once.</td></tr>
           <tr><td>New helpers duplicate old ones, and layers call what they should not.</td><td>Claude looks for code to reuse and checks your Architecture section and ADRs first. A conflict stops for your decision.</td></tr>
           <tr><td>Commits, merges and pushes happen without anyone looking.</td><td>Each one needs your yes. By default Claude asks at each step. A project can let one yes reach a reviewed pull request, which you merge.</td></tr>

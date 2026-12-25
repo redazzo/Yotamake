@@ -40,9 +40,9 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 | Rule | Enforcer |
 |---|---|
-| Every change to code, tests or docs runs as a session | Nothing. `session-context.sh` restates it at session start. The rows below cover its checks and review |
-| No edits while the main branch is checked out | Hook: `pre-edit-main-branch.sh` |
-| No commits on the main branch | Hook: `pre-bash-git.sh` |
+| Every change to code, tests or docs runs as a session, except a small one without the harness (ADR-0023) | Nothing, and nothing checks that such a change is small. `session-context.sh` restates it at session start. The rows below cover its checks and review |
+| No edits while the main branch is checked out | Hook: `pre-edit-main-branch.sh`, except for a small change without the harness, until the user's next prompt |
+| No commits on the main branch | Hook: `pre-bash-git.sh`, except for a small change without the harness |
 | `main` changes only by a pull request, and is never force-pushed | GitHub: the "Protect main" ruleset of this repository, with no exceptions and no approvals needed. At `Autonomy: pr`, Hook: `push-guard.sh` asks first |
 | Leave the files in `.claude/yotamake/protected-paths.conf` alone | Hook: `pre-edit-protect.sh` |
 | Branch names use one of the prefixes | Nothing |
