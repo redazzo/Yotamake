@@ -7,7 +7,7 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.50.0 — 2026-12-25
 
 One approval can now reach a pull request that is ready to merge. This is off by default: until you
 set it, Claude asks as before. Two changes reach every project that uses the pull request review:
