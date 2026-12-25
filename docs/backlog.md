@@ -188,7 +188,8 @@ toki's commands were tried by hand, but no session has followed
 [`duplicate-check.md`](../plugin/reference/duplicate-check.md) from start to end, and no eval case covers
 it. In the first such session, look at what Claude does. An eval case could put a stand-in `toki` on the
 `PATH` and check that it runs once, that "not checked" is not reported as "none", that a hosted service is
-asked about first, and that no finding changes code without a yes.
+asked about first, and that no finding changes code without a yes. The fixture's `CLAUDE.md` turns the
+check off, so that eval results do not depend on the machine; that case has to turn it on.
 
 ## Gaps left in the git and protected-paths guards
 

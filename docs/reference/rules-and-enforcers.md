@@ -93,7 +93,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 | Rule | Enforcer |
 |---|---|
-| The plugin stays generic: nothing specific to one stack or project | Review (the design read) |
+| The plugin stays generic: nothing specific to one stack or project, but for toki, an optional tool | Review (the design read) |
 | Skills read project facts only from named `CLAUDE.md` sections | Check (`sections`) for the names. Review for the rest |
 | Hooks let the edit through (exit 0) when they cannot decide; the push guard asks | Review, and the cases in `scripts/test-hooks.sh` |
 | The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0017) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`. Review (the design read) that no hook starts it |

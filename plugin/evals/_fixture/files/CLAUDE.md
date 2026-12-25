@@ -36,6 +36,8 @@ npm test    # run the tests
 
 **Test-first:** `no`.
 
+**Duplicate check:** off
+
 ## Branching and releases
 
 - **Main branch:** `main`. Work on branches cut from it, except for a small change made

@@ -220,8 +220,8 @@ for it.
   missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
 - **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Two
   exceptions, neither required: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
-  needs `claude`, where a project runs them; and a skill may use toki when it finds it installed
-  (`duplicate-check.md`), and works the same without it.
+  needs `claude`, where a project runs them; and a hook looks for toki, which the skills use when it
+  is installed (`duplicate-check.md`) and do without when it is not.
   Every paid run a harness script starts has a spend cap. Runs on Linux
   and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
   passes for the plugin and the marketplace.

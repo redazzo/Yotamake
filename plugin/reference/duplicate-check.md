@@ -6,17 +6,19 @@ installed: `simple-session`, "Review"; `multi-session`, "Closing out"; and `auto
 re-writes code already in the repository.
 
 What turns the check on is toki on this machine, not a setting in the project: it runs in every
-repository that has the harness, also one where nobody ran `toki setup`. When the project's
-`CLAUDE.md` or the user says not to run it, do not.
+repository that has the harness, also one where nobody ran `toki setup`. Do not run it when the user
+says so, or when the **Checks** section of CLAUDE.md has the line `**Duplicate check:** off`. Without
+that line, it is on.
 
 ## When
 
 Once, on the complete work, when `/simplify`'s fixes are in: in a single session's review, or at
 the end of an effort, not in each of its sessions. A docs-only or trivial single session has none.
 
-Run `toki check`. It compares the branch, uncommitted work included, with the main branch. So when
-an effort's sessions are already merged, it would not see them: run
-`toki check --commits <A>..HEAD` instead.
+Run `toki check --main <main branch>`, with the name from the `Main branch` line in CLAUDE.md,
+**Branching and releases** (`main` without one). It compares the branch, uncommitted work included,
+with that branch. So when an effort's sessions are already merged, it would not see them: run
+`toki check --commits <A>..HEAD` instead, which takes no `--main`.
 
 - `<A>` is the main branch's commit from just before the effort's first session was merged;
   `log.md` has the sessions' commits.
@@ -27,13 +29,18 @@ an effort's sessions are already merged, it would not see them: run
 
 For a phase whose branch was cut from the phase before it, run `toki check --main <that branch>`.
 
-## First: does code leave the machine?
+## First: `toki status`
 
-A repository's `.toki/config.toml` can name a hosted embedding service. The check then sends code
-there, with a key from the user's environment, and costs money. So before the first check, run
-`toki status`, which calls no service. When it names a hosted service, do not run the check until the
-user has said yes to that service for this repository. An approval of the work is not that yes.
-Report the check as "not run", with the service, and ask; under autopilot, nobody may assume it.
+Before the first check, run `toki status`, which calls no service.
+
+- **Is it toki?** When the output does not start with `toki status:`, another program has that name, or
+  toki is broken. Run nothing more of it, and report the check as "not run".
+- **Does code leave the machine?** A repository's `.toki/config.toml` can name a hosted embedding
+  service. The check then sends code to the address it gives, with a key from the environment variable
+  it names, and costs money. When the status names such a service, do not run the check until the user
+  has said yes to its host, its address and its key variable, all three, for this repository. Ask again
+  when one changes. An approval of the work is not that yes. Report the check as "not run", and ask;
+  under autopilot, nobody may assume it.
 
 This holds whatever the project's own toki section says.
 
