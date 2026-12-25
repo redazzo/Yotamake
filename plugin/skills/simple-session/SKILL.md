@@ -234,6 +234,11 @@ If any part changed a file, run `scripts/check` again.
 
 ## 7. Stop and report
 
+First, when a line starting `Duplicate check:` is in your context, follow
+`<this skill's directory>/../../reference/duplicate-check.md`: it is the last thing to run, and
+that file says when it waits for the pull request. In a `multi-session` effort, only the last session
+does this, and under autopilot none.
+
 Do not commit yet. (Inside a `multi-session` effort, its rules come first: "Running
 sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell the user:
 
@@ -251,6 +256,7 @@ sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell
 - the check results (one line each);
 - the review: which skills you ran, what they found and fixed; on a docs-only branch, what
   the fit read moved, or that nothing had outgrown its doc; or why it was skipped as trivial;
+- the duplicate check's result, if there was one to run;
 - any side-fixes, each finding not acted on and where it went (a backlog entry, the ledger,
   or this report), and the findings you dropped as wrong, one line each;
 - the commit message you propose (Conventional Commits, `type(scope): summary`, ending with

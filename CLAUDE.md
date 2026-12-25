@@ -191,7 +191,7 @@ for it.
   out, and owns no rules).
 - **Boundaries:** the plugin stays generic: anything specific to one stack or project goes in
   the target's `CLAUDE.md` or `scripts/check` as a `FILL IN` placeholder, never in a skill or
-  hook. Skills read project facts only from named `CLAUDE.md` sections. The installer never
+  hook (toki is the exception, see **Constraints**: no project has to name it). Skills read project facts only from named `CLAUDE.md` sections. The installer never
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
   anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
   `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
@@ -218,9 +218,10 @@ for it.
   the project facts hooks read are in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0008).
   Skills name the `CLAUDE.md` sections they read in bold and say what to do when one is
   missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
-- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. The one
-  exception is opt-in: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
-  needs `claude`, where a project runs them.
+- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Two
+  exceptions, neither required: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
+  needs `claude`, where a project runs them; and a hook looks for toki, which the skills use when it
+  is installed (`duplicate-check.md`) and do without when it is not.
   Every paid run a harness script starts has a spend cap. Runs on Linux
   and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
   passes for the plugin and the marketplace.

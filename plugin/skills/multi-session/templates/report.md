@@ -61,6 +61,8 @@ run", and why.>
 - **Review:** <the one review of the whole effort, from `log.md`: what each part of
   `simple-session`, "Review", found, fixed and left and why, or why it was skipped
   (docs-only, trivial)>
+- **Duplicate check:** <only when toki is installed: the result, and its question for each
+  finding, as `duplicate-check.md` says. Otherwise leave this line out.>
 - **Pull request review:** <only at `Autonomy: pr`, with the review on: what it found, what was
   fixed or not and why, and whether the final review ran. Otherwise leave this line out.>
 - **Size:** <per session, the estimate beside the real size, from `log.md`; then the total>

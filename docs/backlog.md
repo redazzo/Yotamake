@@ -166,33 +166,6 @@ task needs it, so a small fix costs little. Here every code change pays for the 
 session. This is the main cost of the harness's strength (enforcement), so measure it before
 cutting anything.
 
-## Run `toki check` once the work is complete
-
-**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
-**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the user asked for
-it; start once ADR-0021 and ADR-0022 have landed, since it changes the same steps.
-
-[toki](https://github.com/redazzo/toki) finds new code that copies or re-writes code already in the
-repository. When it is installed, Claude should run it once on the complete work: at the end of a
-multi-session effort, over the whole effort, or at the end of a single session when there is only
-one. When it is not installed, nothing changes and nobody is asked to install it.
-
-To settle in the design step:
-
-- **Where it runs.** `toki check` compares the branch with the main branch, uncommitted work
-  included, so it can run beside the review: in autopilot, after `git reset --soft`. Then a finding
-  can still be fixed in the same commit. When an effort is stepped through and each session is merged,
-  the main branch moves, so it needs `--commits A..B` from where the effort began.
-- **What happens to its findings.** `toki instructions` prints its own rules: it only reports,
-  blocks nothing, and Claude changes nothing for a finding without the user's yes. Under autopilot
-  that yes has to wait for the report.
-- **"Not checked" is not "none".** toki reads only TypeScript and Python. Run on this repository
-  (2026-12-25), it said `not checked` and exited 0, so the report has to say which one it was.
-- **Not twice.** A project whose `CLAUDE.md` already has toki's section runs it in every session.
-- **How the plugin names it.** The plugin has to work for any project (Boundaries), so this is an
-  optional tool that a skill looks for, not a requirement. A project fact that names a duplicate
-  checker is the other way.
-
 ## A live autopilot run with the run rule
 
 **Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
@@ -204,6 +177,19 @@ A single session and a small autopilot effort ran live at `Autonomy: pr` on 2026
 parked with work in a stash, a resume after `/clear` or automatic compaction, the stop before the push
 after a failed evaluation, a final review the session chose to run, and the push guard's prompts in an
 interactive conversation. In the first run that meets one of these, look at what Claude does.
+
+## The duplicate check has not run in a live session
+
+**Priority: Low** · **Category:** Evals · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first session in a
+TypeScript or Python project with toki installed, or "Eval sandbox denies `git`" is closed.
+
+toki's commands were tried by hand, but no session has followed
+[`duplicate-check.md`](../plugin/reference/duplicate-check.md) from start to end, and no eval case covers
+it. In the first such session, look at what Claude does. An eval case could put a stand-in `toki` on the
+`PATH` and check that it runs once, that "not checked" is not reported as "none", that a hosted service is
+asked about first, and that no finding changes code without a yes. The fixture's `CLAUDE.md` turns the
+check off, so that eval results do not depend on the machine; that case has to turn it on.
 
 ## Gaps left in the git and protected-paths guards
 
@@ -777,7 +763,7 @@ Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git res
 `allow` in the template's settings, so each can prompt outside auto mode, and a prompt at night
 holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
 every project, and `autopilot.mjs` has a path that differs per machine and version. The same holds
-for `evaluate.sh`, `pr-review.sh`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
+for `evaluate.sh`, `pr-review.sh`, `toki`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
 ADR-0022 adds no allow rule for `gh`, since a broad one would also allow a merge.
 
 ## Autopilot context growth

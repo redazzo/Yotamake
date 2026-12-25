@@ -7,6 +7,9 @@ You opened the pull request, so you run that review and answer it. The user merg
 
 Never merge, approve or close the pull request, and never mark it ready for review.
 
+Before you ask the user to merge, wherever this file says to, do the duplicate check when a line
+starting `Duplicate check:` is in your context (`duplicate-check.md`, beside this file).
+
 This file is written for `Autonomy: ask`. When the `Autonomy` line in the same section says `pr`,
 first read `autonomy-pr.md`, beside this file: "Answering the pull request review" there says which
 of the questions below you do not ask.
