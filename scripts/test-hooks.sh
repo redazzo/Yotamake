@@ -754,6 +754,16 @@ sleep 0.02; (cd "$w" && bash scripts/check)
 wh_is commit 0 "checked"
 wh_prompt; wh_is edit 2 "after the user's next prompt"; wh_is commit 0 "the user's yes to the commit"
 wg add -A && wg commit -q -m x; wh_is commit 2 "after its commit"
+wh_call yotamake:without-harness; wh_prompt; wh_is commit 0 "one prompt after the call"
+wh_prompt; wh_is commit 2 "a second prompt: the user did not say yes"
+# On a branch and back: local main is still where it was.
+wh_call yotamake:without-harness; wh_prompt; wg switch -q -c fix/y; wg commit -q --allow-empty -m y
+wh "\"tool_input\":{\"file_path\":\"$w/src/a.js\"}" post-edit-mark.sh
+wg switch -q main; (cd "$w" && bash scripts/check); wh_is commit 2 "after a commit on another branch"
+# A project without the stamp: the call and the prompt that ends it count too.
+printf 'true\n' > "$w/scripts/check"; rm "$w/.git/yotamake-events"
+wh_prompt; [[ ! -e "$w/.git/yotamake-events" ]] || { echo "FAIL no stamp: a prompt started a log"; failed=1; }
+wh_call yotamake:without-harness; wh_is edit 0 "no stamp"; wh_prompt; wh_is edit 2 "no stamp, after a prompt"
 echo bad >> "$w/.git/yotamake-events"; wh_is edit 2 "a log that cannot be read"
 
 # --- record-event.sh run: the run log (ADR-0016; spec A1, A2) ----------------------

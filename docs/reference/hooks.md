@@ -245,8 +245,8 @@ Claude creating it with Edit or Write; a person makes it.
 ([ADR-0023](../decisions/0023-small-changes-without-the-harness.md)) may be made on the main branch.
 When Claude calls the `without-harness` skill, `record-event.sh` logs a `without-harness` event in
 `yotamake-events`. The edit hook then lets that conversation edit there until the user's next prompt.
-The commit hook lets it commit there after that prompt too, until HEAD moves, since the prompt may be
-the user's yes. A subagent's call, and one in a worktree with an autopilot run under way, are not
+The commit hook lets it commit there after that prompt too, since the prompt may be the user's yes,
+until HEAD moves or the user sends another. This works also where `scripts/check` writes no stamp. A subagent's call, and one in a worktree with an autopilot run under way, are not
 logged. When the log cannot be read, the edit is refused as usual. The Stop gate and the commit gate
 do not change.
 
@@ -308,6 +308,10 @@ in `npx -c` are not recognised. A push started with the Monitor tool meets a `Ba
 Claude Code 2.1.314 on. A person who sets
 `disableAllHooks` in their own settings has no guard, and at `pr` no `ask` rule for push. The
 guard was tested with made-up hook input; ADR-0022 lists what was probed in Claude Code.
+
+Nothing checks that a change made without the harness is small: Claude judges it. The user's prompt
+ends the exception only in the worktree the conversation is in, so one sent after Claude moved to
+another worktree leaves it open in the first.
 
 The run log holds only what Claude Code reports to hooks. An agent that ends any other way
 leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that

@@ -36,15 +36,18 @@ cheap, accepting that a wrong judgment reaches a commit without a review.
    not wait. The user can answer "use the harness", or ask for "without the harness" themselves.
 2. **What is small** belongs to the `without-harness` skill: a few lines, easy to undo, and nothing
    that touches security, data, a public interface or the checks, hooks and rules themselves. Its
-   wording may change without an ADR while that holds.
+   wording may change without an ADR while that holds. It is wider than a trivial branch: a few lines
+   of logic count, and go without a review. A bug whose cause is not known yet does not, nor does a
+   change in behaviour where the project says `Test-first: yes`.
 3. **`scripts/check` stays.** The Stop gate and the commit gate still ask for it. The branch, the
    design step, the reviews, the evaluator and the pull request review go.
 4. **The skill call is the switch.** The hook that sees Skill calls logs a `without-harness` event
    in the worktree's events log. No second command can be forgotten, and the log shows when it was
-   used. A subagent's call, and one in a worktree with an autopilot run under way, are not logged.
+   used. A subagent's call, and one in a worktree with an autopilot run under way, are not logged. The call counts also
+   where `scripts/check` writes no stamp, since the main-branch rule holds there too.
 5. **It covers one request.** The edit hook lets the conversation edit on the main branch until the
    user's next prompt. A commit on the main branch is let through after that prompt too, because the
-   prompt may be the user's yes to it, until HEAD moves. Another conversation is not covered.
+   prompt may be the user's yes to it, until HEAD moves or they send another. Another conversation is not covered.
 6. **The commit carries `Review-skipped: no harness, <reason>`.** The commit gate already accepts
    that line, so its rules do not change.
 7. **The user's yes stays.** A commit the user did not ask for waits for it (R2), also at

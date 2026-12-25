@@ -21,7 +21,8 @@
 // yotamake-events in the worktree's git directory: one JSON line per event, in the order
 // written, each with the HEAD it saw. An edit event goes to the edited file's worktree; a
 // review or prompt event, which has no path, to the worktree of the hook's cwd. Only
-// repositories whose scripts/check writes the yotamake-check-passed stamp get events.
+// repositories whose scripts/check writes the yotamake-check-passed stamp get events, but for a
+// call of the without-harness skill and the prompts after it.
 //
 // The run log is yotamake-runs in the common git directory, which all worktrees share. No
 // decision reads it; the status view does. Format and rotation: docs/reference/hooks.md.
@@ -303,10 +304,13 @@ export function record(kind, input) {
     extra = {};
   } else return;
   const tree = hookTree(input);
-  if (!tree || !usesStamp(tree)) return;
-  const gd = gitDir(tree);
+  const gd = tree && gitDir(tree);
   if (!gd) return;
-  if (extra.event === 'without-harness') {
+  // The main-branch rule holds without the stamp too, so a call of without-harness counts
+  // there, and so does the prompt that ends it.
+  const small = extra.event === 'without-harness';
+  if (!usesStamp(tree) && !small && !(kind === 'prompt' && isFile(path.join(gd, LOG)))) return;
+  if (small) {
     // Not while an autopilot run is under way here (ADR-0023, item 4).
     const run = readRun(gd);
     if (run && !run.stopped) return;
@@ -315,16 +319,19 @@ export function record(kind, input) {
 }
 
 // withoutHarness(name, tree, session): true when this conversation's last call of the skill
-// still covers the action (edit or commit). steps.json says until when: `prompt` is the user's
-// next prompt. `head` goes on past it, until HEAD moves, since the user's yes to a commit is a
-// prompt too.
+// still covers the action (edit or commit). steps.json says how many of the user's prompts end
+// it: the first for an edit, the second for a commit, since the first may be the yes to it.
+// Past a prompt, a commit is covered only while HEAD has not moved since the call.
 export function withoutHarness(name, tree, session) {
   const gd = gitDir(tree);
   const events = (gd && session && readEvents(gd)) || [];
-  const mine = (kind) => findLast(events, 0, events.length, (e) => e.event === kind && e.session === session);
-  const start = mine('without-harness');
+  const start = findLast(events, 0, events.length, (e) => e.event === 'without-harness' && e.session === session);
   if (start < 0) return false;
-  return mine('prompt') < start || (loadTable().withoutHarness.until[name] === 'head' && events[start].head === headOf(tree));
+  const later = events.slice(start + 1);
+  const prompts = later.filter((e) => e.event === 'prompt' && e.session === session).length;
+  if (!(prompts < loadTable().withoutHarness.endsAtPrompt[name])) return false;
+  const head = events[start].head;
+  return prompts === 0 || (headOf(tree) === head && later.every((e) => e.head === head));
 }
 
 // readEvents(gd): the events in log order, or null when there is no log. Throws on a line

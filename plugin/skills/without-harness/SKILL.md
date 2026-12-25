@@ -16,6 +16,8 @@ All of these must hold. When unsure, use `simple-session`.
 - It touches none of: security (sign-in, permissions, secrets), stored data or its schema, a
   public interface (an API, a command, a format or any output that others rely on), or the checks,
   hooks and rules themselves (`scripts/check`, CI, `.claude/`, `.githooks/`, `CLAUDE.md`).
+- It is not a bug whose cause you still have to find (`debugging`, in a session), nor a change in
+  behaviour where **Checks** says `Test-first: yes`. Other logic may be small.
 - It goes against nothing in `CLAUDE.md`, **Architecture**, that you know of.
 - No autopilot run is under way, and the change is not part of a multi-session effort.
 
@@ -53,7 +55,8 @@ Protected files stay protected.
 
 ## It covers one request
 
-Calling this skill lets you edit on the main branch until the user's next message. For another
+Calling this skill lets you edit on the main branch until the user's next message, and commit there
+until the one after, so that they can say yes. If a hook still refuses, call it again. For another
 small change after that, judge again and call it again. If the user says "use the harness", run
 `simple-session` on what is there: on the main branch, first move the uncommitted work to a
 branch with `git switch -c`.

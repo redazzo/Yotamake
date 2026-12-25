@@ -17,7 +17,8 @@ Questions and explanations need no session.
 **The one exception is a small change:** a few lines, easy to undo, and nothing that touches
 security, data, a public interface or the checks, hooks and rules themselves. Claude may make it
 without a session: it calls the `yotamake:without-harness` skill, says so in one line, and still
-runs `scripts/check`. When unsure, it runs a session. The user can ask for either one.
+runs `scripts/check`. When unsure, or when the plugin is not loaded, it runs a session. The user can ask for
+either one.
 
 **If the plugin is not loaded** (no `yotamake:` skills are offered, as in a cloud session
 without it), read `plugin/skills/simple-session/SKILL.md` (or `multi-session`'s) and follow it
@@ -194,7 +195,8 @@ for it.
   overwrites a project-owned file, and merges `.claude/settings.json` without removing
   anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
   `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
-  (exit 0) when they cannot decide; the push guard asks.
+  (exit 0) when they cannot decide; the push guard asks. When a hook cannot tell whether a small
+  change goes without the harness, the main-branch rule holds (ADR-0023).
 - **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
   `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
   the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);

@@ -13,7 +13,8 @@ Questions and explanations need no session.
 **The one exception is a small change:** a few lines, easy to undo, and nothing that touches
 security, data, a public interface or the checks, hooks and rules themselves. Claude may make it
 without a session: it calls the `yotamake:without-harness` skill, says so in one line, and still
-runs `scripts/check`. When unsure, it runs a session. The user can ask for either one.
+runs `scripts/check`. When unsure, or when the plugin is not loaded, it runs a session. The user can ask for
+either one.
 
 ## Project overview
 
