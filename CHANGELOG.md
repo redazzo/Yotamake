@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.51.0 — 2026-12-25
 
 - **Small changes without the harness.** For a change of a few lines that is easy to undo and touches
   nothing risky, Claude may now skip the session: no required branch, design step, review or paid pull
