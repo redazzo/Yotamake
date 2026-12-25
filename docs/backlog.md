@@ -534,11 +534,17 @@ Consequences). A sandbox that allows writes only in the clone and the tools' cac
 `evaluate.sh`, or the leftover entries slow down or confuse `claude plugin list`.
 
 After three evaluator runs, `~/.claude/plugins/installed_plugins.json` had three project-scope entries
-for `yotamake@yotamake` whose folders, the runs' throwaway clones, were gone. The likely cause is the
-clone's `.claude/settings.json`: it enables the plugin, so Claude Code installs it for that folder.
-Nothing removes the entry when `evaluate.sh` deletes the clone. It looks harmless, but the list grows
-with each run, and it is a change outside the clone. First probe whether the run can start without
-installing the plugin, which it does not use: its Skill tool is off.
+for `yotamake@yotamake` whose folders, the runs' throwaway clones, were gone. Scratch folders set up
+with the harness had such entries too. The likely cause is `.claude/settings.json`: it enables the
+plugin, so Claude Code registers it for any folder it starts in. Nothing removes the entry when
+`evaluate.sh` deletes the clone. It looks harmless, but the list grows with each run. Claude Code
+writes it at startup, not the run's own commands, so the entry above, on what a run changes, does not
+cover it.
+
+First probe two things: whether a run can start without registering the plugin, and which of the
+plugin's hooks fire in the clone. The run has no Skill tool, but a hook such as `pre-edit-protect.sh`,
+which keeps secrets out of its context, should stay. `plugin/evals/_fixture/install-harness.sh` takes
+the plugin out of a fixture's settings; in the clone that same edit would leave the tree dirty.
 
 ## The evaluator with Git LFS, submodules or a partial clone
 
