@@ -248,10 +248,6 @@ The `write-doc` skill has the format for each. A repository with no `docs/README
 install) has none of these: move what lasts into CLAUDE.md or `README.md` (a requirement into
 CLAUDE.md's `## Requirements` list), and list follow-ups for the user in the close-out entry.
 
-When a line starting `Duplicate check:` is in your context, check the whole effort for duplicates, as
-`<this skill's directory>/../../reference/duplicate-check.md` says. Under autopilot, leave that to
-"The end" of `autopilot.md`.
-
 Mark each ledger row `done` or `none` as you go. When no row is `open`, mark every session done,
 write a close-out entry in `log.md` listing what is left for the user, and ask before deleting
 the folder. A committed folder is deleted in a commit of its own.

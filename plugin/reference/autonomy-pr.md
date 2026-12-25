@@ -87,8 +87,8 @@ Follow `simple-session`, with these changes:
    request. Delete a committed spec file, in a commit of its own, before the push; a
    git-ignored one stays until the merge.
 5. **Answer the review** (below), when the project has it on.
-6. **Report and ask for the merge.** Give what `simple-session`, "Stop and report", lists, with the
-   pull request's link in place of the commit message.
+6. **Report and ask for the merge.** Do `simple-session`, "Stop and report", now, its duplicate check
+   first, with the pull request's link in place of the commit message.
 
 A change the user asks for after that is approved by their asking, while the pull request is open:
 make it on the branch, check and review it, commit, and push.
@@ -123,8 +123,8 @@ pull request, branch `<branch>`". Record the approval once the mother branch is 
 **During the run,** follow `autopilot.md`. In the committed setup, the approval is the yes for each
 session's push. Open no draft pull request early.
 
-**The end of the run.** Do "The end" of `autopilot.md` up to and including the duplicate
-check. Then, unless something above stops the work, do not write the report or ask its question yet:
+**The end of the run.** Do "The end" of `autopilot.md` up to its report step. Then, unless something
+above stops the work, do not write the report or ask its question yet:
 
 1. **Write the pull request's text** (below) in a file outside the repository, while the folder is
    there to read.
@@ -136,9 +136,10 @@ check. Then, unless something above stops the work, do not write the report or a
 4. **Push, and open the pull request.** Write its link in `log.md`; in the committed setup, only
    with a later commit. If the branch has an open pull request already, update its text.
 5. **Answer the review** (below), when the project has it on.
-6. **Report.** Fill in `report.md` as "The end" says, with the pull request's link, and notify the
-   user. If the folder is gone, give the report in the chat only. Parked sessions and their
-   questions come first. Ask for one thing: to merge the pull request, and to mark it ready first
+6. **Report.** First the duplicate check, as the report step of "The end" says. The run is already
+   stopped, so do not `stop` it again. Fill in `report.md` as that step says, with the pull request's
+   link, and notify the user. If the folder is gone, give the report in the chat only. Parked sessions
+   and their questions come first. Ask for one thing: to merge the pull request, and to mark it ready first
    if it is a draft. Proposed ADRs and new requirements stay proposed until the user confirms them.
 
 - **No session finished:** there is no pull request. Report what is parked, and ask only for those

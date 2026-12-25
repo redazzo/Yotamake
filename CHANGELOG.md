@@ -11,9 +11,9 @@ how a release closes it.
 ## 0.52.0 — 2026-12-25
 
 - **A duplicate check with toki, if you have it.** When [toki](https://github.com/redazzo/toki) is
-  installed, Claude runs `toki check` once on the complete work: in a single session's review, or at
-  the end of a multi-session effort. It lists what it finds in the report and changes nothing for a
-  finding without your yes. It runs in every repository with the harness once toki is on your machine;
+  installed, Claude runs `toki check` once on the complete work, as the last thing a single session
+  or a multi-session effort runs before its report. It lists what it finds in the report and changes
+  nothing for a finding without your yes. It runs in every repository with the harness once toki is on your machine;
   to turn it off for a project, add the line `**Duplicate check:** off` under **Checks** in its
   `CLAUDE.md`. Claude asks first where the project's toki
   settings send code to a hosted service. Without toki, nothing changes.

@@ -230,13 +230,14 @@ Otherwise review the branch's diff against the main branch in three parts:
 3. **Bugs.** Run the built-in `/code-review` skill at low effort. Fix each finding that is a
    real defect in this branch's change.
 
-When a line starting `Duplicate check:` is in your context, and this is not a session of a
-`multi-session` effort, read `<this skill's directory>/../../reference/duplicate-check.md` once
-part 1's fixes are in, and follow it beside parts 2 and 3.
-
 If any part changed a file, run `scripts/check` again.
 
 ## 7. Stop and report
+
+First, when a line starting `Duplicate check:` is in your context, follow
+`<this skill's directory>/../../reference/duplicate-check.md`: it is the last thing to run, and
+that file says when it waits for the pull request. In a `multi-session` effort, only the last session
+does this, and under autopilot none.
 
 Do not commit yet. (Inside a `multi-session` effort, its rules come first: "Running
 sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell the user:

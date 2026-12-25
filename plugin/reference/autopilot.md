@@ -247,22 +247,18 @@ When no session is ready:
    whole effort. Fix what it finds and run `scripts/check` again. Add what it found, fixed and
    left to `log.md`. A design conflict you cannot fix goes at the top of the report, as part of
    the question.
-5. **Check for duplicates (both setups).** When a line starting `Duplicate check:` is
-   in your context, follow `duplicate-check.md`, beside this file, on the whole effort. Local: start it in the background
-   during the review, once `/simplify`'s fixes are in. Write the result in `log.md`. Committed: wait
-   for the result, then run `scripts/check`, commit the folder's update alone, with
-   `Review-skipped: trivial`, before you go on. Push that commit only when the work has passed its
-   evaluation, if it had one, and nothing else stops it (`evaluate.md`, "What it means for the rest").
-6. **Report.** Run `stop "finished"`. Copy `report.md` from the `multi-session` skill's
-   `templates/` into the folder, fill it in, show it, and notify the user. Parked sessions come
-   first: what each waits for, and which sessions wait for it.
-7. **One question.** End the report with it: commit the effort and merge the mother branch into
+5. **Report.** When a line starting `Duplicate check:` is in your context, first follow
+   `duplicate-check.md`, beside this file, on the whole effort. Then run `stop "finished"`.
+   Copy `report.md` from the `multi-session` skill's `templates/` into the folder, fill it in, show
+   it, and notify the user. Parked sessions come first: what each waits for, and which sessions wait
+   for it.
+6. **One question.** End the report with it: commit the effort and merge the mother branch into
    the main branch, or, if the `Integration` line says pull requests or the environment assigns
    the branch, commit, push it and open a pull request. Change nothing before the answer.
 
-If no session finished, there is nothing to land: go straight to the report, give only what is
-parked, and ask only for those answers. Then go on, on the same branch: record them, `resume`,
-and `reset` each session.
+If no session finished, there is nothing to land: go straight to the report, without the
+duplicate check, give only what is parked, and ask only for those answers. Then go on, on the same
+branch: record them, `resume`, and `reset` each session.
 
 **On yes,** in this order:
 
@@ -322,7 +318,7 @@ Then go on from where the run was:
 ## Turning it off partway
 
 Run `stop "user turned it off"`. `multi-session`, "Autopilot", says what to write in the folder.
-Local only: the work so far is in checkpoints, which must not stay. Do **Undo the checkpoints**,
-**Review** and **Check for duplicates** in "The end" on it, report, and commit it after the user's
-yes, as one session. Then run `stop "landed"`.
+Local only: the work so far is in checkpoints, which must not stay. Do **Undo the checkpoints**
+and **Review** in "The end" on it, report (without the duplicate check, which the effort's last
+session runs), and commit it after the user's yes, as one session. Then run `stop "landed"`.
 Then ask whether the next sessions build on that branch or it is merged first.
