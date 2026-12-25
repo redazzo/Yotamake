@@ -6,9 +6,8 @@ status: current
 
 # One approval to a pull request
 
-**Date:** 2026-12-25 · **Status:** built on `feat/autonomy-pr`, not yet reviewed, merged or run live
-when this was written · **Design:**
-[ADR-0022](../../decisions/0022-one-approval-to-a-pull-request.md), Proposed.
+**Date:** 2026-12-25 · **Status:** built on `feat/autonomy-pr`, and run live once · **Design:**
+[ADR-0022](../../decisions/0022-one-approval-to-a-pull-request.md), accepted 2026-12-25.
 
 The user wants to be asked twice in a build: to approve the plan, and to merge the pull request. This
 is the second of two phases. The first,
@@ -97,26 +96,23 @@ assumed, and the user has yet to confirm them.
 | A11 | At `ask`, the prompts are as before | `scripts/test-install.sh` |
 | A12 | The guard works without the plugin, and asks when its script is missing | `scripts/test-install.sh`, and the probes |
 | A13 | A fact that differs from its `CLAUDE.md` line is reported | `scripts/test-consistency.sh` here. `doctor`'s side is text, not run |
-| A14 | At `pr`, an effort reaches a reviewed pull request with no question in between | Not checked: it needs the live run |
+| A14 | At `pr`, an effort reaches a reviewed pull request with no question in between | In part: the live run, for a single session. Not for a whole effort |
 
 ## Not checked
 
-- **No live run yet.** It is still to come, as S11b, on a scratch repository and with the user there.
-  Its result will be added here as a dated note.
 - The push guard in an interactive conversation. The probes were headless.
 - macOS.
 - What `doctor` and `setup` do with the new text. Neither skill was run.
 - The method was walked with stand-ins for a single session with a spec, and for the end of a run
-  with a parked session. Not walked: the stop after a failed evaluation, "run all phases", the
-  committed setup, and skipping the final review.
+  with a parked session. Not walked: the stop after a failed evaluation, "run all phases" and
+  the committed setup.
 - No eval case was run.
 
 ## What is left
 
-- The user's yes to ADR-0022. Until then ADR-0013 and ADR-0020 are in force.
 - A live run of a whole effort on autopilot —
-  [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule). The rest is
-  done: see the update below
+  [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule). The live run
+  of a single session is below
 - Gaps in the paid scripts:
   [the reviewer's `git` commands](../../backlog.md#the-reviewers-read-only-git-commands-can-still-write),
   [a review that cannot succeed](../../backlog.md#a-review-that-cannot-succeed-is-run-again),
@@ -126,7 +122,7 @@ assumed, and the user has yet to confirm them.
 - [Eval cases](../../backlog.md#eval-cases-for-autonomy-pr-and-the-evaluator), and
   [macOS](../../backlog.md#try-the-scripts-on-macos)
 
-## Update, 2026-12-25: the live run, and this repository's switch
+## The live run, and this repository's switch
 
 S11b ran one live single session at `Autonomy: pr`, on a private scratch repository with a small
 command-line tool: headless, in auto mode, with this branch's plugin (0.50.0). It built on

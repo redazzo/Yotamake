@@ -255,6 +255,9 @@ the line comments and $2.65 for the summary. It found eight points, none a block
 in-session review had fixed two defects. The most useful was an old copy of an effort shown as
 the current one, which the in-session review missed.
 
+From #7 (2026-12-25, about 6,500 added lines, the same pin): $8.84 for the line comments and $5.57 for
+the summary, inside the $15 cap of each. It found seven points, none a blocker, mostly in the docs.
+
 ## Copies of the main-branch reader
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
@@ -507,6 +510,16 @@ At `pr`, Claude runs a failed review once more without asking (ADR-0022, item 16
 reason. A run that hit its cap, or a pin that names an alias, fails the same way again and costs the
 same again, up to $30 at the default caps. `pr-review.sh` could use a separate exit code for these,
 and `autonomy-pr.md` say to ask at once.
+
+## An approval to push never lapses
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** Claude pushes to a branch
+whose pull request was already merged or closed.
+
+`push-guard.sh approve` records the branch and the time, and nothing reads the time. A user who merges
+on GitHub without telling Claude leaves the branch approved in that worktree. The guard could stop
+trusting a record after some days, or one whose branch is already in the main branch.
 
 ## The evaluator stays in its clone only by instruction
 

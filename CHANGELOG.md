@@ -2,7 +2,8 @@
 
 What changed in each release of the Yotamake plugin, newest first. Get the latest with
 `claude plugin update yotamake@yotamake --scope user` (`README.md`, "Updating", covers a
-repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
+repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`,
+except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
@@ -11,6 +12,8 @@ how a release closes it.
 
 - At `Autonomy: pr`, with a spec and the evaluator on, `simple-session` now says at its review step
   to evaluate first. In a live run Claude did the two in the wrong order.
+- Since 0.50.0, `simple-session` and `multi-session` no longer repeat some sentences they, or the
+  skill they point to, already say elsewhere, such as "Never work on the main branch". No rule changed.
 
 ## 0.50.0 — 2026-12-25
 
