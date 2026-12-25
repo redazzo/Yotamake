@@ -107,6 +107,7 @@ cat > "$r/.scratchpad/odd/plan.md" <<'P'
 ## S1 — Merge `a` — `b` — `waiting for review: https://example.invalid/pr/1`
 ## S2 — Now — `in progress (worktree ../x)`
 ## S3 — Later — `todo`
+Needs: S2
 ## S4 — No status
 P
 printf '| ID | Session | Question | Answer |\n|---|---|---|---|\n| D1 | S2 | Use a \\| b? | — |\n| D2 | S3 | Not yet asked | — |\n| D3 | S2 | Old | yes |\n' > "$r/.scratchpad/odd/decisions.md"
@@ -116,6 +117,15 @@ want "what waits" "$r" 'm.waiting.map((x) => [x.kind, x.session, x.id, x.text].j
 want "sessions of this repository only" "$r" 'm.sessions.available && m.sessions.list.map((s) => s.id).join() === "s1,s2"'
 [[ $(status "$r" | head -2 | tail -1) == *"D1 (.scratchpad/odd, S2)"* ]] || fail "what waits is not listed first"
 text_has "names a session with no status" "$r" 'problem: S4 has no status'
+
+# A parked session waits on the user, and so does its open decision; one for a session that
+# needs it does not yet.
+mkdir "$r/.scratchpad/parked"
+printf '## S1 — A — `parked: a yes to `paid` runs`\n## S2 — B — `todo`\nNeeds: S1\n' > "$r/.scratchpad/parked/plan.md"
+printf '| ID | Session | Question | Answer |\n|---|---|---|---|\n| D1 | S1 | Pay? | — |\n| D2 | S2 | Later? | — |\n| D3 | Close-out | End? | — |\n' > "$r/.scratchpad/parked/decisions.md"
+want "what a parked session waits for" "$r" 'm.waiting.filter((x) => x.effort === ".scratchpad/parked").map((x) => [x.kind, x.session, x.id, x.text].join("|")).join(" ; ") === "decision|S1|D1|Pay? ; parked|S1||a yes to paid runs"'
+text_has "a parked session waits on the user" "$r" '^  parked S1 \(\.scratchpad/parked\): a yes to paid runs$'
+rm -r "$r/.scratchpad/parked"
 
 # With no session left, every open decision waits, one for no numbered session too.
 mkdir "$r/.scratchpad/over"
@@ -146,17 +156,21 @@ cp "$sm/.git/modules/sub/index" "$tmp/index.before"
 text_has "a repository with a submodule" "$sm" '0 uncommitted files'
 cmp -s "$sm/.git/modules/sub/index" "$tmp/index.before" || fail "the view wrote a submodule's index"
 
-# The session-start hook has its own reader of plan.md, since it runs without Node: both name
-# the same next session.
+# The session-start hook has its own reader of plan.md, since it runs without Node. Both give
+# the same answer: the same next session, or the same words when there is none (ADR-0021).
 n=$tmp/next
 git init -q -b main "$n"; mkdir -p "$n/.scratchpad/p"
-same_next() { # <name> <the next session, or none>; the plan is on stdin
-    local hook
+same_answer() { # <name> <what both say of the effort>; the plan is on stdin
+    local hook view
     cat > "$n/.scratchpad/p/plan.md"
-    hook=$(bash "$here/../plugin/template/.claude/yotamake/session-context.sh" "$n" | sed -n 's/^  \.scratchpad\/p: next is \(S[0-9a-z]*\).*/\1/p')
-    [[ ${hook:-none} == "$2" ]] || fail "session-context.sh, $1: next is '$hook'"
-    want "$1" "$n" "(m.efforts[0].next ?? 'none') === '$2'"
+    hook=$(bash "$here/../plugin/template/.claude/yotamake/session-context.sh" "$n" | sed -n 's/^  \.scratchpad\/p: //p')
+    # The hook adds the title to a next session.
+    [[ $hook == "$2" || ( $2 == "next is "* && $hook == "$2 — "* ) ]] || fail "session-context.sh, $1: '$hook'"
+    view=$(status "$n" | sed -n 's/^Effort \.scratchpad\/p: //p')
+    [[ $view == "$2" ]] || fail "the status view, $1: '$view'"
 }
+same_next() { same_answer "$1" "next is $2"; }
+all_done='every session is done; close-out is next'
 same_next "next in the real plan" S3b < "$here/fixtures/status/plan.md"
 # The templates multi-session copies, as they are: a change of format shows here.
 templates=$here/../plugin/skills/multi-session/templates
@@ -164,10 +178,84 @@ same_next "next in the plan template" S0 < "$templates/plan.md"
 cp "$templates/decisions.md" "$n/.scratchpad/p/"
 sed 's/.*"\(Autopilot: on (\)<yyyy-mm-dd>\(), mother branch\).*/\12026-01-01\2/' "$templates/README.md" > "$n/.scratchpad/p/README.md"
 want "the templates" "$n" 'm.efforts[0].problems.length === 0 && m.efforts[0].sessions.map((s) => s.id + ":" + s.status).join() === "S0:in progress,S1:todo" && m.efforts[0].decisions.map((d) => d.id + ":" + d.state).join() === "D1:open" && m.efforts[0].autopilot === "on"'
+run_file=$(git -C "$n" rev-parse --absolute-git-dir)/yotamake-autopilot
+stopped() { printf '{"folder":"%s","owner":"s1","stopped":%s}' "$n/.scratchpad/p" "$1" > "$run_file"; }
+stopped '"finished"'
+want "a stopped run" "$n" 'm.efforts[0].stopped === "finished" && m.waiting.some((w) => w.kind === "stopped" && w.text === "finished")'
+for why in null '"landed"'; do
+    stopped "$why"; want "a run that is not waiting ($why)" "$n" 'm.efforts[0].stopped === null && !m.waiting.some((w) => w.kind === "stopped")'
+done
+echo '{' > "$run_file"; want "an unreadable run file" "$n" 'm.efforts[0].stopped === null'
+rm "$run_file"
 rm "$n/.scratchpad/p/decisions.md" "$n/.scratchpad/p/README.md"
 printf '```\n## S0 — An example — `todo`\n```\n## S1 — A — `done: early`\n## S2 - B - `done` (note)\n## S3 — C — `todo`\n' | same_next "next past odd forms" S3
-printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_next "next when all is over" none
-printf '## S1 — The `done` flag — `in progress (worktree ../x)`\n' | same_next "next with a status word in the title" S1
+printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_answer "next when all is over" "$all_done"
+printf '## S1 — The `done` flag — `in progress`\n' | same_next "next with a status word in the title" S1
+
+# The ready rule (ADR-0021, item 3).
+same_next "past a session whose needs are not met" S3 <<'P'
+## S1 — A — `parked: a yes`
+## S2 — B — `todo`
+Needs: S1
+## S3 — C — `todo`
+Needs: S4, S5 <!-- or "S1" -->
+## S4 — D — `done`
+## S5 — E — `skipped`
+P
+same_next "needs in other forms" S9 <<'P'
+## S1 — A — `todo`
+**Needs:** `S5` (the parser) and S6.
+## S2 — B — `todo`
+<!-- Needs: none -->
+- Needs: S5
+## S3 — C — `todo`
+Needs: S1–S5
+## S5 — D — `waiting for review: x`
+## S6 — E — `done`
+## S9 — F — `todo`
+Needs: S6 and S6 (done), S6. <!-- e.g.
+Needs: S5 -->
+```
+Needs: S5
+```
+# Phase 2
+Needs: S5
+P
+printf '## S1 — A — `todo`\nNeeds: None yet\n' | same_next "needs none" S1
+printf '## S1 — A — `todo`\nNeeds: <!-- S5 -->\n' | same_next "needs only a comment" S1
+printf '## S1 — A — `todo`\nNeeds: —\n' | same_next "needs a dash" S1
+printf '## S1 — A — `todo`\r\nNeeds: S2\r\n## S2 — B — `todo`\r\n' | same_next "Windows line ends" S2
+printf '## S1 — Strip `<!--` — `done`\n<!-- never closed\n## S2 — B — `todo`\n' | same_next "a comment that is never closed" S2
+printf '## S1 — A — `todo` <!-- S0 — `done` -->\n' | same_next "a comment in a heading" S1
+printf '## S1 — A — `in progress (worktree ../x)`\n## S2 — B — `todo`\n' | same_next "past one in another worktree" S2
+printf '## S1 — A — `todo`\n## S2 — B — `in progress`\n' | same_next "in plan order" S1
+printf '## S1 — A — `parked: choose — `done` or `todo``\n## S2 — B — `todo`\n' | same_next "a status inside a parked reason" S2
+
+# Nothing is ready, and it is not finished: both say what each session waits for.
+same_answer "all that is left is parked" 'nothing is ready: S2 is parked: needs foo & a \d decision (see log.md); S3 is parked, with no reason given; S4 is parked: a yes; S5 is parked: ask the user' <<'P'
+## S1 — A — `done`
+## S2 — B — `parked: needs `foo` & a \d  decision` (see `log.md`)
+## S3 — C — `parked`
+## S4 — D — `parked` (a yes)
+## S5 — E — `parked (ask)` (the user)
+P
+same_answer "each reason a session is not ready" 'nothing is ready: S1 waits for its review; S2 needs S1, S8 (not in the plan); S3 is in progress in another worktree; S4 is in progress in another worktree; S5 has no status; S6 has an unknown status (blocked); S7 needs S7' <<'P'
+## S1 — A — `waiting for review: https://example.invalid/pr/1`
+## S2 — B — `todo`
+Needs: S0, S1, S8
+## S3 — C — `in progress (worktree ../x)`
+## S4 — D — `in progress` (worktree ../y)
+## S5 — E
+## S6 — F — `blocked`
+## S7 — G — `todo`
+Needs: S7
+## S0 — Z — `done`
+P
+same_answer "needs that cannot be read" 'nothing is ready: S1 is parked: x; S2 needs S1–S3 (not in the plan)' <<'P'
+## S1 — A — `parked: x`
+## S2 — B — `todo`
+Needs: S1–S3
+P
 
 # A plan or a decisions file it cannot use: a line for it, and the rest still shows (A9).
 printf 'no headings\n' > "$r/.scratchpad/odd/plan.md"; printf 'no table\n' > "$r/.scratchpad/odd/decisions.md"

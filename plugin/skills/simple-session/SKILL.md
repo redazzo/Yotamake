@@ -1,14 +1,13 @@
 ---
 name: simple-session
-description: Use before editing code, tests or docs in a repository set up with the harness (it has scripts/check) — for ANY change, even a one-line fix, a rename or a typo, and also when the user already names the branch, says exactly what to change, says it is quick or not to ask, or the environment assigns a branch. Runs the change as one session: work on that branch (or cut one from the main branch), update the doc that owns the change, run scripts/check and a review, then stop and ask before commit, version bump and merge or pull request. Use multi-session instead when the work is too big to review and revert as one diff, or has a decision that must wait for part of the work. Not for questions or explanations.
+description: Use before editing code, tests or docs in a repository set up with the harness (it has scripts/check) — for ANY change, even a one-line fix, a rename or a typo, and also when the user already names the branch, says exactly what to change, says it is quick or not to ask, or the environment assigns a branch. Runs the change as one session: work on that branch (or cut one from the main branch), update the doc that owns the change, run scripts/check and a review, then stop and ask before commit, version bump and merge or pull request (where the project sets `Autonomy: pr`, go on to a reviewed pull request and ask only for the merge). Use multi-session instead when the work is too big to review and revert as one diff, or has a decision that must wait for part of the work. Not for questions or explanations.
 ---
 
 # Simple session
 
 A session is one change, on one branch with one merge, that can be reviewed as one diff and
-reverted on its own, with its decisions settled before it starts (step 1). This skill is the
-`multi-session` rules without the working folder: no plan, findings file or log, because
-nothing has to survive a `/clear`.
+reverted on its own, with its decisions settled before it starts (step 1). It has no working
+folder, plan or log, because nothing has to survive a `/clear`.
 
 Project specifics live in `CLAUDE.md`, not here. This skill reads these sections:
 
@@ -16,8 +15,8 @@ Project specifics live in `CLAUDE.md`, not here. This skill reads these sections
   the `Test-first` line (step 4, "Do the work").
 - **Branching and releases** — the main branch, branch prefixes, how to integrate (a local
   merge or a pull request), whether a session answers a pull request review (the
-  `Pull request review` line), whether code changes get a version bump, which files count
-  as docs (the `Docs-only` line), and the `Session size` limit (steps 1 and 4).
+  `Pull request review` line), the `Autonomy` line, whether code changes get a version bump, which
+  files count as docs (the `Docs-only` line), and the `Session size` limit (steps 1 and 4).
 - **Architecture** — the design a change follows: its `Style`, `Modules`, `Boundaries`,
   `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, the accepted ADRs,
   and the project's requirements, if any: `docs/reference/requirements.md`, or a
@@ -25,6 +24,11 @@ Project specifics live in `CLAUDE.md`, not here. This skill reads these sections
 
 If a section or line is missing or still holds `<!-- FILL IN -->` placeholders, say so once
 in the report and use the defaults given below or in "Missing setup and tools".
+
+**Autonomy.** This skill is written for `Autonomy: ask`, which a missing line means too. When the
+line says `pr`, read `<this skill's directory>/../../reference/autonomy-pr.md` before step 1: it
+says when the user's request already covers the commit, the push and the pull request, and what
+changes in steps 2, 5, 7 and 8.
 
 **Docs-only.** A docs-only branch skips the design step, the review skills and the version
 bump; its review is the fit read (step 6). A branch is docs-only when every file it changes
@@ -168,9 +172,9 @@ so far as S1. Inside a `multi-session` effort, stop and ask instead (autopilot: 
 
 If the change alters how something works, update the reference doc that owns it in the same
 branch. The "Owns" table in `docs/README.md` names it. Also fix CLAUDE.md if it describes the
-thing you changed, and bump `updated:` on each doc you edit. A follow-up you are not doing is
-a finding not acted on. An architecturally significant decision needs an ADR in
-`docs/decisions/`, landed first as in step 1. The `write-doc` skill covers the formats.
+thing you changed, and bump `updated:` on each doc you edit. An architecturally significant
+decision needs an ADR in `docs/decisions/`, landed first as in step 1. The `write-doc` skill
+covers the formats.
 
 ## 5. Run the checks
 
@@ -179,20 +183,21 @@ Run `scripts/check`. It picks the checks that match what changed, and prints one
 fast checks (`--staged`), and this runs the slow ones too.
 
 Do not add, skip or weaken a check to get a pass. Report only the summary lines. If it says
-no check ran, nothing was checked: say so in the report. No `scripts/check`, or one with no
-checks yet: see "Missing setup and tools" above.
+no check ran, nothing was checked: say so in the report.
 
 If a check fails, fix it when the failure is yours. If it was already failing on the main
 branch, say so and show the line, rather than fixing it in this branch.
 
 ## 6. Review
 
+At `Autonomy: pr`, with a spec and the evaluator on, evaluate first (`autonomy-pr.md`, "A single
+session").
+
 The review runs once per session, here, on the whole branch diff once the checks pass; never
-after each edit. Fixing its findings does not start another review; re-run only
-`scripts/check`. Before you write a fix, or a change asked for after the report, do step 3
-for it. If the user asks for more changes after the report, run the full review once more,
-on what changed since: both skills, unless that change alone is trivial. Fixes that answer a
-pull request review do not run it again (`pr-review.md`, "Answer every finding").
+after each edit. Fixing its findings does not start another review; do step 3 for each fix. If the
+user asks for more changes after the report, run the full review once more, on what changed since:
+both skills, unless that change alone is trivial. Fixes that answer a pull request review do not
+run it again (`pr-review.md`, "Answer every finding").
 
 Skip this step when the branch is trivial. A docs-only branch gets only the **fit read**:
 re-read each section it changed, whole, not just your lines. Move detail that has outgrown
@@ -201,7 +206,6 @@ the doc to the doc that owns it (the Owns table in `docs/README.md`) and link th
 re-run `scripts/check`. Any other branch gets the full review, however small its diff:
 reading it yourself does not replace the skills. Call each with the Skill tool from this
 context, not from a subagent you start; only the design read (part 2) goes to a subagent.
-A skill or the Agent tool not available: see "Missing setup and tools" above.
 
 Both skills read `git diff HEAD`, which leaves out untracked files. So first run `git add -N`
 on each new file (`??` in `git status --short`): the diff shows it, and nothing is staged.
@@ -258,9 +262,7 @@ whether to commit, push and open a pull request.
 
 ## 8. On yes: commit, bump, integrate
 
-Only after the user says yes. Read `<this skill's directory>/../../reference/integrate.md`
-and follow it: stage files by name (never `git add -A` or `--no-verify`) and commit, the
-version bump CLAUDE.md defines, then a local merge or a pull request as its `Integration`
-line says. Never deploy. When the `Pull request review` line names a model, it then sends
-you on to `pr-review.md`, beside it: run the review, answer it, and wait for the user to
-merge.
+Read `<this skill's directory>/../../reference/integrate.md` and follow it: stage files by name
+(never `git add -A` or `--no-verify`) and commit, the version bump CLAUDE.md defines, then a local
+merge or a pull request as its `Integration` line says, and the pull request review when that is on.
+Never deploy.

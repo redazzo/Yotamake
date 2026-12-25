@@ -20,6 +20,34 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.50.0 — Spend cap for the pull request review; the evaluator; Autonomy
+
+Three parts, each with its own check.
+
+- **Check (cap):** `.claude/yotamake/project.conf` mentions `pr-review-budget`, and so does the
+  `Pull request review` line in `CLAUDE.md`, **Branching and releases**.
+- **Apply (cap):** add the template's `pr-review-budget` comment lines to `project.conf`, and the
+  template's sentence on the cap to the `CLAUDE.md` line, keeping the project's own value. Tell
+  the user that each of the review's two model runs now stops at $15, and fails, when no other
+  cap is named. If they want another, write it on the `CLAUDE.md` line ("at most `$20` a run")
+  and in `project.conf` (`pr-review-budget 20`).
+- **Check (evaluator):** `CLAUDE.md`, **Branching and releases**, has a line starting
+  `**Evaluator:**`, and `project.conf` has an `evaluator-model` line.
+- **Apply (evaluator):** add that line from the plugin's `template/CLAUDE.md` after the
+  `Pull request review` line, with `none`, and add `evaluator-model none` to `project.conf`,
+  with the template's comment lines for the three `evaluator-` keys. Leave it at `none` unless
+  the user asks for it: each run costs money, up to $5 when no other cap is named, and runs the
+  project's code. With a model named, `CLAUDE.md` says for example `<model-id>, high`, and
+  `project.conf` has `evaluator-model` and `evaluator-effort` to match.
+- **Check (autonomy):** `CLAUDE.md`, **Branching and releases**, has a line starting
+  `**Autonomy:**`, and `project.conf` has an `autonomy` line.
+- **Apply (autonomy):** add that line from the plugin's `template/CLAUDE.md` before the
+  `Pull request review` line, with `ask`, which changes nothing, and add `autonomy ask` to
+  `project.conf` with the template's comment lines. In **Conventions**, copy the sentence on
+  `push-guard.sh` into "Stop points are enforced". In **How to work here**, copy what the
+  template says about `Autonomy`, in the first paragraph and in the last numbered step. Set `pr` in both only when the user asks for it
+  and **Integration** says to open a pull request; then run the installer again.
+
 ## 0.48.0 — Requirements apart from decisions; `--no-verify` is the user's to run
 
 - **Check:** in `CLAUDE.md`, the intro of **Architecture** says "or a listed requirement", and

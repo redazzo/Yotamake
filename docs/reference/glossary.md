@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-25
 owns: [domain-language]
 ---
 
@@ -38,8 +38,9 @@ where the thing is that file or folder.
   checks. _Avoid:_ minimal install.
 - **Project fact:** something a skill needs to know about one repository, such as its check
   command or main branch. Skills read project facts only from named sections of its
-  `CLAUDE.md`. Hooks and `scripts/check` read a copy of two of them, the main branch and the
-  doc paths, from `.claude/yotamake/project.conf`.
+  `CLAUDE.md`. Hooks and scripts read a copy of some of them from
+  `.claude/yotamake/project.conf`: the main branch, the doc paths, Autonomy, and the models,
+  efforts and spend caps of the pull request review and the evaluator.
 
 ## Working
 
@@ -53,6 +54,19 @@ where the thing is that file or folder.
   the plan lists, which starts at S1.
 - **Working folder:** the folder a multi-session effort keeps its plan, findings and log in,
   so the work survives a `/clear`.
+- **Autopilot run:** the stretch in which Claude works through an effort's sessions without the
+  user between them, from the approved plan to one report. Not an agent run, of which it has
+  many.
+- **Ready:** said of a session that can start or go on now: it is not finished, parked or under
+  way elsewhere, and every session it needs is done or skipped. _Avoid:_ unblocked.
+- **Parked:** said of a session set aside because it needs the user, while the autopilot run goes
+  on with the others. _Avoid:_ blocked, paused.
+- **Checkpoint:** a commit on a work branch that saves checked but unreviewed work: a session's
+  during an autopilot run, or a single session's for the evaluator to try. The checkpoints become
+  one reviewed commit before the work lands. _Avoid:_ snapshot, WIP commit.
+- **Autonomy:** how far one approval by the user reaches in a project: `ask`, where Claude
+  asks again before the work is committed, pushed or merged, or `pr`, where the yes to a plan or a
+  request reaches a reviewed pull request, and the user merges. _Avoid:_ auto-merge, trust level.
 - **Agent run:** one stretch of a subagent's work, from a start to its next stop, as the hooks
   saw it. An agent resumed later is a new run. _Avoid:_ job, task.
 - **Status view:** the read-only picture of a repository's efforts, agent runs and gate
@@ -62,13 +76,15 @@ where the thing is that file or folder.
   that must hold after that becomes a requirement. _Avoid:_ design, plan.
 - **Gate:** `scripts/check`, the one check command that Claude, the pre-commit hook and CI
   all run. _Avoid:_ linter, test suite.
-- **Stop point:** a step Claude takes only after the user says yes, such as a commit or a
-  merge.
+- **Stop point:** a step Claude takes only after the user says yes, such as a merge. A commit and a
+  push are stop points too; at `Autonomy: pr`, one earlier approval is the yes for those of its
+  branch.
 - **Commit gate:** the plugin hook that refuses `git commit` until the session's steps are
   done: `scripts/check` passed since the last edit, and both review skills ran in the review
   window. Not the gate itself, which it only asks about. _Avoid:_ commit check.
 - **Review window:** the stretch of a session a review must cover, from the later of the
-  last commit and the last user prompt before the last code edit.
+  last commit and the last user prompt before the last code edit. A checkpoint, or a move back
+  to an earlier commit, does not start a new one.
 - **Docs-only branch:** a branch where every changed file is a doc, as the `Docs-only` line
   of `CLAUDE.md` names them. `simple-session` says what it may skip.
 - **Fit read:** a docs-only branch's review: re-read each changed section whole, and move
@@ -79,7 +95,11 @@ where the thing is that file or folder.
   named in the report.
 - **Review loop:** with the pull request review on, the steps between opening a pull
   request and its merge: the review `pr-review.sh` posts, the author session's answer,
-  and at most one final review, if the user chooses it. _Avoid:_ PR bot, auto-merge.
+  and at most one final review, if the user chooses it or, at `Autonomy: pr`, the author session
+  does. _Avoid:_ PR bot, auto-merge.
+- **Evaluator:** a separate run that did not write a change and judges it against the acceptance
+  criteria of its spec, one by one. Not the *step evaluator*, the program that decides for the
+  commit gate. _Avoid:_ reviewer, grader.
 - **Author session:** the Claude session that opened a pull request, and answers its
   review. _Avoid:_ poster.
 

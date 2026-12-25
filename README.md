@@ -2,8 +2,9 @@
 
 A development harness for Claude Code. It gives any repository the same working method:
 small sessions on branches, design and reuse checked before code, one check command that
-everyone runs, nothing committed or deployed without a "yes", and a docs system that stays
-true.
+everyone runs, your "yes" before anything is committed, merged or deployed, and a docs system
+that stays true. A project can let one "yes" cover the work up to a pull request
+("How far one approval reaches", under [Sessions](#sessions)).
 
 It started as the `.claude/` setup and docs rules of a single application project.
 
@@ -87,7 +88,7 @@ upgrades still missing (`simple-session`, "Harness upgrades").
 |---|---|---|
 | The plugin (`plugin/`) | Skills, hooks, the status view, output style, the installer and template | This repo; reaches every project on update |
 | Each repository | `CLAUDE.md` facts, `scripts/check`, `docs/`, hook config, CI workflow | The project |
-| Each repository, harness-owned | `scripts/docs/*.mjs`, `.githooks/pre-commit`, `.claude/yotamake/set-hooks-path.sh`, `.claude/yotamake/session-context.sh`, `.claude/yotamake/version` | Refreshed by the installer |
+| Each repository, harness-owned | `scripts/docs/*.mjs`, `.githooks/pre-commit`, the scripts in `.claude/yotamake/`, `.claude/yotamake/version` | Refreshed by the installer |
 
 How the parts connect. Solid arrows are what runs or reads what; the dotted arrow is the
 one-time copy the installer makes.
@@ -118,7 +119,7 @@ flowchart LR
     check["scripts/check<br/>the one gate"]
     precommit[".githooks/pre-commit"]
     ci["CI workflow"]
-    settings[".claude/settings.json<br/>ask rules, SessionStart"]
+    settings[".claude/settings.json<br/>ask rules, SessionStart,<br/>push guard"]
   end
 
   template -.->|copied by install.sh| repo
@@ -128,6 +129,7 @@ flowchart LR
   precommit -->|"run --staged"| check
   ci -->|"run --all"| check
   settings -->|sets core.hooksPath| precommit
+  settings -->|"runs the push guard, which reads"| conf
 ```
 
 ### The plugin
@@ -157,10 +159,13 @@ plugin/
     post-edit-check.sh             runs a fast per-file check after each edit
     post-edit-mark.sh              logs each edit (code or doc) for the step evaluator
     record-event.sh                logs review skill calls and user prompts for the step evaluator, and agent starts and stops
-    stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since
+    stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
     steps.json                     the steps each gated action needs, in order (ADR-0015)
+    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0021)
+    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0021)
+    autopilot.mjs                  the command Claude runs to start, resume and stop an autopilot run, and count attempts
     steps.mjs                      the step evaluator: logs events and agent runs, decides from steps.json, classifies docs
   status/
     collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
@@ -174,6 +179,8 @@ plugin/
   reference/domain-language.md     the glossary: its rules, its format, naming drift
   reference/upgrades.md            per version: what to add to a repo's own files, and how
   reference/autopilot.md           multi-session autopilot: sessions run in agents on one branch
+  reference/autonomy-pr.md         at Autonomy: pr: what one approval covers, and the way to the merge
+  reference/evaluate.md            the evaluator: run it, fix what fails, evaluate again
   reference/parallel-sessions.md   multi-session: two sessions at once in sibling worktrees
   reference/harness-upgrades.md    simple-session: offer the upgrades an older harness is missing
   reference/findings-not-acted-on.md  simple-session: where a finding the branch leaves goes
@@ -196,14 +203,19 @@ scripts/check                   the one gate: skills, the pre-commit hook and CI
 .githooks/pre-commit            runs scripts/check --staged (fast checks only)
 .github/workflows/check.yml     runs scripts/check --all
 .claude/settings.json           enables the plugin; "ask" rules for merge, push, …;
-                                SessionStart hooks that run the two scripts below
+                                SessionStart hooks that run the first two scripts below, and
+                                the push guard's hook
 .claude/yotamake/
   set-hooks-path.sh             sets core.hooksPath to .githooks in a clone that lacks it
   session-context.sh            tells Claude the branch, active efforts and the session rule
   pr-review.sh                  reviews a pull request with the pinned model; off by default
+  evaluate.sh                   tries each criterion of a spec with the pinned model; off by default
+  model-run.sh                  sourced by those two: runs the pinned model under a spend cap
+  push-guard.sh                 at Autonomy: pr, asks about any push but one of the approved branch
   protected-paths.conf          files Claude may not read or edit
   post-edit-checks.conf         glob → per-file check command
-  project.conf                  the main branch, doc paths and review pin (copied from CLAUDE.md)
+  project.conf                  the main branch, doc paths, autonomy and the two pins (copied from
+                                CLAUDE.md)
   skip                          optional: template paths the installer must never write
   version                       the plugin version the harness files were installed from
 docs/                           README (rulebook and index), backlog, decisions, records, …
@@ -218,9 +230,9 @@ Three ideas keep the method in place, and hooks back them up.
 **Skills hold the method. `CLAUDE.md` holds the facts.** Skills read named sections
 (Checks, Branching and releases, Migrations, Deploying, Conventions, Architecture). If one is
 missing or unfilled, the skill says so and uses a stated default, or stops and asks. It never
-guesses a deploy or migration command. Hooks read the two facts they need, the main branch
-and the doc paths, from a copy in `.claude/yotamake/project.conf`, which `/yotamake:doctor`
-checks against `CLAUDE.md`.
+guesses a deploy or migration command. Hooks and scripts read the facts they need, such as the
+main branch, the doc paths and `Autonomy`, from a copy in `.claude/yotamake/project.conf`, which
+`/yotamake:doctor` checks against `CLAUDE.md`.
 
 **Design comes before code.** The `Architecture` section of `CLAUDE.md` has seven lines the
 skills read: **Style**, **Modules**, **Boundaries**, **Shared code**, **Patterns**,
@@ -244,9 +256,10 @@ enforces it is in [rules-and-enforcers.md](./docs/reference/rules-and-enforcers.
 
 | Guard | What it does |
 |---|---|
-| [Stop gate](./docs/reference/hooks.md#the-stop-gate) | Blocks the end of a turn once when code changed since `scripts/check` last passed |
+| [Stop gate](./docs/reference/hooks.md#the-stop-gate) | Blocks the end of a turn once when code changed since `scripts/check` last passed, and [sends Claude back](./docs/reference/hooks.md#the-run-rule) to its own autopilot run while a session is ready |
 | [Commit gate](./docs/reference/hooks.md#the-commit-gate) | Refuses `git commit` until the check has passed and `/simplify` and `/code-review` have run; a docs-only branch needs only the check |
 | [Stop points](./docs/reference/hooks.md#stop-points-the-ask-rules) | `ask` rules make Claude Code ask before `git merge`, `push`, `rebase`, `reset --hard` and `tag`; `git commit` waits for your yes and the commit gate |
+| [Push guard](./docs/reference/hooks.md#the-push-guard) | With `Autonomy: pr` in `CLAUDE.md` (the default is `ask`), takes the place of the `ask` rule for `push`: a plain push of a branch you approved goes ahead, and any other push, or `gh pr merge`, asks |
 | [Main branch](./docs/reference/hooks.md#no-edits-on-the-main-branch) | Refuses Edit and Write while the repository is on its main branch |
 | [Secrets](./docs/reference/hooks.md#no-reading-secrets) | Refuses edits and reads of protected files, such as `.env` and keys |
 | [Skipped hooks](./docs/reference/hooks.md#no-skipped-hooks-no-commits-on-main) | Refuses `--no-verify`, and `git commit` on the main branch |
@@ -300,7 +313,38 @@ locally. When the `Pull request review` line names a model and an effort as well
 `none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which
 reviews the pull request with them and posts the review, answers that review, asks whether
 you want a final one if its answer calls for it, then waits for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
-script on any pull request yourself; it needs `gh` and `claude`, and each run costs money.
+script on any pull request yourself; it needs `gh` and `claude`, and costs money: each of its
+two model runs stops at $15 unless the project names another cap.
+
+**Evaluator.** Off by default. When the `Evaluator` line in `CLAUDE.md` names a model and an
+effort, `.claude/yotamake/evaluate.sh <spec>` starts one fresh run that did not write the change.
+It tries each acceptance criterion of the spec in a throwaway clone of the committed work, and
+says `pass`, `fail` or `could-not-check` for each, with what it ran and saw. A failed or incomplete
+run is never a pass. A run stops at $5 unless the project names another cap, and a spec gets three
+runs on one branch. It runs the project's code on your machine. Claude starts it before the review,
+at the end of an autopilot run or, at `Autonomy: pr`, in a single session with a spec. It fixes what
+fails and tries again ([`evaluate.md`](./plugin/reference/evaluate.md)). You can run it yourself too:
+the script's first lines list its options and exit codes.
+
+**How far one approval reaches.** The `Autonomy` line in `CLAUDE.md` says. At `ask`, the default,
+Claude asks again before the work is committed, pushed or merged, as this section describes. At
+`pr`, your yes to a plan, or your request for a single-session change, covers the commits, pushing
+that branch, opening its pull request and answering its review. Claude then asks for one thing: the
+merge. It never covers the main branch, a tag, a release, a deploy or a force push, and a design
+conflict, a failed evaluation or a step that cannot be undone still stops the work before the push
+([`autonomy-pr.md`](./plugin/reference/autonomy-pr.md);
+[ADR-0022](./docs/decisions/0022-one-approval-to-a-pull-request.md)).
+
+- **Choose `pr`** when the project works through pull requests, you run Claude Code in auto mode,
+  and others may see the work before you have. Otherwise keep `ask`. To switch, run
+  `/yotamake:setup`, or change the line and its copy in `project.conf` and re-run the installer.
+- **Cost.** The evaluator and the pull request review are off until you name a model for each. With
+  both on, one pull request costs at most about $105 at the default caps
+  ([the sum](./plugin/reference/autonomy-pr.md#an-effort)). A run can end a little over its cap, and
+  the building has no cap.
+- **Limits.** The push guard is a hook: it stops mistakes, not bad faith
+  ([known gaps](./docs/reference/hooks.md#known-gaps-and-concerns)). Add a GitHub rule on the main
+  branch that requires a pull request and blocks force pushes.
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude
@@ -309,12 +353,19 @@ parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree ne
 
 **Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions run
 without you, each in a fresh built-in agent. S0's last message lists the open decisions with
-the recommendation autopilot will take for each, and each session's estimated size.
-Say "approve, step through" to run the sessions one at a time instead. Each session runs `scripts/check`; the review runs once, on
-the whole effort, which lands as one commit. It ends with one report and one question:
-commit and merge, or, where the project works through pull requests, commit, push and open
-one. With the pull request review on, Claude then answers that review as a single session
-does. Nothing is committed, pushed or merged without your yes (ADR-0012; `multi-session`, "Autopilot").
+the recommendation autopilot will take for each, and each session's estimated size. Say
+"approve, step through" to run the sessions one at a time instead. A session that needs you is
+parked, and the run goes on with the others; only a step that is dangerous or cannot be undone,
+or a broken plan, stops it all. Each session runs `scripts/check` and is saved as a checkpoint
+commit on the effort's branch. The review runs once, on the whole effort, which lands as one
+commit. It ends with one report and one question: commit and merge, or, where the project works
+through pull requests, commit, push and open one. (An effort in a committed folder reviews,
+commits and pushes each session instead.) With the pull request review on, Claude then answers
+that review as a single session does. Approving the plan is your yes for the checkpoints, which are
+never pushed or merged. At `Autonomy: ask`, the effort's own commit, a push and a merge each wait
+for another; at `pr`, only the merge does
+([ADR-0021](./docs/decisions/0021-autopilot-runs-to-the-end.md);
+[`autopilot.md`](./plugin/reference/autopilot.md)).
 
 **Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`
 ([`status`](./plugin/skills/status/SKILL.md)). It shows what waits on you, each effort's
@@ -423,7 +474,8 @@ someone pick it up.
 
 This repository uses its own harness: `./plugin/install.sh .` installed it, and
 [CLAUDE.md](./CLAUDE.md) holds its facts. `scripts/check` checks syntax, that versions,
-section names, Architecture labels and the eval table agree, the docs, the hooks (fake tool
+section names, Architecture labels and the eval table agree, that `project.conf` matches
+`CLAUDE.md` (`scripts/test-consistency.sh` tests that check), the docs, the hooks (fake tool
 calls, `scripts/test-hooks.sh`), the installer (scratch installs, `scripts/test-install.sh`),
 the status view (`scripts/test-status.sh`) and `claude plugin validate`. After changing a harness-owned template file
 (`scripts/docs/*.mjs`, `.githooks/pre-commit`), re-run `./plugin/install.sh .` so this

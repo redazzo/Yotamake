@@ -23,8 +23,8 @@ Otherwise list the entries whose check fails, one line each, and ask the user to
   `simple-session`, "Branch"), run the plugin's `install.sh` against the repository root,
   which refreshes the harness files and the version file. Then do each pending entry's
   **Apply**, oldest first, run `scripts/check`, and report and ask as in `simple-session`,
-  "Stop and report". After it is merged, go back to the user's request at `simple-session`,
-  "Check the size". On an assigned branch, do this as its own commit there instead.
+  "Stop and report" (at `Autonomy: pr`, this pick is the request that counts as the approval).
+  After it is merged, go back to the user's request at `simple-session`, "Check the size". On an assigned branch, do this as its own commit there instead.
 - **Not now:** carry on with the request. The next conversation asks again.
 - **Skip these:** once the request's branch is cut (`simple-session`, "Branch"), write the
   plugin's version to `.claude/yotamake/version` there, name it in the report, and carry on.

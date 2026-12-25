@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yotamake: a Claude Code plugin for checked, approved changes</title>
-  <meta name="description" content="A Claude Code plugin that lets Claude change real code while you stay in charge: work on branches, your architecture checked first, one check command, and nothing committed without your yes.">
+  <meta name="description" content="A Claude Code plugin that lets Claude change real code while you stay in charge: work on branches, your architecture checked first, one check command, and nothing committed or merged without your yes.">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
@@ -30,7 +30,7 @@
     <div>
       <span class="version-tag">Yotamake · Claude Code plugin <b>v__VERSION__</b></span>
       <h1>Let Claude Code change real code, and stay in charge of it.</h1>
-      <p class="lede">Yotamake gives Claude a working method for your repository. It works on a branch, follows your architecture, runs your checks and stops for your yes before anything is committed. Hooks enforce the key rules, so they hold even when a prompt is forgotten.</p>
+      <p class="lede">Yotamake gives Claude a working method for your repository. It works on a branch, follows your architecture, runs your checks, and needs your yes before anything is committed or merged. Hooks enforce the key rules, so they hold even when a prompt is forgotten.</p>
       <div class="actions">
         <a class="btn primary" href="get-started.html">Get started</a>
         <a class="btn" href="how-it-works.html">How it works</a>
@@ -75,7 +75,7 @@ Commit and merge into main?</span></div>
           <tr><td>Edits land on main, or in one large change that is hard to review.</td><td>Every change is one branch with one concern. A hook refuses edits on main.</td></tr>
           <tr><td>"Done" is claimed before the tests, lint or types have run.</td><td>Claude runs <code>scripts/check</code> before it proposes a commit. If it skips that, a hook sends it back once.</td></tr>
           <tr><td>New helpers duplicate old ones, and layers call what they should not.</td><td>Claude looks for code to reuse and checks your Architecture section and ADRs first. A conflict stops for your decision.</td></tr>
-          <tr><td>Commits, merges and pushes happen without anyone looking.</td><td>Each one asks first, through Claude Code's permission rules.</td></tr>
+          <tr><td>Commits, merges and pushes happen without anyone looking.</td><td>Each one needs your yes. By default Claude asks at each step. A project can let one yes reach a reviewed pull request, which you merge.</td></tr>
           <tr><td>Big work loses its thread at the next <code>/clear</code>.</td><td>A plan you approve, split into sessions with a working folder that survives <code>/clear</code>.</td></tr>
         </tbody>
       </table>
@@ -96,7 +96,7 @@ Commit and merge into main?</span></div>
       </div>
       <div class="card">
         <h3>You approve what matters, and only that</h3>
-        <p>A session is one branch: Claude checks the change fits, makes it, updates its doc, runs the checks and a review, then reports and asks. For larger work you approve the plan once, and the sessions run without stopping between them, unless you choose to step through. Nothing is committed without your yes.</p>
+        <p>A session is one branch: Claude checks the change fits, makes it, updates its doc, runs the checks and a review, then reports and asks. For larger work you approve the plan once, and the sessions run without stopping between them, unless you choose to step through. Nothing is committed without your yes. You choose how far one yes reaches: to the next step, or to <a href="how-it-works.html#one-approval">a pull request that is ready to merge</a>.</p>
       </div>
       <div class="card">
         <h3>Your architecture, not a generic one</h3>
@@ -127,8 +127,8 @@ Commit and merge into main?</span></div>
         <p>If code was edited and <code>scripts/check</code> has not passed since, the Stop hook sends Claude back to run it once. A <code>git commit</code> is refused until the check has passed and both review skills have run on the change.</p>
       </div>
       <div class="card">
-        <h3>Commit, merge or push without asking</h3>
-        <p><code>git merge</code>, <code>push</code>, <code>rebase</code>, <code>reset --hard</code> and <code>tag</code> are under <code>ask</code> rules, so Claude Code prompts for each one. A commit waits for your yes, and a hook refuses it until the checks and the review have run.</p>
+        <h3>Commits, merges and pushes you did not approve</h3>
+        <p><code>git merge</code>, <code>push</code>, <code>rebase</code>, <code>reset --hard</code> and <code>tag</code> are under <code>ask</code> rules, so Claude Code prompts for each one. A commit waits for your yes, and a hook refuses it until the checks and the review have run. A project can let one approval cover the commits and the push of one branch; a hook then asks about any other push.</p>
       </div>
       <div class="card">
         <h3>Skipping hooks and touching secrets</h3>

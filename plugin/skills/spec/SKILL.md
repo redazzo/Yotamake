@@ -14,8 +14,8 @@ Use it for a new feature, or a change in behaviour where "done" is not yet clear
 a rename or a refactor does not need one. If the request is that small, say so and use
 `simple-session` instead.
 
-This skill needs no project command or rule, so it reads no `CLAUDE.md` section by name. It
-reads **Project overview** and **Architecture** for context only; if they are unfilled, the
+This skill needs no project command, and of the project's rules only the `Autonomy` line
+(step 4). It reads **Project overview** and **Architecture** for context only; if they are unfilled, the
 code answers instead. Whether the repository has a docs system is read from `docs/README.md`,
 not from `CLAUDE.md`. The session it hands over to reads its own sections: its design step
 checks the work against **Architecture**, so the spec does not repeat the design. If a
@@ -60,7 +60,7 @@ Where it goes:
   - **Committed**, when the work runs in an ephemeral environment (such as a cloud
     container) or the environment assigns a branch: `.sessions/spec-<yyyy-mm-dd>-<slug>.md`
     on that branch. When you stop for approval, also ask whether to commit and push it, so
-    a later session can find it.
+    a later session can find it. (At `Autonomy: pr`, do not ask that: see step 4.)
 
 Rules for the criteria:
 
@@ -87,6 +87,11 @@ criterion is met by some task.
 
 Show the user the spec, in full, and ask them to approve or change it. Do not branch or edit
 code yet.
+
+When the `Autonomy` line in CLAUDE.md, **Branching and releases**, says `pr`, and the work ends in
+a pull request, say what their yes covers: if the work fits one session, everything up to a
+reviewed pull request, the spec's own commit included; if not, only the planning, and the plan gets an
+approval of its own. `<this skill's directory>/../../reference/autonomy-pr.md` has the details.
 
 ## 5. On approval: hand over
 

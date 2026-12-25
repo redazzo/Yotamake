@@ -7,6 +7,10 @@ You opened the pull request, so you run that review and answer it. The user merg
 
 Never merge, approve or close the pull request, and never mark it ready for review.
 
+This file is written for `Autonomy: ask`. When the `Autonomy` line in the same section says `pr`,
+first read `autonomy-pr.md`, beside this file: "Answering the pull request review" there says which
+of the questions below you do not ask.
+
 ## Run the review
 
 Do not finish at the pull request link. Tell the user the link, and that you are starting
@@ -18,13 +22,15 @@ branch as you pushed it, run in the background:
 ```
 
 It makes two `claude` runs with the pinned model and effort: one posts line comments, the
-other a summary comment. It takes some minutes. Wait for it to end; do not poll GitHub
+other a summary comment. Each run stops at a spend cap: $15, or what the `Pull request
+review` line names. It takes some minutes. Wait for it to end; do not poll GitHub
 meanwhile. A draft pull request is reviewed like any other.
 
 If it exits non-zero, nothing may have been posted, or only part. Tell the user its last
-lines, which say why (a run failed, used another model than the pin, returned no text, or
-`gh` or `claude` is missing or not signed in). Do not run it again without the user's yes,
-and never change the pin, `gh` or `claude` settings yourself. If it says the pull request
+lines, which say why (a run failed, hit its cap, used another model than the pin, returned no
+text, was stopped, or `gh`, `claude` or the harness's `model-run.sh` is missing, or one is not signed in).
+Do not run it again without the user's yes, and never change the pin, the cap, `gh` or `claude`
+settings yourself. After a run that hit its cap, name the key to raise, as the message does. If it says the pull request
 already had its first review, go on to "Read the review".
 
 ## Read the review
@@ -101,7 +107,8 @@ If they change their mind before the merge, the final review can still run.
 It gives the reviewer the threads and replies from the repository's owners, members,
 collaborators and bots only, and marks its summary `<!-- yotamake:pr-review final -->`.
 It refuses a second final review; one that failed before its summary was posted may run
-again.
+again. At `Autonomy: pr` it also refuses a fourth start for one pull request, without `--again`
+(`autonomy-pr.md`, "Answering the pull request review").
 
 When the final review is in, read and answer it the same way, from "Read the review" through
 "On yes: commit, push, reply". Then ask the user to merge, whatever its result; say what is

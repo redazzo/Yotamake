@@ -93,24 +93,18 @@ git_expect 2 'git commit -m x'                  # on main
 git_expect 2 'git add a && git commit -am "x"' "$b/sub"   # compound, subfolder
 git_expect 2 "git -C $b commit -m x" "$tmp"          # git -C
 git_expect 2 "cd $b && git commit -m x" "$tmp"       # cd first
-git_expect 2 '{ git commit -m x; }'             # wrapped forms (backlog, 2026-11-16)
-git_expect 2 'if true; then git commit -m x; fi'
-git_expect 2 'for f in a; do git commit -m x; done'
-git_expect 2 'time git commit -m x'
-git_expect 2 'time -p git commit -m x'
-git_expect 2 'nohup git commit -m x'
-git_expect 2 '! git commit -m x'
-git_expect 2 'env A=1 git commit -m x'
-git_expect 2 'env -u HOME git commit -m x'
-git_expect 2 'bash -c "git commit -m x"'
-git_expect 2 "sh -c 'cd sub && git commit -m x'"
-git_expect 2 "/bin/bash -lc 'git add a; git commit -m x'"
-git_expect 0 'bash -c "echo git commit"'          # quoted text inside the script
+# The push guard has a command reader of its own (ADR-0022), so it reads the same forms below:
+# COMMAND stands for the git command, which runs in the first list and not in the second.
+runs=('{ COMMAND; }' 'if true; then COMMAND; fi' 'for f in a; do COMMAND; done' 'time COMMAND' 'time -p COMMAND'
+    'nohup COMMAND' '! COMMAND' 'env A=1 COMMAND' 'env -u HOME COMMAND' 'bash -c "COMMAND"'
+    "sh -c 'cd sub && COMMAND'" "/bin/bash -lc 'git add a; COMMAND'")   # wrapped forms (backlog, 2026-11-16)
+runs_not=('bash -c "echo COMMAND"' 'echo "COMMAND"')
+for form in "${runs[@]}"; do git_expect 2 "${form//COMMAND/git commit -m x}"; done
+for form in "${runs_not[@]}"; do git_expect 0 "${form//COMMAND/git commit}"; done
 git_expect 0 'bash script.sh commit'              # no -c: not read
 git_expect 2 "bash -c 'cd $tmp'; git commit -m x"   # a cd inside the script stays there
 git_expect 0 'command -v git && echo commit'      # a lookup, not a git call
 git_expect 0 'git status'                       # not a commit
-git_expect 0 'echo "git commit"'                # quoted text
 git_expect 0 'git commit -m x' "$tmp"                # not a repository
 git -C "$b" switch -q -c feat/x
 git_expect 0 'git commit -m x'                  # on a branch
@@ -137,6 +131,203 @@ mkdir -p "$b/.claude/yotamake" && touch "$b/.claude/yotamake/allow-edits-on-main
 git_expect 0 'git commit -m x'                  # opted out
 git_expect 2 'git commit --no-verify -m x'      # but never --no-verify
 git_expect 0 'git commit -m x' "$tmp/empty"     # no commits yet
+
+# --- push-guard.sh, in the template (ADR-0022; spec A10) ---------------------------
+guard=$hooks/../template/.claude/yotamake/push-guard.sh
+pg=$tmp/guard-repo
+git init -q --bare "$tmp/remote.git"
+git init -q -b main "$pg"
+git -C "$pg" config user.name t; git -C "$pg" config user.email t@t
+mkdir -p "$pg/.claude/yotamake" "$pg/sub"
+printf 'main-branch main\nautonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+printf '{"permissions":{"ask":["Bash(git merge:*)"]}}\n' > "$pg/.claude/settings.json"
+echo x > "$pg/sub/x"; git -C "$pg" add -A; git -C "$pg" commit -q -m init
+git -C "$pg" remote add origin "$tmp/remote.git"; git -C "$pg" push -q origin main
+for b in feat/a feat/b feat/tagged; do git -C "$pg" branch "$b"; done
+git -C "$pg" switch -q feat/a
+pg_file=$pg/.git/yotamake-approval
+# guard_cmd <exit code> <text in its output> <argument>...: run a command of the guard in $pg.
+guard_cmd() {
+    local want=$1 text=$2 out got; shift 2
+    out=$(cd "$pg" && bash "$guard" "$@" 2>&1); got=$?
+    [[ $got == "$want" && "$out" == *"$text"* ]] || { echo "FAIL push-guard.sh $*: want $want '$text', got $got '$out'"; failed=1; }
+}
+# guard_is <ask|allow|-> <command> [mode, default "default"] [cwd]: the hook's answer; - is none.
+# The cases run side by side, so call guard_wait before you change the repository.
+guard_n=0
+guard_is() {
+    guard_n=$((guard_n + 1))
+    (( guard_n % 24 )) || wait
+    guard_one "$@" >> "$tmp/guard-fails" &
+}
+guard_wait() { wait; [[ ! -s "$tmp/guard-fails" ]] || { cat "$tmp/guard-fails"; : > "$tmp/guard-fails"; failed=1; }; }
+guard_one() {
+    local want=$1 c=$2 mode=${3-default} out got=-
+    c=${c//\\/\\\\}; c=${c//\"/\\\"}; c=${c//$'\n'/\\n}
+    out=$(printf '{"cwd":"%s","permission_mode":"%s","tool_input":{"command":"%s"}}' "${4:-$pg}" "$mode" "$c" |
+        CLAUDE_PROJECT_DIR=$pg bash "$guard" 2>&1) || got="exit $?"
+    case "$out" in
+        '') ;;
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask",'*'}}') got=ask ;;
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow",'*'}}') got=allow ;;
+        *) got=$out ;;
+    esac
+    [[ "$got" == "$want" ]] || echo "FAIL push-guard.sh, $mode, '$2': want $want, got $got: $out"
+}
+
+guard_is ask 'git push'; guard_is ask 'git push origin feat/a'      # nothing approved yet
+guard_wait
+guard_cmd 0 "approved feat/a" approve feat/a
+guard_cmd 0 "approved feat/tagged" approve feat/tagged
+guard_cmd 1 "main branch" approve main
+guard_cmd 1 "no local branch" approve nope
+for args in "" "approve" "approve a b" "show a" "revoke a b" "toString"; do
+    [[ -z "$args" ]] || guard_cmd 2 "usage" $args
+done
+grep -Eq $'^feat/a\t[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$' "$pg_file" || { echo "FAIL push-guard.sh: the approval line"; failed=1; }
+
+# A plain push of the approved branch.
+for c in 'git push' 'git push origin' 'git push origin feat/a' 'git push -u origin HEAD' 'git push origin HEAD:feat/a' \
+    'git push --set-upstream -v --progress --porcelain origin feat/a:feat/a' "git -C $pg push -q" "cd $pg && git push --quiet" \
+    'git push 2>&1' 'git push origin feat/a 2>&1 | tail -5' 'git push | head -n 3' 'git push "origin" '"'feat/a'" \
+    'cd sub && git push --verbose' $'git push\n'; do
+    guard_is allow "$c"
+    guard_is - "$c" auto                              # the classifier still reads it
+done
+for m in acceptEdits dontAsk bypassPermissions; do guard_is allow 'git push' $m; done
+guard_is - 'git push' plan; guard_is - 'git push' ''; guard_is - 'git push' new-mode
+
+# Every other push asks, in auto mode too.
+for c in 'git push origin main' 'git push origin feat/a:main' 'git push origin HEAD:main' 'git push origin HEAD:refs/heads/main' \
+    'git push origin main:feat/a' 'git push origin feat/b' 'git push origin refs/heads/feat/a' 'git push origin feat/a:refs/heads/feat/a' \
+    'git push origin HEAD:HEAD' 'git push origin @' 'git push origin feat/a main' 'git push origin feat/a:' \
+    'git push -f' 'git push --force origin feat/a' 'git push --force-with-lease' 'git push --force-if-includes' 'git push origin +feat/a' \
+    'git push -uf origin feat/a' 'git push origin feat/a -f' 'git push --all' 'git push --mirror' 'git push --tags' 'git push --follow-tags' \
+    'git push origin v1' 'git push origin tag v1' 'git push --delete origin feat/a' 'git push -d origin feat/a' \
+    'git push origin :feat/a' 'git push --prune' 'git push --no-verify' 'git push -o ci.skip' 'git push --recurse-submodules=on-demand' \
+    'git push --receive-pack=x' 'git push --repo=x' 'git push -- origin feat/a' 'git push --dry-run' \
+    'git push upstream feat/a' "git push $tmp/remote.git feat/a" 'git push https://example.invalid/x.git feat/a' 'git push .' \
+    'git push origin $b' 'git push $r feat/a' 'git push origin "$b"' 'git push origin $(cat b)' 'git push origin `cat b`' \
+    'git push origin feat/{a,b}' 'git push origin feat/*' 'git push origin feat/a > out' 'git push origin feat/a2>&1' \
+    'git push; git push origin main' 'git push && gh pr create' 'git push || true' 'git push & true' $'git push\ngit tag v1' \
+    'git add a && git push' 'git switch main && git push' 'git push | tee log' 'git push | tail -f' 'git push | tail 5' 'git push | sh' \
+    'cd $d && git push' 'cd - && git push' 'cd ~/x && git push' 'cd sub; git push' 'cd nope && git push' "cd $tmp/remote.git && git push" \
+    "git -C $b push" "cd $b && git push" 'git -C nope push' 'git -C sub -C .. push' \
+    'git -c push.default=upstream push' 'git -c alias.p=push p' 'git --git-dir=x push' 'git --no-pager push' 'git -p push' \
+    'GIT_DIR=x git push' 'GIT_DIR=x; git push' 'export GIT_DIR=x && git push' 'env git push' 'command git push' 'sudo git push' \
+    'sudo -u me git push' 'timeout 9 git push' 'echo origin main | xargs git push' 'echo push | xargs git' 'echo push | xargs -I{} git {}' \
+    'find . -exec git push origin main \;' '\git push' '"git" push' "git 'push'" 'git $'"'push'" '/usr/bin/git push' 'git pu""sh; echo push' \
+    '$GIT push; git status' 'git $sub; echo push' 'c="git push"; $c' '$(which git) push' 'eval "git push"' 'eval "$c"; echo git push' \
+    '(git push)' 'f() { git push; }; f' 'x=$(git push)' 'echo "$(git push)"' 'echo "a `git push`"' 'echo ${x:-$(git push)}' \
+    'cat <(git push)' 'git commit -m "$(git push)"' $'cat <<EOF\n$(git push)\nEOF' $'cat <<\'EOF\'\nx\nEOF\ngit push' \
+    $'bash <<EOF\ngit push\nEOF' 'echo "git push" | bash' 'bash <<< "git push"' 'bash <(echo git push)' "bash -c 'bash -c \"git push\"'" \
+    'bash -c "$c"; echo git push' '"$GIT" push origin main' '$GH pr merge 5' "trap 'git push' EXIT" "alias p='git push'" "ssh h 'git push'" "env -S 'git push'" 'git subtree push -P x origin main' \
+    "git submodule foreach 'git push'" 'git submodule foreach git push' "git rebase --exec 'git push' main" 'git for-each-repo --config=x push' \
+    $'git \\\npush' $'echo $((1<<2))\ngit push' $'((x<<2))\ngit push' $'echo a # it\'s\ngit push' $'echo $\'it\\\'s\'; git push' \
+    'echo "$(case x in x) git push;; esac)"' 'git push "unclosed' 'case x in x) git push;; esac' 'git log 2>&1 >&2; git push' \
+    'gh pr merge' 'gh pr merge 5 --auto --squash' 'gh -R o/r pr merge 5' 'gh pr -R o/r merge 5' 'gh pr --repo=o/r merge' 'cd x && gh pr merge' \
+    'bash -c "gh pr merge"' 'sudo gh pr merge' 'gh pr $x; echo merge'; do
+    guard_is ask "$c" auto
+done
+for form in "${runs[@]}"; do guard_is ask "${form//COMMAND/git push}" auto; done
+
+# No push and no merge: nothing.
+for form in "${runs_not[@]}"; do guard_is - "${form//COMMAND/git push}"; done
+for c in 'git stash push -m x' 'git status' 'git commit -m "docs: say when git push asks"' "git commit -m 'gh pr merge'" 'git merge feat/b' \
+    'git config push.default' 'grep -rn "git push" docs' 'git log --grep push' 'command -v git && git stash push' 'echo hi # git push' \
+    $'git commit -F - <<\'EOF\'\nwhen git push asks, $(git push)\nEOF' $'git commit -m "$(cat <<\'EOF\'\nit\'s git push\nEOF\n)"' \
+    'gh pr create --title "merge it"' 'gh pr view 5; git merge x' 'bash push.sh' 'git branch pushed' 'cat push.md > push.txt'; do
+    guard_is - "$c"
+done
+guard_is ask 'git push' auto "$tmp/none"
+guard_wait
+
+# Git's own settings that change what a push sends.
+for kv in push.default=upstream push.default=matching push.default=nothing remote.origin.push=refs/heads/feat/a:refs/heads/main \
+    remote.origin.mirror=true push.followTags=true push.recurseSubmodules=on-demand submodule.recurse=true push.pushOption=x \
+    remote.pushDefault=other branch.feat/a.pushRemote=. branch.feat/a.remote=gone; do
+    git -C "$pg" config "${kv%%=*}" "${kv#*=}"
+    guard_one ask 'git push' >> "$tmp/guard-fails"
+    git -C "$pg" config --unset "${kv%%=*}"
+done
+git -C "$pg" config push.default current; git -C "$pg" config push.followTags false
+guard_one allow 'git push' >> "$tmp/guard-fails"
+git -C "$pg" config branch.feat/a.remote origin; git -C "$pg" config branch.feat/a.merge refs/heads/main
+guard_one allow 'git push origin feat/a' >> "$tmp/guard-fails"
+got=$(cd "$pg" && git push -q origin feat/a 2>&1; git -C "$tmp/remote.git" branch --format='%(refname:short)' | paste -sd, -)
+[[ $got == feat/a,main ]] || { echo "FAIL push-guard.sh: an allowed push sent $got"; failed=1; }
+
+# Where HEAD is, other worktrees, and branches that changed.
+git -C "$pg" tag feat/tagged
+git -C "$pg" switch -q feat/tagged 2>/dev/null; guard_is ask 'git push'; guard_is ask 'git push origin feat/tagged'; guard_wait
+git -C "$pg" switch -q main; guard_is ask 'git push' auto; guard_is allow 'git push origin feat/a'; guard_is ask 'git push origin HEAD:feat/a'; guard_wait
+git -C "$pg" switch -q --detach; guard_is ask 'git push' auto; guard_is ask 'git push origin HEAD:feat/a'; guard_wait
+git -C "$pg" worktree add -q "$tmp/guard-wt" feat/b
+guard_is ask 'git push' auto "$tmp/guard-wt"; guard_is ask 'git push origin feat/a' auto "$tmp/guard-wt"
+guard_is ask "git -C $tmp/guard-wt push" auto; guard_wait
+(cd "$tmp/guard-wt" && bash "$guard" approve feat/b >/dev/null)
+guard_is allow 'git push' default "$tmp/guard-wt"; guard_is allow "cd $tmp/guard-wt && git push"; guard_is ask 'git push origin feat/b'; guard_wait
+git -C "$pg" switch -q feat/a
+git clone -q "$pg" "$tmp/guard-clone"                 # another repository, with an approval of its own
+(cd "$tmp/guard-clone" && bash "$guard" approve feat/a >/dev/null)
+guard_is ask 'git push' auto "$tmp/guard-clone"; guard_is ask "cd $tmp/guard-clone && git push"
+guard_is ask "git -C $tmp/guard-clone push" auto; guard_wait
+git -C "$pg" commit -q --allow-empty -m $'S1\n\nReview-skipped: checkpoint\nCo-Authored-By: x <x@x>'
+git -C "$pg" commit -q --allow-empty -m later
+guard_is ask 'git push' auto; guard_is ask 'git push origin feat/a' auto; guard_wait
+git -C "$pg" reset -q --soft HEAD~2
+printf 'main-branch feat/a\nautonomy pr\n' > "$pg/.claude/yotamake/project.conf"; guard_is ask 'git push' auto; guard_wait
+printf 'autonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+git -C "$pg" branch master
+guard_cmd 1 "main branch" approve main; guard_cmd 1 "main branch" approve master
+printf -- '- **Main branch:** `feat/a`.\n' > "$pg/CLAUDE.md"; guard_is ask 'git push' auto; guard_wait; rm "$pg/CLAUDE.md"
+git -C "$pg" branch -q -m feat/a feat/new; guard_is ask 'git push' auto; guard_is ask 'git push origin feat/a' auto; guard_wait
+guard_cmd 0 "approved feat/new" approve feat/new      # drops the renamed branch's line
+guard_cmd 0 $'feat/new\t' show
+grep -q '^feat/a' "$pg_file" && { echo "FAIL push-guard.sh approve kept a branch that is gone"; failed=1; }
+guard_is allow 'git push'; guard_wait
+guard_cmd 0 "revoked" revoke feat/new; guard_is ask 'git push' auto; guard_wait
+guard_cmd 0 "approved" approve feat/new; guard_cmd 0 "revoked every" revoke
+[[ -s "$pg_file" ]] && { echo "FAIL push-guard.sh revoke left an approval"; failed=1; }
+guard_cmd 0 "approved" approve feat/new
+
+# At ask, a missing key or another value: Claude Code's own rule does the work, or the guard asks.
+for conf in 'autonomy ask' 'main-branch main' 'autonomy PR' 'autonomy pr now' ''; do
+    printf '%s\n' "$conf" > "$pg/.claude/yotamake/project.conf"
+    guard_cmd 1 "not pr" approve feat/new
+    guard_is ask 'git push' auto; guard_is ask 'bash -c "git push"'; guard_is - 'gh pr merge 5'; guard_is - 'git stash push'
+    guard_wait
+done
+echo '{' > "$pg/.claude/settings.json"; guard_is ask 'git push' auto; guard_wait
+for kind in ask deny; do
+    printf '{"permissions":{"%s":["Bash(git push:*)"]}}\n' "$kind" > "$pg/.claude/settings.json"
+    guard_is - 'git push'; guard_is - 'git push -f' auto; guard_is - 'bash -c "git push"' auto; guard_wait
+done
+rm "$pg/.claude/settings.json"; guard_is ask 'git push' auto; guard_wait
+# Input it cannot read, and a machine without Node.
+printf 'autonomy pr\n' > "$pg/.claude/yotamake/project.conf"
+mkdir "$tmp/no-node"; printf '#!/bin/sh\nexit 127\n' > "$tmp/no-node/node"; chmod +x "$tmp/no-node/node"
+for in in 'not json: git push' '{"tool_input":{"command":"git push"}}' '{"tool_input":{"command":"gh pr merge"}}'; do
+    out=$(printf '%s' "$in" | CLAUDE_PROJECT_DIR=$pg PATH="$tmp/no-node:$PATH" bash "$guard") || out="exit $?"
+    [[ $out == *'"permissionDecision":"ask"'* ]] || { echo "FAIL push-guard.sh without Node, '$in': '$out'"; failed=1; }
+done
+# no_node <ask|-> <autonomy> <settings.json> <command>: the answer without Node.
+no_node() {
+    local out got=-
+    printf 'autonomy %s\n' "$2" > "$pg/.claude/yotamake/project.conf"; printf '%s\n' "$3" > "$pg/.claude/settings.json"
+    out=$(printf '{"tool_input":{"command":"%s"}}' "$4" | CLAUDE_PROJECT_DIR=$pg PATH="$tmp/no-node:$PATH" bash "$guard") || got="exit $?"
+    [[ $out != *'"permissionDecision":"ask"'* ]] || got=ask
+    [[ $got == "$1" ]] || { echo "FAIL push-guard.sh without Node, autonomy $2, '$3', '$4': want $1, got $got"; failed=1; }
+}
+for kind in ask deny; do
+    rule='{"permissions":{"allow":["Bash(ls:*)"],"'$kind'": [ "Bash(git tag:*)",'$'\n''  "Bash(git push:*)" ]}}'
+    no_node - ask "$rule" 'git push'; no_node - 'pr now' "$rule" 'git push'
+    no_node ask pr "$rule" 'git push'
+done
+no_node ask ask '{"permissions":{"ask":["Bash(git tag:*)"],"allow":["Bash(git push:*)"]}}' 'git push'
+no_node ask ask '{}' 'git push'; no_node - ask '{}' 'gh pr merge 5'; no_node - pr '{}' 'git status'
+no_node ask pr '{}' '$GIT push'
+rm "$pg/.claude/settings.json"
 
 # --- post-edit-check.sh -------------------------------------------------------
 c=$tmp/check
@@ -213,6 +404,143 @@ expect 0 stop-check-ran.sh "$(stop s1)"                   # an older scripts/che
 expect 0 stop-check-ran.sh "$(stop s1)" CLAUDE_PROJECT_DIR="$tmp/none"   # not a repository
 unset CLAUDE_PROJECT_DIR
 
+# --- autopilot.mjs and the run rule of stop-check-ran.sh (ADR-0021; spec A2, A3) ----
+a=$tmp/auto run_file=$tmp/auto/.git/yotamake-autopilot
+git init -q -b feat/x "$a"
+mkdir -p "$a/scripts" "$a/src" "$a/.scratchpad/e"
+printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$a/scripts/check"
+printf '.scratchpad/\n' > "$a/.gitignore"
+git -C "$a" add -A && git -C "$a" -c user.name=t -c user.email=t@t commit -q -m init
+e=$a/.scratchpad/e
+ap_plan() { printf '## S1 — One — `%s`\n\nNeeds: none\n\n## S2 — Two — `%s`\n\nNeeds: S1\n' "$1" "$2" > "$e/plan.md"; }
+ap_readme() { printf '# E\n\nAutopilot: %s (2026-01-01), mother branch `feat/x`.\n' "$1" > "$e/README.md"; }
+# ap <session id> <argument>...: run the command in $ap_in as Claude does; its output in ap_out.
+ap_in=$a
+ap() {
+    local id=$1; shift
+    ap_out=$(cd "$ap_in" && CLAUDE_CODE_SESSION_ID=$id node "$hooks/autopilot.mjs" "$@" 2>&1)
+}
+ap_ok() { ap "$@" || { echo "FAIL autopilot.mjs ${*:2}: refused: '$ap_out'"; failed=1; }; }
+# ap_no <text> <session id> <argument>...: the command refuses, and says <text>.
+ap_no() {
+    local text=$1; shift
+    ap "$@" && { echo "FAIL autopilot.mjs ${*:2}: not refused: '$ap_out'"; failed=1; }
+    grep -qF -- "$text" <<<"$ap_out" || { echo "FAIL autopilot.mjs ${*:2}: no '$text' in '$ap_out'"; failed=1; }
+}
+# ap_stop <exit code> <what> [session id] [more fields] [background_tasks field]: end a turn in
+# $ap_in, with stop_hook_active true, so that the check rule stays quiet unless a case sets it.
+ap_stop() {
+    local got tasks=${5-',"background_tasks":[]'}
+    ap_out=$(printf '{"hook_event_name":"Stop","session_id":"%s","cwd":"%s"%s%s}' "${3:-s1}" "$ap_in" \
+        "${4:-,\"stop_hook_active\":true}" "$tasks" | bash "$hooks/stop-check-ran.sh" 2>&1)
+    got=$?
+    [[ $got == "$1" ]] || { echo "FAIL stop-check-ran.sh, autopilot, $2: want $1, got $got: '$ap_out'"; failed=1; }
+}
+ap_says() { grep -qF -- "$1" <<<"$ap_out" || { echo "FAIL stop-check-ran.sh, autopilot: no '$1' in '$ap_out'"; failed=1; }; }
+ap_fresh() { rm -f "$run_file"; ap_plan "todo" "todo"; ap_readme on; ap_ok s1 start "$e"; }
+
+ap_plan "todo" "todo"; ap_readme on
+ap_stop 0 "no run file"
+ap_no "CLAUDE_CODE_SESSION_ID" "" start "$e"
+[[ -e "$run_file" ]] && { echo "FAIL autopilot.mjs start wrote a run with no owner"; failed=1; }
+ap_no "no autopilot run" s1 resume "$e"
+ap_no "plan.md" s1 start "$a/src"
+ap_readme off; ap_no "Autopilot: on" s1 start "$e"
+ap_fresh
+ap_no "resume" s2 start "$e"                         # a run is there already
+ap_stop 2 "a ready session"
+ap_says "$e"; ap_says "S1"; ap_says "autopilot.mjs\" stop"
+ap_stop 0 "another conversation" s2
+ap_stop 0 "a subagent's stop" s1 ',"agent_id":"a1","stop_hook_active":false'
+ap_stop 0 "a background task" s1 "" ',"background_tasks":[{"id":"b","type":"subagent","status":"running"}]'
+ap_stop 0 "background_tasks missing" s1 "" ""
+ap_stop 0 "background_tasks not a list" s1 "" ',"background_tasks":null'
+ap_stop 2 "second time, the plan unchanged"
+ap_stop 2 "third time"
+ap_stop 0 "a fourth time"
+ap_stop 0 "a fifth time"
+ap_plan "done" "todo"
+ap_stop 2 "the plan changed, so the count starts again"; ap_says "S2"
+ap_stop 2 "again"; ap_stop 2 "again"; ap_stop 0 "the cap again"
+ap_ok s2 resume "$e"                                 # another conversation takes the run over
+ap_stop 0 "the former owner" s1
+ap_stop 2 "the new owner" s2
+for plan in "done:done" "parked: a question:todo" "in progress (in worktree x):todo"; do
+    ap_fresh; ap_plan "${plan%:*}" "${plan##*:}"; ap_stop 0 "nothing ready ($plan)"
+done
+ap_fresh; ap_readme off; ap_stop 0 "README.md says off"
+ap_fresh; rm "$e/README.md"; ap_stop 0 "no README.md"
+ap_fresh; rm "$e/plan.md"; ap_stop 0 "no plan.md"
+ap_fresh; echo '{"folder":' > "$run_file"; ap_stop 0 "an unreadable run file"
+ap_no "cannot be read" s1 show
+ap_ok s1 start "$e"                                  # start replaces an unreadable one
+echo null > "$run_file"; ap_stop 0 "a run file with no run"
+ap_fresh; printf 'not json' | bash "$hooks/stop-check-ran.sh" >/dev/null 2>&1 || { echo "FAIL autopilot: bad input"; failed=1; }
+if [[ $(id -u) != 0 ]]; then                         # a count that cannot be saved must not loop
+    ap_fresh; chmod a-w "$a/.git"; ap_stop 0 "the count cannot be saved"; chmod u+w "$a/.git"
+fi
+
+# Stopping, attempts, and what the file holds.
+ap_fresh
+ap_no "reason" s1 stop
+ap_ok s1 show; grep -qF "Next: S1." <<<"$ap_out" || { echo "FAIL autopilot.mjs show: no next session: '$ap_out'"; failed=1; }
+ap_no "one line" s1 stop "$(printf 'x%.0s' {1..81})"
+ap_no "one line" s1 stop $'two\nlines'
+ap_ok "" stop "user asked"                           # stopping needs no session id
+ap_stop 0 "the run is stopped"
+ap_no "stopped" s1 attempt S1
+ap_no "resume" s1 start "$e"                         # start would lose where the run began
+ap_ok s1 resume "$e"; grep -qF "user asked" <<<"$ap_out" || { echo "FAIL autopilot.mjs resume: no old reason: '$ap_out'"; failed=1; }
+ap_stop 2 "resumed after a stop"
+ap_ok s1 attempt S1; grep -qF "attempt 1 of 2" <<<"$ap_out" || { echo "FAIL attempt 1: '$ap_out'"; failed=1; }
+ap_ok s2 resume "$e"
+ap_no "does not own" s1 attempt S1
+ap_ok s2 attempt S1; grep -qF "attempt 2 of 2" <<<"$ap_out" || { echo "FAIL attempt 2: '$ap_out'"; failed=1; }
+ap_no "park" s2 attempt S1
+ap_ok s2 attempt S2
+ap_ok s2 reset S1; ap_ok s2 attempt S1
+ap_no "S9" s2 attempt S9
+ap_ok s2 attempt close-out; ap_ok s2 attempt close-out; ap_no "park" s2 attempt close-out
+base=$(git -C "$a" rev-parse HEAD)
+git -C "$a" -c user.name=t -c user.email=t@t commit -q --allow-empty -m later
+ap_ok s2 resume "$e"; ap_ok s2 show                  # resuming keeps the first commit
+grep -qF "$base" <<<"$ap_out" || { echo "FAIL autopilot.mjs show: no base commit: '$ap_out'"; failed=1; }
+out=$(node -p 'Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1]))).sort().join()' "$run_file")
+[[ $out == attempts,base,branch,folder,owner,sentBack,stopped ]] || { echo "FAIL the run file's keys: $out"; failed=1; }
+ap_ok s2 stop landed; ap_no "landed" s2 resume "$e"  # a new run, from the landed commit
+ap_ok s2 start "$e"; grep -qF "$(git -C "$a" rev-parse HEAD)" <<<"$ap_out" || { echo "FAIL autopilot.mjs start after landing: '$ap_out'"; failed=1; }
+rm "$run_file"; ap_no "not a commit" s2 start "$e" 0123456
+ap_ok s2 start "$e" "$base"; grep -qF "from $base" <<<"$ap_out" || { echo "FAIL autopilot.mjs start <commit>: '$ap_out'"; failed=1; }
+git -C "$a" switch -q -c feat/other; ap_no "feat/x" s2 resume "$e"
+ap_ok s2 stop finished; ap_ok s2 start "$e"          # the same effort's next branch
+git -C "$a" switch -q feat/x
+mkdir "$a/.scratchpad/f"; cp "$e"/*.md "$a/.scratchpad/f/"
+ap_no "$e" s1 start "$a/.scratchpad/f"               # another effort's run still goes
+(cd "$e" && CLAUDE_CODE_SESSION_ID=s1 node "$hooks/autopilot.mjs" stop finished >/dev/null) || { echo "FAIL autopilot.mjs in a subfolder"; failed=1; }
+ap_ok s1 start .scratchpad/f; ap_stop 2 "a relative folder"; ap_says "$a/.scratchpad/f"
+
+# The check rule and the run rule together: one message, then the run rule alone.
+ap_fresh
+echo x > "$a/src/a.js"
+expect 0 post-edit-mark.sh "$(edit s1 "$a/src/a.js")"
+ap_stop 2 "both rules" s1 ',"stop_hook_active":false'
+ap_says "scripts/check in $a"; ap_says "S1"
+[[ $(grep -c . <<<"$ap_out") == 1 && $ap_out != *"blocks only once"* ]] || { echo "FAIL both rules: not one clear message: '$ap_out'"; failed=1; }
+ap_stop 2 "the run rule alone"
+[[ $ap_out != *"last passing scripts/check"* ]] || { echo "FAIL the check rule blocked twice: '$ap_out'"; failed=1; }
+ap_ok s1 stop "user asked"
+ap_stop 2 "the check rule alone" s1 ',"stop_hook_active":false'
+ap_says "blocks only once"; [[ $ap_out != *autopilot* ]] || { echo "FAIL a stopped run is in the message: '$ap_out'"; failed=1; }
+rm "$a/.git/yotamake-events"
+
+# A linked worktree has a run of its own; the folder can be in the main worktree.
+ap_fresh; ap_ok s1 stop finished
+git -C "$a" worktree add -q -b feat/w "$tmp/auto-wt"
+ap_in=$tmp/auto-wt
+ap_ok s3 start "$e"
+ap_stop 2 "a linked worktree" s3
+ap_in=$a; ap_stop 0 "the main worktree, whose run is stopped" s3
+
 # --- steps.mjs: the step evaluator, fed event sequences (ADR-0015) ------------------
 # seq <name> <step>...: in a fresh repository on feat/x, with no events yet, run the steps
 # in order and check each decision. Session s1 throughout. Steps:
@@ -220,7 +548,9 @@ unset CLAUDE_PROJECT_DIR
 #   prompt | notify     a user prompt | a background agent's <task-notification> prompt
 #   handback            a subagent's <agent-message> hand-back prompt
 #   review:<skill>      a Skill call                              typed:<skill>  a typed command
-#   check               scripts/check passes                      commit  commit everything
+#   check               scripts/check passes                      commit[:<message>]  commit everything
+#   checkpoint          commit everything as an autopilot checkpoint (ADR-0021)
+#   reset:<rev>         git reset --soft                          forget  drop the commits no branch holds
 #   msg:<text>          the commit message later decisions get    corrupt  a bad line in the log
 #   nobase              delete the main branch, so no merge base
 #   allow:<action>      the evaluator lets the action through
@@ -269,7 +599,12 @@ run_seq() {
             typed:*) sj ",\"hook_event_name\":\"UserPromptExpansion\",\"expansion_type\":\"slash_command\",\"command_name\":\"${step#typed:}\"" |
                 bash "$hooks/record-event.sh" review ;;
             check) (cd "$r" && bash scripts/check) ;;
-            commit) git -C "$r" add -A && git -C "$r" -c user.name=t -c user.email=t@t commit -q -m "s$n" ;;
+            commit|commit:*|checkpoint)
+                f=s$n; [[ $step == commit:* ]] && f=${step#commit:}
+                [[ $step == checkpoint ]] && f+=$'\n\nReview-skipped: checkpoint\nCo-Authored-By: t <t@t>'
+                git -C "$r" add -A && git -C "$r" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$f" ;;
+            reset:*) git -C "$r" reset -q --soft "${step#reset:}" ;;
+            forget) git -C "$r" reflog expire --expire=now --all && git -C "$r" gc -q --prune=now ;;
             msg:*) msg=${step#msg:} ;;
             corrupt) echo 'not json' >> "$(git -C "$r" rev-parse --absolute-git-dir)/yotamake-events" ;;
             nobase) git -C "$r" branch -q -D main ;;
@@ -313,6 +648,28 @@ Review-skipped: release bump' allow:commit edit refuse:commit=check 'msg:x Revie
 seq "a subagent's edit and review count for the commit, not the stop" prompt edit+agent allow:stop \
     refuse:commit=check,simplify,code-review review:simplify+agent review:code-review check allow:commit \
     edit refuse:stop=check edit+agent check edit+agent allow:stop refuse:commit=check
+# Checkpoints and the review window (ADR-0021, item 14; spec A5, A6).
+both=refuse:commit=simplify,code-review
+seq "squashed checkpoints need a review" prompt edit check checkpoint edit check checkpoint reset:main $both \
+    review:simplify review:code-review allow:commit edit refuse:commit=check check allow:commit \
+    prompt edit check $both
+seq "a review of the squashed effort starts the next window at its commit" prompt edit check checkpoint edit check \
+    checkpoint reset:main review:simplify review:code-review check commit allow:commit edit check $both
+seq "checkpoints with no later event" prompt edit check checkpoint $both checkpoint checkpoint $both reset:main $both
+seq "several checkpoints between two events" prompt edit check checkpoint checkpoint notify edit:docs/x.md check $both
+seq "an ordinary commit among checkpoints starts a window" prompt edit check checkpoint edit review:simplify \
+    review:code-review check commit allow:commit edit check $both checkpoint $both
+seq "a mixed range starts a window" prompt edit check checkpoint commit checkpoint allow:commit edit check $both
+seq "a remade checkpoint starts no window" prompt edit check checkpoint edit check reset:HEAD~1 checkpoint $both
+seq "a move back past a reviewed commit" prompt edit review:simplify review:code-review check commit edit check \
+    reset:main $both review:simplify review:code-review allow:commit
+seq "commits git no longer knows start a window" prompt edit check checkpoint edit check reset:main $both forget allow:commit
+seq "a Review-skipped line anywhere marks a checkpoint, whatever follows the word" prompt edit check \
+    $'commit:x\n\nReview-skipped: checkpoint S1\n\nMore text.' $both \
+    $'commit:x\n\nReview-skipped: trivial' allow:commit
+seq "the checkpoint reason waives the review, not the check" prompt edit \
+    $'msg:x\n\nReview-skipped: checkpoint\n\nCo-Authored-By: t <t@t>' refuse:commit=check check allow:commit \
+    'msg:x Review-skipped: checkpoint' $both
 seq "no events: nothing to decide" allow:commit allow:stop
 seq "an unreadable log lets everything through" edit corrupt allow:commit allow:stop
 seq "no merge base lets the commit through" prompt edit check nobase allow:commit
@@ -495,7 +852,7 @@ cg_check
 cg_expect 2 'git commit -m "x Review-skipped: no"' '/simplify'
 # A8 (PR review loop): the refusal names the pr-review reason, and a fix that answers the
 # pull request review commits with it, once the check has passed.
-cg_expect 2 'git commit -m x' "'trivial', 'release bump' or 'pr-review'"
+cg_expect 2 'git commit -m x' "'trivial', 'release bump', 'pr-review' or 'checkpoint'"
 cg_expect 0 "$(heredoc_msg 'fix(api): answer review on #12' 'Review-skipped: pr-review')"
 cg_expect 2 "echo 'Review-skipped: x'; git commit -m y" '/simplify'    # only the commit's message
 cg_expect 0 'git commit -m x -m "Review-skipped: a typo"'
@@ -518,6 +875,21 @@ cg_expect 2 "$bump" ': scripts/check ('
 cg_check
 cg_expect 0 "$bump"
 cg_commit three
+# ADR-0021: checkpoints pass with the check alone; squashed, they need the review.
+start=$(git -C "$cg" rev-parse HEAD)
+for i in 1 2; do
+    cg_edit src/a.js
+    cg_expect 2 "$(heredoc_msg "feat: s$i" 'Review-skipped: checkpoint')" ': scripts/check ('
+    cg_check
+    cg_expect 0 "$(heredoc_msg "feat: s$i" 'Review-skipped: checkpoint')"
+    cg_commit "feat: s$i"$'\n\nReview-skipped: checkpoint'
+done
+cg_expect 2 "git reset --soft $start && git commit -m x" ': /simplify, /code-review ('
+git -C "$cg" reset -q --soft "$start"
+cg_expect 2 'git commit -m x' ': /simplify, /code-review ('
+cg_review simplify; cg_review code-review
+cg_expect 0 'git commit -m x'
+cg_commit four
 # Finishing a merge is not gated; neither is a log it cannot read.
 cg_edit src/a.js
 cg_expect 2 'git commit --no-edit' 'scripts/check'
@@ -743,12 +1115,13 @@ const has = (ev, hook, tool) => (h[ev] || []).some((e) =>
 const want = [["PreToolUse", "pre-edit-protect.sh", "Read"], ["PreToolUse", "record-event.sh\" review", "Skill"],
     ["UserPromptExpansion", "record-event.sh\" review"], ["UserPromptSubmit", "record-event.sh\" prompt"],
     ["SubagentStart", "record-event.sh\" run"], ["SubagentStop", "record-event.sh\" run"],
-    ["PostToolUse", "record-event.sh\" run", "TaskStop"]];
+    ["PostToolUse", "record-event.sh\" run", "TaskStop"], ["Stop", "stop-check-ran.sh"]];
 for (const t of ["Edit", "Write", "MultiEdit", "NotebookEdit"]) {
     for (const k of ["pre-edit-protect.sh", "pre-edit-main-branch.sh"]) want.push(["PreToolUse", k, t]);
     for (const k of ["post-edit-check.sh", "post-edit-mark.sh"]) want.push(["PostToolUse", k, t]);
 }
 const miss = want.filter((w) => !has(...w));
+if (has("SubagentStop", "stop-check-ran.sh")) { console.log("FAIL hooks.json: stop-check-ran.sh runs for a subagent"); process.exit(1); }
 for (const m of miss) console.log("FAIL hooks.json: " + m[1] + " not registered for " + m[2]);
 process.exit(miss.length ? 1 : 0);' "$hooks/hooks.json" || failed=1
 

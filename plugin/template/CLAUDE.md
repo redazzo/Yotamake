@@ -16,7 +16,7 @@ Every change to code, tests or docs runs as a session, however small: use the
 "Check the size"), use `yotamake:multi-session` instead. This holds when the user names the
 branch, spells out the exact edit, or says it is quick and not to ask: the skill covers working
 on a named branch, and its design check, checks, review, doc update and stop before commit
-still apply.
+(at `Autonomy: pr`, before the merge) still apply.
 Questions and explanations need no session.
 
 **If the plugin is not loaded** (no `yotamake:` skills are offered), its skills and hooks are
@@ -26,7 +26,8 @@ off. Follow these steps by hand:
 2. Follow **Architecture**, and update the doc that owns what you change.
 3. Leave the files in `.claude/yotamake/protected-paths.conf` alone, if it exists.
 4. Run `scripts/check` and fix what fails.
-5. Stop and ask before commit, merge or push.
+5. Stop and ask before commit, merge or push. The **Autonomy** line says when one yes already
+   covers the commit and the push; a merge always needs its own.
 
 If `git config core.hooksPath` prints nothing, run `git config core.hooksPath .githooks`, so
 the pre-commit hook runs. To get the skills: `claude plugin marketplace add redazzo/Yotamake`,
@@ -76,12 +77,30 @@ behaviour.
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`.
 - **Commits:** Conventional Commits, `type(scope): summary`.
 - **Integration:** <!-- FILL IN: "local `git merge --no-ff` into main" (default) or "push and open a pull request" -->
+- **Autonomy:** `ask`: Claude asks again before it commits, pushes or merges. With `pr` instead, one
+  approval, the user's yes to a plan or their request for a single-session change, covers that
+  work's commits, the push of its branch and its pull request. The user merges. `pr` works only
+  where **Integration** says to open a pull request. `autonomy` in
+  `.claude/yotamake/project.conf` copies this line; change both together, then run the harness
+  installer again (`/yotamake:setup`), which adds or removes the `ask` rule for `git push`.
+  <!-- At `pr`, .claude/yotamake/push-guard.sh asks about any push but a plain one of the approved
+  branch. It stops mistakes, not bad faith: also add a rule on GitHub that protects the main
+  branch. -->
 - **Pull request review:** `none`. With a full model ID and an effort instead (for example
   `claude-fable-5-2, high`), a session that opens a pull request runs
   `.claude/yotamake/pr-review.sh` to review it with them, answers that review, and the user
-  merges. `pr-review-model` and `pr-review-effort` in `.claude/yotamake/project.conf` copy
-  this line; change both together. <!-- Each review costs money. The script needs `gh` and
+  merges. The review is two model runs, each with a spend cap of $15 unless this line names
+  another. `pr-review-model`, `pr-review-effort` and `pr-review-budget` in
+  `.claude/yotamake/project.conf` copy this line; change both together, and see the comments
+  there for how to write a cap. <!-- Each review costs money. The script needs `gh` and
   `claude`, both signed in. -->
+- **Evaluator:** `none`. With a full model ID and an effort instead (for example
+  `claude-fable-5-2, high`), `.claude/yotamake/evaluate.sh <spec>` has a fresh run try each
+  acceptance criterion of a spec against the committed work, in a throwaway clone. A run has a
+  spend cap of $5 unless this line names another, and a spec gets three runs on one branch.
+  `evaluator-model`, `evaluator-effort` and `evaluator-budget` in
+  `.claude/yotamake/project.conf` copy this line; change both together. <!-- Each run costs
+  money and runs the project's code on this machine. The script needs `claude`, signed in. -->
 - **Docs-only:** a branch that changes only files under `docs/` and Markdown files at the
   repository root other than `CLAUDE.md`. <!-- Change the paths if the docs live elsewhere,
   or if some of these files are prompts or other Markdown that acts as code. Then change the
@@ -150,9 +169,12 @@ survives `/clear`: git-ignored under `.scratchpad/`, or committed under `.sessio
 ephemeral environment. See the `yotamake:multi-session` skill.
 
 **Stop points are enforced.** `.claude/settings.json` puts `git merge`, `push`, `rebase`,
-`reset --hard` and `tag` under `ask`, so Claude Code asks before each one. `git commit` is
+`reset --hard` and `tag` under `ask`, so Claude Code asks before each one. With
+`Autonomy: pr` there is no such rule for `push`: a hook, `.claude/yotamake/push-guard.sh`, asks
+about every push but a plain one of the approved branch, so push in a Bash call of its own.
+`git commit` is
 under `allow`: the skill asks the user first, and the plugin's commit gate refuses a commit
-until `scripts/check` and the review have run. Do not work around the `ask` rules with other
+until `scripts/check` and the review have run. Do not work around the `ask` rules or the guard with other
 commands that have the same effect.
 
 <!-- FILL IN: project conventions — naming, style, anything Architecture does not cover. -->

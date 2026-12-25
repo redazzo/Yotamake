@@ -178,6 +178,7 @@ open findings again as new line comments, because only the summary run gets the 
 - The final review repeats open line comments — [backlog entry](../../backlog.md#the-final-review-repeats-open-line-comments)
 
 - An eval case for the loop — [backlog entry](../../backlog.md#an-eval-case-for-the-review-loop)
-- Switching this repository to pull requests — [backlog entry](../../backlog.md#switch-this-repository-to-pull-requests)
+- Switching this repository to pull requests: done on 2026-12-25
+  ([record](./2026-12-25-one-approval-to-a-pull-request.md))
 - The cost of two reviews per change — [backlog entry](../../backlog.md#measure-the-cost-of-two-reviews-per-change)
 - A YAML lint for the template workflow — [backlog entry](../../backlog.md#a-yaml-lint-for-the-template-workflow)

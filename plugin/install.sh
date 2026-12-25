@@ -11,15 +11,18 @@
 #                  Copied only when missing (--force overwrites). Yours to edit.
 #   Harness-owned  scripts/docs/*.mjs, .githooks/pre-commit, .claude/yotamake/version,
 #                  .claude/yotamake/set-hooks-path.sh, .claude/yotamake/session-context.sh,
-#                  .claude/yotamake/pr-review.sh.
+#                  .claude/yotamake/pr-review.sh, .claude/yotamake/evaluate.sh,
+#                  .claude/yotamake/model-run.sh, .claude/yotamake/push-guard.sh.
 #                  Always refreshed, so re-running this script updates them.
 #   Generated      docs/records/README.md: regenerated when stale, so a refreshed
 #                  generator never leaves the docs check failing.
 #                  A file at a harness-owned or generated path that the harness did not
 #                  write is the project's own: kept and named, unless --force.
 #   Merged         .claude/settings.json: the harness's marketplace, plugin, permission
-#                  and hook entries are added to whatever is already there. Only a
-#                  retired harness rule (git commit under ask) is ever removed.
+#                  and hook entries are added to whatever is already there. Only two
+#                  harness ask rules are ever removed: git commit, which is retired, and
+#                  git push while project.conf says autonomy pr and the push guard is in
+#                  place. At ask, the push rule comes back.
 #
 # A repository can opt out of any template file, harness-owned or not, by listing
 # its path in .claude/yotamake/skip (one per line, # for comments). The installer
@@ -51,12 +54,14 @@ done
 [[ -d "$target" ]] || { echo "not a directory: $target" >&2; exit 1; }
 
 src="$(cd "$(dirname "$0")" && pwd)/template"
+. "$src/../hooks/lib.sh"
 target="$(cd "$target" && pwd)"
 today=$(date +%Y-%m-%d)
 
 managed=(scripts/docs/lint-docs.mjs scripts/docs/generate-records-index.mjs .githooks/pre-commit
          .claude/yotamake/set-hooks-path.sh .claude/yotamake/session-context.sh
-         .claude/yotamake/pr-review.sh)
+         .claude/yotamake/pr-review.sh .claude/yotamake/evaluate.sh .claude/yotamake/model-run.sh
+         .claude/yotamake/push-guard.sh)
 is_managed() { local f; for f in "${managed[@]}"; do [[ "$1" == "$f" ]] && return 0; done; return 1; }
 
 # harness_wrote <path>: true when the target's file there carries the line every version of
@@ -151,14 +156,18 @@ done < <(find "$src" -type f -print0 | sort -z)
 
 # Merge settings.json: add the harness's entries, keep everything else. An allow rule
 # or hook entry that names a script the repository opted out of, and does not have, is
-# left out. A hook entry is added once per event, known by the scripts it runs. The one
-# removal: Bash(git commit:*) leaves the ask list, which older versions put it in (ADR-0013).
+# left out. A hook entry is added once per event, known by the scripts it runs. Two rules can
+# leave the ask list: Bash(git commit:*), which older versions put there (ADR-0022), and
+# Bash(git push:*) at Autonomy: pr, only when the push guard that takes its place is the
+# harness's own copy and its hook is in the settings (ADR-0022, item 10).
 mkdir -p "$target/.claude"
-node - "$src/.claude/settings.json" "$target/.claude/settings.json" "$target" "${optout[@]-}" <<'EOF'
+autonomy=$(read_fact "$target" autonomy) || true
+node - "$src" "$target" "${autonomy%%$'\n'*}" "${optout[@]-}" <<'EOF'
 const fs = require("fs");
 const path = require("path");
-const [srcPath, destPath, target, ...optout] = process.argv.slice(2);
-const ours = JSON.parse(fs.readFileSync(srcPath, "utf8"));
+const [src, target, autonomy, ...optout] = process.argv.slice(2);
+const destPath = path.join(target, ".claude/settings.json");
+const ours = JSON.parse(fs.readFileSync(path.join(src, ".claude/settings.json"), "utf8"));
 const theirs = fs.existsSync(destPath) ? JSON.parse(fs.readFileSync(destPath, "utf8")) : {};
 const before = JSON.stringify(theirs);
 const missing = optout.filter((f) => f && !fs.existsSync(path.join(target, f)));
@@ -170,6 +179,8 @@ for (const key of ["extraKnownMarketplaces", "enabledPlugins"]) {
 }
 const perms = (theirs.permissions = theirs.permissions || {});
 const retiredAsk = ["Bash(git commit:*)"];
+const pushRule = "Bash(git push:*)";
+const askedPush = (perms.ask || []).includes(pushRule);
 if (perms.ask) perms.ask = perms.ask.filter((rule) => !retiredAsk.includes(rule));
 for (const kind of ["allow", "ask"]) {
     const have = (perms[kind] = perms[kind] || []);
@@ -196,6 +207,31 @@ for (const [event, entries] of Object.entries(ours.hooks || {})) {
         (theirs.hooks[event] = theirs.hooks[event] || []).push(entry);
     }
 }
+// The push rule, put in above when it was missing, goes at pr, but only when the guard is sure to
+// run. guardProblem(): why it is not, or "".
+const guard = ".claude/yotamake/push-guard.sh";
+const guardProblem = () => {
+    const copy = path.join(target, guard);
+    if (!fs.existsSync(copy) || !fs.readFileSync(copy).equals(fs.readFileSync(path.join(src, guard)))) {
+        return "push-guard.sh is not the harness's own copy";
+    }
+    const entry = ours.hooks.PreToolUse.find((e) => scripts(e).includes(guard));
+    const hook = JSON.stringify(entry.hooks.find((h) => h.command.includes(guard)));
+    const hooked = (theirs.hooks?.PreToolUse || []).some((e) => e.matcher === entry.matcher &&
+        (e.hooks || []).some((h) => JSON.stringify(h) === hook));
+    if (!hooked) return "the push guard's hook is missing from .claude/settings.json, or was changed";
+    return theirs.disableAllHooks ? "disableAllHooks is on in .claude/settings.json" : "";
+};
+let pushNote = "";
+if (autonomy === "pr" && perms.ask.includes(pushRule)) {
+    const why = guardProblem();
+    if (!why) perms.ask = perms.ask.filter((rule) => rule !== pushRule);
+    if (why) pushNote = `Autonomy is pr, but the ask rule ${pushRule} stays: ${why}`;
+    else if (askedPush) pushNote = `Autonomy is pr: removed the ask rule ${pushRule}; the push guard asks instead`;
+} else if (!askedPush && before !== "{}" && perms.ask.includes(pushRule)) {
+    pushNote = `added the ask rule ${pushRule}: Claude Code asks before each push`;
+}
+if (pushNote) console.log(pushNote);
 if (JSON.stringify(theirs) !== before) {
     fs.writeFileSync(destPath, JSON.stringify(theirs, null, 2) + "\n");
     console.log("merged harness entries into .claude/settings.json");

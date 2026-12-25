@@ -50,6 +50,7 @@ hook_root() {
 # directory (per worktree). The gate files:
 #   yotamake-check-passed  touched by the project's scripts/check when it passes
 #   yotamake-events        the step evaluator's events log (steps.mjs, ADR-0015)
+#   yotamake-autopilot     the autopilot run and its owner (run-file.mjs, ADR-0021)
 gate_file() {
     local p
     p=$(git -C "$1" rev-parse --git-path "$2" 2>/dev/null) || return 1
@@ -64,7 +65,7 @@ uses_gate_stamp() { grep -qs 'yotamake-check-passed' "$1/scripts/check"; }
 # read_fact <repo root> <key>: print each value of <key> in the repository's
 # .claude/yotamake/project.conf (ADR-0008), one per line, and succeed; fail when the file or
 # the key is missing. A line is "key value"; "#" starts a comment; a line with any other
-# number of words is skipped. session-context.sh, scripts/check and pr-review.sh read
+# number of words is skipped. session-context.sh, scripts/check and model-run.sh read
 # facts with the same awk, since they run without the plugin.
 read_fact() {
     awk -v k="$2" '{ sub(/#.*/, "") } $1 == k && NF == 2 { print $2; n++ } END { exit !n }' \

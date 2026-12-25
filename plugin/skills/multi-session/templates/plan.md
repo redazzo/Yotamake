@@ -5,7 +5,8 @@
 Order: <why this order>.
 
 Status values: `todo`, `in progress`, `waiting for review: <link>` (an open pull request
-with the review loop on), `done`, `skipped`.
+with the review loop on), `parked: <reason>` (set aside until the user answers), `done`,
+`skipped` (first change the sessions that needed it).
 
 ## Design
 
@@ -27,7 +28,7 @@ with the review loop on), `done`, `skipped`.
 ## S1 — <title> (<finding IDs>, <criterion IDs if there is a spec>) — `todo`
 
 Branch: `<type>/<slug>` <!-- or "the assigned branch" in a committed setup -->
-Needs: none <!-- or the sessions this one depends on, e.g. "S1, S2" -->
+Needs: none <!-- or the sessions this one depends on, each by name: "S1, S2", not "S1–S2" -->
 Estimate: <N> files, about <M> changed lines
 
 Ask <decision IDs> first.
@@ -38,7 +39,8 @@ Ask <decision IDs> first.
 4. `scripts/check` and the review, then propose commit, version bump (if the project uses
    one) and merge or pull request. With the review loop on, the session ends after the
    pull request's review is answered and the user has merged it.
+   <!-- At `Autonomy: pr`, write instead: "`scripts/check`, the review, commit, pull request." -->
 
-User involvement: <approvals, manual tests>.
+User involvement: <approvals, manual tests; name what autopilot cannot decide alone>.
 
 ✂ **Clear context.**

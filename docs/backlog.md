@@ -154,6 +154,45 @@ task needs it, so a small fix costs little. Here every code change pays for the 
 session. This is the main cost of the harness's strength (enforcement), so measure it before
 cutting anything.
 
+## Run `toki check` once the work is complete
+
+**Priority: Medium** · **Category:** Skills · **Status:** Ready ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the user asked for
+it; start once ADR-0021 and ADR-0022 have landed, since it changes the same steps.
+
+[toki](https://github.com/redazzo/toki) finds new code that copies or re-writes code already in the
+repository. When it is installed, Claude should run it once on the complete work: at the end of a
+multi-session effort, over the whole effort, or at the end of a single session when there is only
+one. When it is not installed, nothing changes and nobody is asked to install it.
+
+To settle in the design step:
+
+- **Where it runs.** `toki check` compares the branch with the main branch, uncommitted work
+  included, so it can run beside the review: in autopilot, after `git reset --soft`. Then a finding
+  can still be fixed in the same commit. When an effort is stepped through and each session is merged,
+  the main branch moves, so it needs `--commits A..B` from where the effort began.
+- **What happens to its findings.** `toki instructions` prints its own rules: it only reports,
+  blocks nothing, and Claude changes nothing for a finding without the user's yes. Under autopilot
+  that yes has to wait for the report.
+- **"Not checked" is not "none".** toki reads only TypeScript and Python. Run on this repository
+  (2026-12-25), it said `not checked` and exited 0, so the report has to say which one it was.
+- **Not twice.** A project whose `CLAUDE.md` already has toki's section runs it in every session.
+- **How the plugin names it.** The plugin has to work for any project (Boundaries), so this is an
+  optional tool that a skill looks for, not a requirement. A project fact that names a duplicate
+  checker is the other way.
+
+## A live autopilot run with the run rule
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first autopilot
+run that parks a session partway, is cut off, or fails an evaluation.
+
+A single session and a small autopilot effort ran live at `Autonomy: pr` on 2026-12-25, headless
+([record](./records/2026/2026-12-25-one-approval-to-a-pull-request.md)). Not tried live: a session
+parked with work in a stash, a resume after `/clear` or automatic compaction, the stop before the push
+after a failed evaluation, a final review the session chose to run, and the push guard's prompts in an
+interactive conversation. In the first run that meets one of these, look at what Claude does.
+
 ## Gaps left in the git and protected-paths guards
 
 **Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
@@ -165,7 +204,20 @@ From the review of the 0.34.1 hook fixes. `ask` rules match from the start of a 
 `git branch foo -D` still runs without a prompt. `pre-bash-git.sh` could refuse those flags
 anywhere, since it already reads flag clusters. The wrapper list in `pre-bash-git.sh` is best
 effort: `sudo`, `xargs`, `eval` and `$(…)` still hide git. And the protected-paths hook runs
-on Read but not Grep, so a Grep on a folder can still show a secret.
+on Read but not Grep, so a Grep on a folder can still show a secret. `push-guard.sh` has a fuller
+command reader, which sees `sudo`, `xargs`, `eval` and `$(…)`; `pre-bash-git.sh` could take it over.
+
+## A push hidden inside another program
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** at `Autonomy: pr`, a push
+reaches a remote without a prompt and without an approval.
+
+The push guard reads shell commands, not what other programs run. `python3 -c` with a push in it, a
+script that pushes, a git alias and GitHub's API get past it. ADR-0022, item 9, accepts this: the
+guard stops mistakes, and a GitHub rule on the main branch is the backstop. `setup` and `doctor` only
+suggest that rule. If this happens by mistake, `doctor` could look for the rule with `gh`, which is
+surer than teaching the guard more programs.
 
 ## Tag releases from CI
 
@@ -186,28 +238,20 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([ADR-0020](./decisions/0020-optional-final-pr-review.md)). The user chose to keep both and measure
+([ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on, and whether a final review that reads
 only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
-final review (ADR-0020, item 3).
+final review (ADR-0022, item 16).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
 in-session review had fixed two defects. The most useful was an old copy of an effort shown as
 the current one, which the in-session review missed.
 
-## Switch this repository to pull requests
-
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
-**Next review date:** 2027-03-20 · **Added:** 2026-12-20 · **Trigger to act:** the review
-loop has run on three pull requests elsewhere.
-
-This repository merges locally and has `Pull request review: none`, by choice, until the
-loop has proved itself. To switch: set `Integration` and `Pull request review` in
-`CLAUDE.md`, and `pr-review-model` and `pr-review-effort` in `.claude/yotamake/project.conf`.
-Releases would then follow a merged pull request rather than a local merge.
+From #7 (2026-12-25, about 6,500 added lines, the same pin): $8.84 for the line comments and $5.57 for
+the summary, inside the $15 cap of each. It found seven points, none a blocker, mostly in the docs.
 
 ## Copies of the main-branch reader
 
@@ -218,11 +262,24 @@ others.
 From the review of `project.conf` (0.35.0). The `awk` that reads `main-branch` from
 `.claude/yotamake/project.conf`, and its `sed` fallback on the `CLAUDE.md` line, are copied
 into `plugin/hooks/lib.sh`, `session-context.sh` (template and this repository) and both
-`scripts/check` copies, and `pr-review.sh` reads its own keys the same way. This is on
+`scripts/check` copies, and `model-run.sh`. `push-guard.sh` has its own reader in Node, and the same
+`awk` for a machine without it. This is on
 purpose: those scripts run without the plugin
 ([ADR-0008](./decisions/0008-facts-hooks-read-in-project-conf.md)). A rule in
 `scripts/consistency.mjs` could check the `awk` copies stay identical (the `sed` in
 `session-context.sh` already has a different form).
+
+## Doctor checks `project.conf` and the push guard by reading
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** `/yotamake:doctor` gives a
+wrong result about a key or the guard, or a key is added to `project.conf`.
+
+From the review of `Autonomy: pr`. The doctor skill has Claude compare each key with its `CLAUDE.md`
+line, and look at the guard's copy, hook and rule, by a table and a list in its text.
+`scripts/consistency.mjs` holds the same comparison in code, and `plugin/install.sh` the test of the
+guard. One module in the plugin that all three use would give one answer, and doctor would only
+print it.
 
 ## Shell commands get past the edit hooks
 
@@ -309,7 +366,10 @@ macOS runner, or a macOS user reports a fault.
 
 The Constraints promise macOS, but CI runs on Ubuntu only. Try first the `awk` in
 `session-context.sh`, which runs at each session start in every installed repository, then
-`scripts/check --all`.
+`scripts/check --all`. That `awk` also holds the ready rule for an effort's sessions (ADR-0021),
+which has run only on Linux: `scripts/test-status.sh` compares it with the parser in Node. Then try
+`evaluate.sh`, which gives its run a process group of its own and cleans up after a signal, and
+`push-guard.sh`. Bash 3.2, the version macOS has, was tried for `evaluate.sh`, on Linux.
 
 ## No check runs the status page's script
 
@@ -414,12 +474,68 @@ Both are "Open" in [requirements.md](./reference/requirements.md); the script is
 
 - **Outsiders' comments can still be fetched (R7).** The script leaves them out of the final
   review's prompt, but both runs may call `gh`, so a run can read them itself.
-  [ADR-0020](./decisions/0020-optional-final-pr-review.md), item 8, accepts this for now: the code
+  [ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md), "What carries over", accepts this for now: the code
   review posts through `gh api`. A fix would have the script post the comments, or allow fewer
   `gh` commands.
 - **Line comments that failed to post look like none (R6).** The summary's "Line comments from the
   code review" is the change in GitHub's count, so a run that found something and could not
   post it shows 0. Compare the count with what the run says it found, and fail when they differ.
+
+## The reviewer's read-only `git` commands can still write
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the first project that
+turns the review loop on where outsiders can open pull requests, or the next change to the tool list
+in `pr-review.sh`.
+
+`plugin/template/.claude/yotamake/pr-review.sh` allows `git diff`, `log`, `show`, `grep` and other
+commands that read. By git's documentation, `--output=<file>` makes the first three write a file, and
+`git grep -O<program>` starts a program. The text under review could ask for that. Found by reading, not
+tried. A rule matches from the start of a command, so denying the option is not enough when it
+comes later. Probe what Claude Code does with both, then have the script hand the reviewer the diff,
+or drop `git grep` for the Grep tool.
+
+## A review that cannot succeed is run again
+
+**Priority: Low** · **Category:** Skills · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** at `Autonomy: pr`, a
+repeated review fails for the same reason as the first.
+
+At `pr`, Claude runs a failed review once more without asking (ADR-0022, item 16), whatever the
+reason. A run that hit its cap, or a pin that names an alias, fails the same way again and costs the
+same again, up to $30 at the default caps. `pr-review.sh` could use a separate exit code for these,
+and `autonomy-pr.md` say to ask at once.
+
+## An approval to push never lapses
+
+**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** Claude pushes to a branch
+whose pull request was already merged or closed.
+
+`push-guard.sh approve` records the branch and the time, and nothing reads the time. A user who merges
+on GitHub without telling Claude leaves the branch approved in that worktree. The guard could stop
+trusting a record after some days, or one whose branch is already in the main branch.
+
+## The evaluator stays in its clone only by instruction
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** an evaluator run changes
+something outside its clone, a project wants to evaluate code it does not trust, or `claude -p` can
+be started in a sandbox that still lets a project's own setup run.
+
+`evaluate.sh` runs the project's code on the user's machine. The clone protects git's state. Only the
+prompt and auto mode's classifier keep the run from writing elsewhere on the disk (ADR-0022,
+Consequences). A sandbox that allows writes only in the clone and the tools' caches would enforce it.
+
+## The evaluator with Git LFS, submodules or a partial clone
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** a project that uses one
+of these names a model on its `Evaluator` line.
+
+`evaluate.sh` clones the local repository and removes the remote. LFS files, submodules and objects a
+partial clone has not fetched may then be missing, so the clone fails or criteria come back
+`could-not-check`. None of the three was tried.
 
 ## The harness's docs linter fails beside a project's own index generator
 
@@ -444,9 +560,20 @@ settings merge in `plugin/install.sh`.
 The merge adds every harness entry that is missing from `.claude/settings.json`, so it cannot tell
 a deleted one from a new one. That goes against [R10](./reference/requirements.md).
 [ADR-0004](./decisions/0004-project-session-start-hook-sets-hooks-path.md) accepts it for the hooks,
-which the skip file can turn off. ADR-0013 has the installer merge the rules, but does not weigh a
+which the skip file can turn off. ADR-0022 has the installer merge the rules, but does not weigh a
 deleted one. Ask the user whether a deleted `ask` rule should stay deleted: they guard merge and
 push. If so, a way to list it in the skip file would do.
+
+## A refresh cannot change a harness hook's command
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** before the command of a
+harness hook in the template's `.claude/settings.json` is first reworded, the push guard's above all.
+
+The settings merge knows a hook entry by the script it runs, so a project that has the entry keeps
+its old command. At `Autonomy: pr` that is worse than stale: the installer wants the push guard's
+command word for word, so a reworded one would put the `ask` rule for push back in every project.
+The installer needs to know the harness's earlier commands, and replace one that is unchanged.
 
 ## A stale reason for the draft pull request
 
@@ -457,7 +584,8 @@ effort on an assigned branch with the review loop on, or the next change to that
 `multi-session`, on the committed setup, opens the effort's pull request as a draft because "a
 draft gets no review, so the sessions' pushes start none". That held for the dropped CI
 workflow. Now `pr-review.sh` reviews a draft like any other, and a push starts no review
-(`plugin/reference/pr-review.md`). Decide whether the draft is still wanted, and say when such
+(`plugin/reference/pr-review.md`). At `Autonomy: pr`, `autonomy-pr.md` already says to open no draft
+early. Decide, for `ask`, whether the draft is still wanted, and say when such
 an effort runs the review.
 
 ## An eval case for the review loop
@@ -472,6 +600,21 @@ No eval case covers the author session's side of the review loop
 `Review-skipped: pr-review` trailer, rating the fixes and asking about the final review, and asking
 before deleting the branch. The eval sandbox denies `git` and has no GitHub. Until then the
 loop is checked by hand on a scratch repository.
+
+## Eval cases for `Autonomy: pr` and the evaluator
+
+**Priority: Low** · **Category:** Evals · **Status:** Blocked ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** "Eval sandbox denies
+`git`" is closed. The cases that end in a pull request also need what "An eval case for the review
+loop" waits for.
+
+No eval case runs at `pr`: the fixture's `CLAUDE.md` says `Autonomy: ask` and `Evaluator: none`.
+Three cases to write first:
+
+- S0's last message at `pr` says what the one approval covers, what others see first and the largest
+  cost. This one needs no commit, so it may pass before the sandbox is fixed.
+- A single session at `pr` commits and pushes without a question, and pushes in a call of its own.
+- With a stand-in for `evaluate.sh` that reports a `fail` three times, Claude pushes nothing and asks.
 
 ## Keep eval results over time
 
@@ -492,7 +635,11 @@ paths.
 - `spec`: case 12 passed 3 of 3 runs, but nothing tests the question-at-a-time path or the
   hand-over to a session. A recorded history, as in case 15, could test both.
 - `simple-session`'s pull-request path has no eval case.
-- `doctor` has no eval case. A fixture with `core.hooksPath` unset and `FILL IN` left in
+- `autonomy-pr.md` was walked by hand with stand-ins for a single session and for a run with a parked
+  session. Not walked: the stop after a failed evaluation, "run all phases", the committed setup, and
+  skipping the final review.
+- `doctor` has no eval case, and nothing has run its checks "Project facts" and "Autonomy" since they
+  were rewritten for 0.50.0. A fixture with `core.hooksPath` unset and `FILL IN` left in
   `CLAUDE.md` could check that it names both and edits nothing.
 - `status` has no eval case. One could ask "how is the effort going?" in a repository with an effort,
   and check that Claude runs the status command and starts neither the page nor a session. A
@@ -504,10 +651,11 @@ paths.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
   count a subagent's Bash call, but not whether a subagent can call `/simplify` or
   `/code-review`. Test it before moving those two out of the main context.
-- Autopilot after S0's approval (ADR-0012): case 22 checks only that S0 states the default
+- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default
   and starts nothing. No case answers the approval and checks that autopilot starts, or that
   "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
-  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`").
+  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`"). Nor does a
+  case cover parking a session, the checkpoints, or the squash and review at the end (ADR-0021).
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
@@ -542,13 +690,13 @@ grader, or to the side-fix policy in `CLAUDE.md`, **Conventions**.
 
 ## Harness-owned scripts listed one by one
 
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Priority: Low** · **Category:** Tooling · **Status:** Ready ·
 **Next review date:** 2027-02-18 · **Added:** 2026-11-10 · **Trigger to act:** a third script in
 `.claude/yotamake/`.
 
-`install.sh`'s `managed` list and `scripts/consistency.mjs` name each harness-owned script in
-`.claude/yotamake/`. Matching `.claude/yotamake/*.sh` by pattern would save an edit in both
-for each new script.
+The trigger has fired: there are six. `install.sh`'s `managed` list and `scripts/test-install.sh`
+name each harness-owned script in `.claude/yotamake/`. Matching `.claude/yotamake/*.sh` by pattern
+would save an edit in both for each new script.
 
 ## The size check can misjudge a change
 
@@ -563,7 +711,7 @@ decisions, against the `Session size` line
 ([ADR-0018](./decisions/0018-session-size-principle.md)). The signals
 are still a judgment. A session report now gives the estimate beside the real size (not for
 trivial changes). Keep collecting misjudged cases, and tune from them the default limit, the
-signals, and the point where local autopilot pauses on size
+signals, and the point where local autopilot splits a session on size
 (`plugin/reference/autopilot.md`). Case 03 covers the too-big path, and case 24 a change the old tests wrongly called too big.
 
 ## Size warning hook
@@ -588,6 +736,19 @@ Left out of the session sizing rework (ADR-0011). One branch, a step list and a 
 step, with no working folder. It differs from the lighter review tier in "Session overhead on
 small changes", which is about cost, not size.
 
+## Autopilot commands that prompt
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** a user reports that an
+autopilot run waited at a permission prompt for one of these commands.
+
+Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git reset --soft`. None is under
+`allow` in the template's settings, so each can prompt outside auto mode, and a prompt at night
+holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
+every project, and `autopilot.mjs` has a path that differs per machine and version. The same holds
+for `evaluate.sh`, `pr-review.sh`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
+ADR-0022 adds no allow rule for `gh`, since a broad one would also allow a merge.
+
 ## Autopilot context growth
 
 **Priority: Low** · **Category:** Skills · **Status:** Waiting ·
@@ -595,7 +756,7 @@ small changes", which is about cost, not size.
 conversation compacts before the end.
 
 Under autopilot the main conversation runs the review: once, on the whole effort, in the
-local setup, and once per session in the committed setup (ADR-0012). Its findings and fixes
+local setup, and once per session in the committed setup (ADR-0021). Its findings and fixes
 land in the main context, late in a long run. A long effort may fill it. One option:
 hand the review's fixes to a fix agent, and keep only its summary.
 
@@ -608,10 +769,10 @@ commit.
 
 [ADR-0005](./decisions/0005-parallel-sessions-in-worktrees.md) has the user open a
 conversation in each worktree, so every session keeps its own stop before commit
-(`simple-session`, "Stop and report"). [ADR-0012](./decisions/0012-autopilot-one-commit-per-effort.md) now lets
+(`simple-session`, "Stop and report"). [ADR-0021](./decisions/0021-autopilot-runs-to-the-end.md) now lets
 the main conversation run sessions as subagents under autopilot, but one at a time on one
 branch. What is left: the main conversation starts one `isolation: "worktree"` subagent per
-parallel session. That would need a new ADR superseding ADR-0012, which rules out parallel
+parallel session. That would need a new ADR superseding ADR-0021, which rules out parallel
 sessions under autopilot.
 
 ## Plugin agent definitions

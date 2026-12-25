@@ -13,6 +13,8 @@
  *                                           reads changed paths on stdin; prints each
  *                                           changed SKILL.md past the 250-line target
  *                                           (a note: always exit 0)
+ *   node scripts/consistency.mjs project-conf <CLAUDE.md> <project.conf>
+ *                                           the "project conf" rule, for these two files
  *   node scripts/consistency.mjs evals-for  reads changed paths on stdin; prints the eval
  *                                           cases that cover them (a note: always exit 0)
  *   node scripts/consistency.mjs pages-for  reads changed paths on stdin; prints the site
@@ -42,8 +44,9 @@
  *     Constraints: the harness runs on macOS too).
  *   - harness copies: this repository's own harness-owned files (it installs its own
  *     harness) match plugin/template/. Re-run ./plugin/install.sh . to refresh them.
- *   - project conf: main-branch in .claude/yotamake/project.conf names the branch the
- *     CLAUDE.md "Main branch" line does (ADR-0008: CLAUDE.md is the source; fix the conf).
+ *   - project conf: every key in .claude/yotamake/project.conf says what its CLAUDE.md line
+ *     does, here and in the template (ADR-0008: CLAUDE.md is the source; fix the conf). The
+ *     doctor skill compares them by the table in its step "Project facts": keep that in step.
  *   - adr index: docs/decisions/README.md lists every ADR file once. A row's status (its
  *     first word) is the one on the file's `**Status:**` line, and the front-matter agrees
  *     (Accepted, Proposed: current; Superseded: superseded; Withdrawn: historical).
@@ -59,6 +62,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFrontMatter } from './docs/generate-records-index.mjs';
+import { DEFAULT_DOCS } from '../plugin/hooks/steps.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
@@ -388,14 +392,71 @@ function checkHarnessCopies() {
   }
 }
 
+/** The cap a run of a paid script has when project.conf names none: its `model_pin` line. */
+const defaultCap = (script, prefix) => {
+  const cap = read(`plugin/template/.claude/yotamake/${script}`).match(new RegExp(`model_pin ${prefix} ([\\d.]+)`))?.[1];
+  if (!cap) throw new Error(`no "model_pin ${prefix} <cap>" in ${script}`);
+  return cap;
+};
+
+/**
+ * Fails for each project.conf key that does not say what its CLAUDE.md line does. A missing key
+ * and a line that states the default agree. Doctor's table, plugin/skills/doctor/SKILL.md,
+ * "Project facts", has the same keys, lines and defaults: change both together.
+ */
+function checkConfPair(claude, claudeName, conf, confName) {
+  const drift = (message) => fail('project conf', `${confName}: ${message}`);
+  const keys = new Map(); // key -> its values, one for each line
+  for (const line of conf.split('\n')) {
+    const [key, ...value] = line.replace(/#.*/, '').trim().split(/\s+/);
+    if (key) keys.set(key, [...(keys.get(key) ?? []), value.join(' ')]);
+  }
+  const section = claude.replace(/<!--[\s\S]*?-->/g, '').split(/^## /m)
+    .find((part) => part.startsWith('Branching and releases')) ?? '';
+  /** The text of a "- **Label:** ..." line and its continuation lines, or null. */
+  const prose = (label) => section.split(/^[-*] /m).find((l) => l.startsWith(`**${label}:**`))?.replace(/\s+/g, ' ') ?? null;
+  const first = (label) => prose(label)?.match(/`([^`]*)`/)?.[1];
+
+  const known = new Set(['docs']);
+  /** Compare one key with what its line says; both may be undefined, which means the default. */
+  const same = (key, label, said, fallback, equal = (x, y) => x === y) => {
+    known.add(key);
+    const values = keys.get(key) ?? [];
+    if (values.length > 1) drift(`${key} is there ${values.length} times`);
+    const [confSays, lineSays] = [values[0] ?? fallback, said ?? fallback];
+    if (!equal(confSays, lineSays)) {
+      drift(`${key} is ${confSays ?? 'missing'}, but the ${label} line in ${claudeName} says ${lineSays ?? 'nothing'}; change the conf to match`);
+    }
+    return lineSays;
+  };
+
+  if (!same('main-branch', 'Main branch', first('Main branch'))) drift('no main-branch, here or in ' + claudeName);
+  const autonomy = same('autonomy', 'Autonomy', first('Autonomy'), 'ask');
+  if (!['ask', 'pr'].includes(autonomy)) drift(`the Autonomy line in ${claudeName} says ${autonomy}; it is ask or pr`);
+  for (const [label, prefix, script] of [['Pull request review', 'pr-review', 'pr-review.sh'], ['Evaluator', 'evaluator', 'evaluate.sh']]) {
+    const [model, effort] = (first(label) ?? 'none').split(/,\s*/);
+    same(`${prefix}-model`, label, model, 'none');
+    same(`${prefix}-effort`, label, effort);
+    same(`${prefix}-budget`, label, prose(label)?.match(/at most `\$([^`]+)` a run/)?.[1], defaultCap(script, prefix), (x, y) => Number(x) === Number(y));
+  }
+
+  const docs = prose('Docs-only');
+  for (const glob of docs === null && !keys.has('docs') ? [] : keys.get('docs') ?? DEFAULT_DOCS) {
+    const file = glob.replace(/^!/, '');
+    const folder = file.slice(0, file.lastIndexOf('/') + 1);
+    const names = file.endsWith('*') ? [folder] : file.endsWith('*.md') ? [folder].filter(Boolean) : [file];
+    const missing = names.filter((n) => !docs?.includes(`\`${n}\``));
+    if (file.endsWith('*.md') && !docs?.includes('Markdown')) missing.push('Markdown');
+    if (missing.length) drift(`docs ${glob}: the Docs-only line in ${claudeName} does not name ${missing.join(' or ')}`);
+  }
+  for (const key of keys.keys()) if (!known.has(key)) drift(`${key} is not a key anything reads`);
+}
+
 function checkProjectConf() {
   const conf = '.claude/yotamake/project.conf';
-  if (!existsSync(path.join(ROOT, conf))) return fail('project conf', `${conf} is missing; copy plugin/template/${conf}`);
-  const facts = read(conf).split('\n').map((l) => l.replace(/#.*/, '').trim().split(/\s+/));
-  const confMain = facts.find((w) => w.length === 2 && w[0] === 'main-branch')?.[1];
-  const prose = read('CLAUDE.md').match(/^[-*]\s*\*\*Main branch:\*\*\s*`([^`]*)`/m)?.[1];
-  if (confMain !== prose) {
-    fail('project conf', `${conf} says main-branch ${confMain}, CLAUDE.md's Main branch line says ${prose}; change the conf to match`);
+  for (const dir of ['', 'plugin/template/']) {
+    if (!existsSync(path.join(ROOT, dir + conf))) fail('project conf', `${dir}${conf} is missing`);
+    else checkConfPair(read(`${dir}CLAUDE.md`), `${dir}CLAUDE.md`, read(dir + conf), dir + conf);
   }
 }
 
@@ -468,6 +529,9 @@ if (process.argv[2] === 'upgrades') {
   syncGraders();
 } else if (process.argv[2] === 'long-skills') {
   noteLongSkills(readFileSync(0, 'utf8').split('\n').filter(Boolean));
+} else if (process.argv[2] === 'project-conf') {
+  const [claude, conf] = process.argv.slice(3);
+  checkConfPair(readFileSync(claude, 'utf8'), 'CLAUDE.md', readFileSync(conf, 'utf8'), 'project.conf');
 } else if (process.argv[2] === 'evals-for') {
   evalsFor(readFileSync(0, 'utf8').split('\n').filter(Boolean));
 } else if (process.argv[2] === 'pages-for') {

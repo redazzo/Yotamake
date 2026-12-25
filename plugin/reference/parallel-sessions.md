@@ -7,8 +7,10 @@ Two sessions may run at the same time, each in its own git worktree with its own
 conversation (the harness's ADR-0005 has the reasons). Only when all of these hold:
 
 - the effort uses the local setup, not a committed folder;
-- every session each one needs (its `Needs:` line) is `done`;
-- they change different files.
+- every session each one needs (its `Needs:` line) is `done` or `skipped`;
+- they change different files;
+- autopilot is not running the effort: it runs one session at a time, and leaves alone one that is
+  in progress in another worktree.
 
 When the user wants a session to run beside the current one, start it like this:
 
@@ -33,7 +35,8 @@ Inside a worktree session:
   so), commit on the session's branch as soon as the checks and the review pass, then report.
   The opt-in is the user's yes, so no prompt follows; the commit gate still refuses a commit
   before the check and the review. Without that row, stop and ask as usual.
-  Merge, push, rebase, `reset --hard`, tag and the release always keep their stop.
+  Merge, push, rebase, `reset --hard`, tag and the release always keep their stop, at
+  `Autonomy: pr` too: never record an approval in a session's worktree.
 
 Merging, one branch at a time:
 

@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-22
+updated: 2026-12-25
 owns: [status-view]
 ---
 
@@ -66,8 +66,8 @@ It resolves to `null` outside a git working tree, and prints nothing.
 | Field | What it holds |
 |---|---|
 | `generatedAt`, `root` | When it was read, and the worktree it was asked from |
-| `waiting` | What needs the user: an open decision, a review, a Claude session |
-| `efforts` | Each effort's sessions, `next` session, decisions, last three log headings, `autopilot` and `problems` |
+| `waiting` | What needs the user: an open decision, a review, a parked session, a stopped autopilot run, a Claude session |
+| `efforts` | Each effort's sessions, `next` session, `blocked` sessions, decisions, last three log headings, `autopilot`, `stopped` and `problems` |
 | `runs`, `runLog` | Agent runs, those running first, then the newest 50 others; whether the log could be read |
 | `worktrees` | Each worktree's path, branch, number of `uncommitted` files (untracked ones included) and `gate` |
 | `sessions` | Claude sessions in this repository, or why there is no list |
@@ -80,12 +80,26 @@ It resolves to `null` outside a git working tree, and prints nothing.
   shown, and `copies` names those whose plan differs. A committed plan changed at its commit,
   one with uncommitted edits when its file did.
 - A session is a heading such as ``## S3b — Title — `todo` ``. Text after the status, or after a
-  known status inside the backticks, is its `note`.
-- `next` is the first session that is not `done` or `skipped`.
+  known status inside the backticks, is its `note`. The reason in ``— `parked: <reason>` `` may
+  hold backticks: it runs to the end of the line, and is shown without them.
+- `next` is the first session that is ready, by the ready rule of
+  [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), item 3. A session's `needs` are
+  the names in the `Needs:` lines of its section, without HTML comments and text in round
+  brackets. Commas or "and" separate them. Anything else, such as "S1–S3", is taken as one name
+  the plan does not have, so the session is not ready.
+- `blocked` has each session that is neither ready nor over, and `why`: it is parked, waits for
+  its review, is in progress in another worktree, needs other sessions, or has no known status.
+  When no session is ready, the view says "nothing is ready" and gives this list. The effort is
+  finished only when every session is `done` or `skipped`.
+- The session-start script `session-context.sh` names the same next session, and gives the same
+  list, in the same words.
 - A decision is `open` when its answer is empty or a dash, else `assumed` or `answered`. An open
-  one waits on the user when it belongs to the next session or one in progress. This holds
-  under autopilot too, although autopilot then takes the recommendation itself.
-- When no session is left, or the plan has none that can be read, every open decision waits on
+  one waits on the user when it belongs to the next session, or to one in progress or parked. This
+  holds under autopilot too, although autopilot then takes the recommendation itself.
+- `stopped` is why the effort's autopilot run was stopped, from
+  [the run file](./hooks.md#the-run-rule). It waits on the user until the run resumes or its work
+  has landed. It is null when `README.md` says autopilot is off, or the file cannot be read.
+- When every session is over, or the plan has none that can be read, every open decision waits on
   the user. That includes one of a session that is over, and one whose Session cell names no
   session, such as "Close-out". Until then those two are only in the model's `decisions`.
 
@@ -131,8 +145,8 @@ real one: it says that the missing steps and the uncommitted files are not known
 
 ## Known gaps
 
-- `next` is by status alone. `multi-session` also reads `Needs:`, and skips a session in progress
-  in another worktree, so it can pick a later one.
+- Any session in progress with "worktree" in its note counts as in another worktree, also when
+  the view runs in that worktree.
 - An agent that ends without a stop the hooks see shows as `running` until its Claude session is
   gone. Not tested: an agent the user interrupts, and one that fails.
 - The page stops when Claude Code ends the background task it runs in, as at the end of the
@@ -154,5 +168,6 @@ real one: it says that the missing steps and the uncommitted files are not known
 | `plugin/status/view.mjs` | The model in words, for both views |
 | `plugin/status/cli.mjs` | The command: text or JSON, and `--serve` |
 | `plugin/status/serve.mjs`, `page.html` | The page's server, and the page: one file, no build step |
+| `plugin/hooks/plan.mjs` | The parser of `plan.md`, and the ready rule |
 | `plugin/hooks/steps.mjs` | The evaluator the gate steps come from |
 | `scripts/test-status.sh` | The tests, with a fake `claude` |

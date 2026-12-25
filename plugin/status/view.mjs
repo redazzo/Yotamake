@@ -13,7 +13,7 @@ const cleanAll = (v) => {
 };
 
 // How a state should look, for a view with colours. The words always say it too.
-const TONE = { done: 'good', finished: 'good', 'in progress': 'busy', running: 'busy', 'waiting for review': 'busy', lost: 'bad', [NO_STATUS]: 'bad' };
+const TONE = { done: 'good', finished: 'good', 'in progress': 'busy', running: 'busy', 'waiting for review': 'busy', parked: 'bad', lost: 'bad', [NO_STATUS]: 'bad' };
 
 const OLD_RUNS = 5;
 const ACTIVITY = 8;
@@ -46,14 +46,22 @@ function gateLines(w) {
 const WAITING = {
   decision: (w) => ({ what: w.id, where: w.session ? `${w.effort}, ${w.session}` : w.effort }),
   review: (w) => ({ what: `review of ${w.session}`, where: w.effort }),
+  parked: (w) => ({ what: `parked ${w.session}`, where: w.effort }),
+  stopped: (w) => ({ what: 'autopilot stopped', where: w.effort }),
   session: () => ({ what: 'Claude session', where: null }),
 };
 
+// nextOf(e): what comes next in an effort. session-context.sh says it in the same words.
+function nextOf(e) {
+  if (e.next) return `next is ${e.next}`;
+  if (e.blocked.length) return `nothing is ready: ${e.blocked.map((b) => `${b.id} ${b.why}`).join('; ')}`;
+  return e.sessions.length ? 'every session is done; close-out is next' : 'no sessions';
+}
+
 function viewEffort(e) {
-  const next = e.next ? `next is ${e.next}` : e.sessions.length ? 'every session is done; close-out is next' : 'no sessions';
   return {
     folder: e.folder,
-    summary: `${next}${e.autopilot === 'on' ? '; autopilot on' : ''}`,
+    summary: `${nextOf(e)}${e.autopilot !== 'on' ? '' : e.stopped ? '; autopilot stopped' : '; autopilot on'}`,
     sessions: e.sessions.map((s) => ({
       id: s.id, title: s.title, note: s.note, status: s.status ?? NO_STATUS, tone: TONE[s.status ?? NO_STATUS] ?? null,
       mark: s.status === 'in progress' ? 'now' : s.id === e.next ? 'next' : null,
