@@ -7,7 +7,7 @@ repository with its own copy). Releases from 0.35.0 on are tagged `vX.Y.Z`.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.50.1 — 2026-12-25
 
 - At `Autonomy: pr`, with a spec and the evaluator on, `simple-session` now says at its review step
   to evaluate first. In a live run Claude did the two in the wrong order.
