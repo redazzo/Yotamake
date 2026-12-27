@@ -307,7 +307,8 @@ checked out, then run `show`. If there is no run in this worktree, as in a new c
 
 - **The run's work has landed** (`show` or `log.md` says so): do "The parked sessions, later".
 - **The run was stopped to ask something** that has no answer in `decisions.md` yet: ask it, and
-  record the answer, before you run `resume` or start an agent.
+  record the answer, before you run `resume` or start an agent. A run stopped with
+  `clear before S1` asked nothing: `resume` it and go on, and leave open decisions to "Each session".
 
 Then go on from where the run was:
 
