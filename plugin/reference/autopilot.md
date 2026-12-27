@@ -73,14 +73,16 @@ example, "approve, step through"). It never starts before that approval. In this
 3. **The run.** Run `start "<folder>"`.
 
 **"Approve, clear first".** The user approves, but wants S1 to start in a fresh context. Do the
-three steps above, then run `stop "clear before S1"`. Committed only: commit the folder's updates
-on the mother branch and push it, since the container may be gone before they resume. Start no
-session. End your turn with the line to type after `/clear`:
-**"Read <folder>/README.md and continue autopilot."**
+three steps above, then run `stop "clear before S1"`. Committed only: run
+`scripts/check`, then commit the folder's updates alone on the mother branch, with
+`Review-skipped: trivial`, and push, since the container may be gone before they resume. Start
+no session.
 
-Otherwise say in one line how to follow the run, and go on: in a second terminal,
+Either way, say in one line how to follow the run: in a second terminal,
 `node <this file's folder>/../status/cli.mjs <repository> --serve`, with both full paths filled
-in, or `/yotamake:status` when this conversation is free.
+in, or `/yotamake:status` when this conversation is free. Then go on to the first session or,
+after "approve, clear first", end your turn with the line to type after `/clear`:
+**"Read <folder>/README.md and continue autopilot."**
 
 ## Which session is next
 
