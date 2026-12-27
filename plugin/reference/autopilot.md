@@ -44,7 +44,7 @@ Fill in the full path, and run it from the repository's root in the worktree the
 | `start "<folder>"` | Once, when autopilot is turned on. Records the branch and the commit the run started from. If the run file was lost, add that commit, from `log.md`, as a second argument |
 | `attempt S<N>` | Before each agent you start for a session. It refuses a third. Close-out counts as a session, `close-out` |
 | `reset S<N>` | After the user has answered what held a session up |
-| `stop "<reason>"` | Before you stop to ask the user, and at the end. The reason is a few words, never a quote or a secret. `stop "landed"` once the run's work is committed |
+| `stop "<reason>"` | Before you stop to ask the user, at the end, and before S1 when the user said "approve, clear first". The reason is a few words, never a quote or a secret. `stop "landed"` once the run's work is committed |
 | `resume "<folder>"` | When you go on after a stop, a `/clear` or in a new conversation |
 | `show` | To see the run, the commit it `started from`, and the session that is next |
 
@@ -72,7 +72,13 @@ example, "approve, step through"). It never starts before that approval. In this
    `log.md` as `Run started from <hash>`.
 3. **The run.** Run `start "<folder>"`.
 
-Then say in one line how to follow the run, and go on: in a second terminal,
+**"Approve, clear first".** The user approves, but wants S1 to start in a fresh context. Do the
+three steps above, then run `stop "clear before S1"`. Committed only: commit the folder's updates
+on the mother branch and push it, since the container may be gone before they resume. Start no
+session. End your turn with the line to type after `/clear`:
+**"Read <folder>/README.md and continue autopilot."**
+
+Otherwise say in one line how to follow the run, and go on: in a second terminal,
 `node <this file's folder>/../status/cli.mjs <repository> --serve`, with both full paths filled
 in, or `/yotamake:status` when this conversation is free.
 

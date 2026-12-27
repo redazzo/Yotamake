@@ -361,12 +361,12 @@ change different files may run at once, each in a sibling `git worktree` with it
 Code conversation, and merge one at a time (ADR-0005; `multi-session`, "Running sessions in
 parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree needs.
 
-**Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions run
-without you, each in a fresh built-in agent. S0's last message lists the open decisions with
-the recommendation autopilot will take for each, and each session's estimated size. Say
-"approve, step through" to run the sessions one at a time instead. A session that needs you is
-parked, and the run goes on with the others; only a step that is dangerous or cannot be undone,
-or a broken plan, stops it all. Each session runs `scripts/check` and is saved as a checkpoint
+**Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions start
+at once and run without you, each in a fresh built-in agent. S0's last message lists the open
+decisions with the recommendation autopilot will take for each, and each session's estimated
+size. Say "approve, clear first" to start them after a `/clear`, or "approve, step through" to
+run them one at a time instead. A session that needs you is parked, and the run goes on with the
+others; only a step that is dangerous or cannot be undone, or a broken plan, stops it all. Each session runs `scripts/check` and is saved as a checkpoint
 commit on the effort's branch. The review runs once, on the whole effort, which lands as one
 commit. It ends with one report and one question: commit and merge, or, where the project works
 through pull requests, commit, push and open one. (An effort in a committed folder reviews,
