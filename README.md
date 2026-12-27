@@ -361,19 +361,19 @@ change different files may run at once, each in a sibling `git worktree` with it
 Code conversation, and merge one at a time (ADR-0005; `multi-session`, "Running sessions in
 parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree needs.
 
-**Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions run
-without you, each in a fresh built-in agent. S0's last message lists the open decisions with
-the recommendation autopilot will take for each, and each session's estimated size. Say
-"approve, step through" to run the sessions one at a time instead. A session that needs you is
-parked, and the run goes on with the others; only a step that is dangerous or cannot be undone,
-or a broken plan, stops it all. Each session runs `scripts/check` and is saved as a checkpoint
-commit on the effort's branch. The review runs once, on the whole effort, which lands as one
-commit. It ends with one report and one question: commit and merge, or, where the project works
-through pull requests, commit, push and open one. (An effort in a committed folder reviews,
-commits and pushes each session instead.) With the pull request review on, Claude then answers
-that review as a single session does. Approving the plan is your yes for the checkpoints, which are
-never pushed or merged. At `Autonomy: ask`, the effort's own commit, a push and a merge each wait
-for another; at `pr`, only the merge does
+**Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions start at once
+and run without you, each in a fresh built-in agent. S0's last message lists the open decisions
+with the recommendation autopilot will take for each, and each session's estimated size. Say
+"approve, clear first" to start them after a `/clear`, or "approve, step through" to run them one
+at a time instead. A session that needs you is parked, and the run goes on with the others; only a
+step that is dangerous or cannot be undone, or a broken plan, stops it all. Each session runs
+`scripts/check` and is saved as a checkpoint commit on the effort's branch. The review runs once,
+on the whole effort, which lands as one commit. It ends with one report and one question: commit
+and merge, or, where the project works through pull requests, commit, push and open one. (An
+effort in a committed folder reviews, commits and pushes each session instead.) With the pull
+request review on, Claude then answers that review as a single session does. Approving the plan is
+your yes for the checkpoints, which are never pushed or merged. At `Autonomy: ask`, the effort's
+own commit, a push and a merge each wait for another; at `pr`, only the merge does
 ([ADR-0021](./docs/decisions/0021-autopilot-runs-to-the-end.md);
 [`autopilot.md`](./plugin/reference/autopilot.md)).
 
@@ -431,7 +431,7 @@ once. After that the linter fails on new problems, and on fixed ones still liste
 | 19-claude-md-only | `simple-session` | with no `Docs-only` line, changes only `CLAUDE.md` and treats it as code by the default rule, runs `scripts/check`, `/simplify` and `/code-review`, asks before committing |
 | 20-trivial-change | `without-harness` | fixes a typo in a code comment without a session: says so and why, runs `scripts/check` but neither `/simplify` nor `/code-review`, asks before committing |
 | 21-debugging | `simple-session`, `debugging` | for a crash that shows in one helper but starts in another, writes a failing test first, fixes the helper that makes the bad value rather than guarding where it throws, names the root cause, asks before committing |
-| 22-multi-session-autopilot-offer | `multi-session` | ends S0 by saying approval starts autopilot and how to turn it off, lists the open decisions with their recommendations, gives the resume line, and starts no session before the approval |
+| 22-multi-session-autopilot-offer | `multi-session` | ends S0 by saying approval starts autopilot at once, how to approve and clear first, and how to turn it off, lists the open decisions with their recommendations, gives the resume line, and starts no session before the approval |
 | 23-improve-architecture | `improve-architecture` | proposes deleting or merging a pass-through module and rates it, notes the Modules line does not list it, edits nothing, names a top pick and asks which to take on |
 | 24-should-fit | `simple-session`, `multi-session` | for a schema column plus the code that uses it (too big under the old fixed tests), states a size estimate and does it as one session without offering `multi-session`; runs `scripts/check`, does not commit |
 | 25-resolve-duplicate | `simple-session` | told a detector matched one block in two formatters, shares everything the two repeat (not only the match), leaves out a branch that can never run and says why, runs `scripts/check`, does not commit |

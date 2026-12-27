@@ -142,30 +142,35 @@ session, offer to resume that effort instead of starting a new one.
 6. End S0 with one message: a summary of the spec (if any) and the plan with its Design
    section, and a request to approve them before S1. Write `spec.md` and `plan.md` before
    this message, so the user approves files, not a draft in the chat. In the same message:
-   - say that approving starts autopilot (see "Autopilot"): the remaining sessions run
-     without them, with one report and one merge question at the end. A session that needs them
-     is set aside, and the others go on;
+   - say what autopilot (see "Autopilot") does: the remaining sessions run without them, with
+     one report and one merge question at the end. A session that needs them is set aside, and
+     the others go on;
    - say that the approval covers a commit after each session: local, a checkpoint that is never
      pushed or merged; committed, the session's own;
    - say that a permission prompt waits for them, so a run they will not watch is best in auto
      mode (in a committed setup, each push still prompts);
    - with a spec, and a model on the `Evaluator` line (CLAUDE.md, **Branching and releases**): say
      that up to three paid evaluator runs try the criteria at the end, and the cap of each;
-   - say how to turn it off in the same answer (for example, "approve, step through"),
-     and give the resume line for that case;
    - give each session's estimate and the total, naming any session over the `Session size`
      limit (stepping through, ask about it at its start); local: autopilot reviews that total
      once, as one diff;
    - list each open decision in `decisions.md` with the recommendation autopilot will take
      for it, those that need their answer first (without it, their sessions are parked), and say
      they can answer any of them now;
-   - for a plan with phases: they can say "run all phases" to be asked only at the end.
+   - for a plan with phases: they can say "run all phases" to be asked only at the end;
+   - last, give the three answers they can choose from, and what each does. Recommend the second
+     when S0 has filled much of this conversation:
+     1. "approve": autopilot starts S1 at once, in this conversation;
+     2. "approve, clear first": you record the approval and start no session. After `/clear` they say
+        "Read <folder>/README.md and continue autopilot.";
+     3. "approve, step through": autopilot is off, and you start no session. After `/clear` they say
+        "Read <folder>/README.md and start the next session."
 
    Start no session, and write no `Autopilot:` line, before the user answers. First write
    any answer they give in that reply into `decisions.md`, with the date, so autopilot does
    not mark it `assumed`. On approval, set S0 to `done` in `plan.md`. Then, with autopilot
-   on, follow "Autopilot". With it off, record that as "Autopilot" says, then tell them it
-   is a good point to `/clear`.
+   on, follow "Autopilot", also for "approve, clear first". With it off, record that as "Autopilot"
+   says, then tell them it is a good point to `/clear`.
 
 ## Rules for every session
 

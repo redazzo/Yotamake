@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-25
+updated: 2026-12-27
 owns: [open-work-register]
 ---
 
@@ -668,11 +668,12 @@ paths.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
   count a subagent's Bash call, but not whether a subagent can call `/simplify` or
   `/code-review`. Test it before moving those two out of the main context.
-- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default
-  and starts nothing. No case answers the approval and checks that autopilot starts, or that
-  "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
-  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`"). Nor does a
-  case cover parking a session, the checkpoints, or the squash and review at the end (ADR-0021).
+- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default and
+  starts nothing. No case answers the approval and checks that autopilot starts, that "approve,
+  clear first" stops the run before S1, or that "approve, step through" records `Autopilot: off`.
+  A recorded history, as in case 15, could test all three, once the eval sandbox allows `git` (see
+  "Eval sandbox denies `git`"). Nor does a case cover parking a session, the checkpoints, or the
+  squash and review at the end (ADR-0021).
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
