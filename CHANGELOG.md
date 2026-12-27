@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.52.1 — 2026-12-27
 
 - **Plainer choices when you approve a multi-session plan.** The planning session now ends with
   three answers and what each one does: "approve" starts the first session at once, "approve, clear
