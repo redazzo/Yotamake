@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.53.0 — 2026-12-29
 
 - **A graphical status page.** The live page of `/yotamake:status` now starts with one headline:
   something waits on you, Claude is working, or all is quiet. Each effort is a route of sessions with a
