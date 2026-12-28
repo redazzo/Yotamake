@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-27
+updated: 2026-12-29
 owns: [open-work-register]
 ---
 
@@ -371,14 +371,16 @@ which has run only on Linux: `scripts/test-status.sh` compares it with the parse
 
 ## No check runs the status page's script
 
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
-**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status page
+**Priority: Low** · **Category:** Tooling · **Status:** Ready ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-22 · **Trigger to act:** the status page
 shows something wrong while the `status` check passes, or the next change to the script in
 `plugin/status/page.html`.
 
 `scripts/test-status.sh` checks that the script parses and has no `innerHTML`, and tests the data
 it asks for. It does not run the script, so a fault in drawing or updating the page shows only to a
-person. It was driven by hand in headless Chromium, and looked at in Firefox and Chrome. The
+person. The script was rebuilt on 2026-12-29, so the trigger has fired. That version was driven by hand in
+headless Chromium only ([record](./records/2026/2026-12-29-status-view-redesign.md)): keyboard, click, and a
+chosen session that stays open after a refresh are the cases to cover first. The
 Constraints allow only bash, git and Node, so a check could run the script in Node on a small fake
 DOM, or use Chromium where it is installed and skip with a note where it is not.
 

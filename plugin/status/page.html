@@ -8,65 +8,158 @@
 /* The colours of site/style.css; this page loads nothing. */
 :root {
   --bg: #f7f5f0; --surface: #fff; --surface-2: #efece4; --ink: #1c1b18; --muted: #5d5a52; --line: #dcd7cb;
-  --accent: #b23a0a; --accent-soft: #fbe6d9; --pass: #166534; --fail: #b91c1c;
+  --accent: #b23a0a; --accent-soft: #fbe6d9; --pass: #166534; --pass-soft: #dcefe0; --fail: #b91c1c; --on: #fff;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #151412; --surface: #1d1c19; --surface-2: #262420; --ink: #ece8de; --muted: #a39e93; --line: #34312b;
-    --accent: #fb923c; --accent-soft: #3a2416; --pass: #4ade80; --fail: #f87171;
+    --accent: #fb923c; --accent-soft: #3a2416; --pass: #4ade80; --pass-soft: #17301f; --fail: #f87171; --on: #151412;
   }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); overflow-wrap: anywhere;
-  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font: 16px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
-header, main { max-width: 900px; margin: 0 auto; padding: 0 20px; }
-header { padding-top: 28px; }
-h1 { margin: 0; font-size: 26px; line-height: 1.2; }
-h2 { margin: 32px 0 10px; font-size: 18px; }
-h3 { margin: 0; padding: 12px 16px; font-size: 16px; }
+header, main, #live div { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 16px; }
+h1 { margin: 0; font-size: 32px; line-height: 1.15; }
+h2 { margin: 34px 0 10px; font-size: 17px; }
+h3, h4 { margin: 0; }
+h4 { margin: 18px 0 5px; font-size: 14.5px; }
 p { margin: 0; }
-ul { list-style: none; margin: 0; padding: 0; }
-.path, .id { font: 14px/1.6 var(--mono); }
-.path, .muted, .note { color: var(--muted); }
-.muted, .note { font-size: 14.5px; }
-#live { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
-#live div { max-width: 900px; margin: 0 auto; padding: 8px 20px; font-size: 14.5px; }
+ul, ol { margin: 0; padding-left: 20px; }
+li { margin: 4px 0; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+.muted { color: var(--muted); font-size: 14.5px; }
+.bad { color: var(--fail); }
+.good { color: var(--pass); }
+.busy { color: var(--accent); }
+.plain { list-style: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+summary { cursor: pointer; }
+.pill { flex: none; padding: 1px 10px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); font-size: 14px; white-space: nowrap; }
+
+#live { position: sticky; top: 0; z-index: 3; margin-bottom: 14px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#live div { padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
 #live b { color: var(--pass); }
 #live.old { background: var(--accent-soft); border-color: var(--accent); }
 #live.old b { color: var(--accent); }
 main { padding-bottom: 48px; }
 main.old { filter: grayscale(1); }
-.card { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.card li { padding: 9px 16px; border-top: 1px solid var(--line); }
-.card > ul:first-child > li:first-child { border-top: 0; }
-.waits { border-color: var(--accent); border-left-width: 4px; }
-.row { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
-.session { grid-template-columns: 3em minmax(0, 1fr) auto; }
-.now { background: var(--accent-soft); box-shadow: inset 4px 0 var(--accent); }
-.now .title { font-weight: 650; }
-.tag { padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); font-size: 13.5px; white-space: nowrap; }
-.good { color: var(--pass); }
-.busy { color: var(--accent); border-color: currentColor; }
-.bad { color: var(--fail); border-color: currentColor; }
-@media (max-width: 560px) {
-  header, main, #live div { padding-left: 14px; padding-right: 14px; }
+
+.hero { display: flex; gap: 20px; align-items: center; padding: 22px; border-radius: 14px; background: var(--surface-2); }
+.hero.waiting { background: var(--accent-soft); }
+.hero.quiet { background: var(--pass-soft); }
+.face { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--muted); color: var(--on); font-size: 32px; font-weight: 700; }
+.waiting .face { background: var(--accent); }
+.quiet .face { background: var(--pass); }
+.ask { margin: 10px 0 0; padding: 14px 18px; border: 1px solid var(--accent); border-radius: 10px; background: var(--surface); }
+
+.panel { margin-bottom: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px 16px; }
+.effort { padding: 0; }
+.head { display: block; padding: 18px; border-radius: 12px; }
+.head h3 { font-size: 21px; line-height: 1.25; }
+.head h3::before { content: "▸"; display: inline-block; width: 20px; color: var(--muted); font-size: 16px; }
+[open] > .head h3::before { content: "▾"; }
+[open] > .head .line, :not([open]) > .head :is(.goal, .rest) { display: none; }
+:not([open]) > .head { display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 2px 16px; align-items: center; }
+:not([open]) > .head h3 { font-size: 16px; }
+:not([open]) > .head .line { grid-column: 1; grid-row: 2; padding-left: 20px; }
+:not([open]) > .head > :is(.bar, .progress) { grid-row: 1 / 3; margin: 0; }
+.notes li::first-letter { text-transform: uppercase; }
+.effort .notes { padding: 0 18px 14px; }
+.bar { display: flex; gap: 4px; margin: 14px 0 7px; }
+.bar i { flex: 1; height: 10px; border-radius: 4px; background: var(--line); }
+.bar .done { background: var(--pass); }
+.bar .skipped { background: var(--muted); }
+.bar .progress, .bar .review { background: var(--accent); }
+.bar .parked, .bar .unknown { background: var(--fail); }
+
+.dot { position: relative; z-index: 1; display: grid; place-items: center; width: 35px; height: 35px; border: 3px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; overflow-wrap: normal; }
+.done .dot { border-color: var(--pass); background: var(--pass); color: var(--on); }
+.started .dot { border-color: var(--pass); color: var(--pass); }
+:is(.now, .progress, .review) .dot { border-color: var(--accent); color: var(--accent); }
+.now .dot { box-shadow: 0 0 0 6px var(--accent-soft); }
+:is(.parked, .unknown) .dot { border-color: var(--fail); background: var(--fail); color: var(--on); }
+:is(.off, .skipped) .dot { border-style: dashed; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-top: 1px solid var(--line); }
+.route { margin: 0; padding: 10px; list-style: none; }
+.route li { position: relative; margin: 0; }
+.route li:not(:last-child)::after { content: ""; position: absolute; left: 25px; top: 44px; bottom: -10px; width: 5px; background: var(--line); }
+.route li.done:not(:last-child)::after { background: var(--pass); }
+.route button { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 13px; width: 100%; padding: 9px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.route button:hover { border-color: var(--line); }
+.route button[aria-pressed=true] { border-color: var(--line); background: var(--surface-2); }
+.route b { display: block; font-weight: 600; }
+.route .muted { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 14px; }
+.side { border-left: 1px solid var(--line); }
+.detail { position: sticky; top: 34px; padding: 18px; font-size: 15px; scroll-margin-top: 34px; }
+.detail h3 { margin-bottom: 4px; font-size: 18px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; margin: 12px 0 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.decision { margin: 8px 0; padding: 3px 0 3px 11px; border-left: 4px solid var(--line); font-size: 15px; }
+.decision.waits { border-color: var(--accent); }
+.foot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0 28px; padding: 2px 18px 18px; border-top: 1px solid var(--line); font-size: 15px; }
+.foot details { margin-top: 16px; }
+.foot summary { font-size: 14.5px; font-weight: 700; }
+
+.steps { display: flex; margin: 18px 0 0; padding: 0; list-style: none; }
+.steps li { position: relative; flex: 1; min-width: 0; margin: 0; padding: 0 4px; text-align: center; font-size: 14px; }
+.steps .dot { margin: 0 auto 7px; }
+.steps li:not(:first-child)::before { content: ""; position: absolute; right: 50%; top: 15px; width: 100%; height: 5px; background: var(--line); }
+.steps li:is(.done, .started, .now)::before { background: var(--pass); }
+.steps b { display: block; font-weight: 600; }
+.steps :is(.todo, .off) b { color: var(--muted); font-weight: 400; }
+.steps + .plain { margin-top: 12px; }
+
+.lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 12px; align-items: center; margin: 7px 0; font-size: 14.5px; }
+.lane svg { display: block; width: 100%; height: 24px; }
+.track { fill: var(--surface-2); }
+.finished { fill: var(--pass); }
+.running { fill: var(--accent); }
+.axis { display: flex; justify-content: space-between; grid-column: 2; }
+.row { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; margin: 8px 0; }
+.claude { grid-template-columns: 12px minmax(0, 1fr) auto; }
+.claude i { width: 12px; height: 12px; border: 2px solid var(--muted); border-radius: 50%; }
+.claude .busy { border-color: var(--accent); background: var(--accent); }
+.claude .waits { border-color: var(--fail); background: var(--fail); }
+.more { margin-top: 34px; }
+.more > summary { font-weight: 600; }
+
+@media (max-width: 620px) {
+  h1 { font-size: 25px; }
+  .cols, .foot { grid-template-columns: minmax(0, 1fr); }
+  :not([open]) > .head { display: block; }
+  :not([open]) > .head > .bar { margin: 12px 0 7px; }
+  .side { border-left: 0; border-top: 1px solid var(--line); }
+  .steps { flex-direction: column; gap: 12px; }
+  .steps li { display: grid; grid-template-columns: 35px minmax(0, 1fr); gap: 0 14px; align-items: center; text-align: left; }
+  .steps .dot { margin: 0; }
+  .steps li:not(:first-child)::before { left: 19px; right: auto; top: -60%; width: 5px; height: 100%; }
+  .lane { grid-template-columns: 100px minmax(0, 1fr); }
+  .lane .muted:not(.axis) { grid-column: 2; }
   .row { grid-template-columns: minmax(0, 1fr); }
-  .session { grid-template-columns: 3em minmax(0, 1fr); }
-  .session .end { grid-column: 2; }
-  .row .tag { justify-self: start; }
+  .claude { grid-template-columns: 12px minmax(0, 1fr); }
+  .claude .end { grid-column: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .now > .dot { animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 2px var(--accent-soft); } }
 }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="name">Status</h1>
-  <p class="path" id="root"></p>
+  <p><strong id="name">Status</strong> <span class="muted mono" id="root"></span></p>
 </header>
 <div id="live"><div><span role="status"><b id="state">Loading</b> <span id="why"></span></span> <span id="when"></span></div></div>
+<template id="svg"><svg></svg></template>
 <main id="main"><noscript>This page needs JavaScript. The status command prints the same as text.</noscript></main>
 <script>
 'use strict';
@@ -76,12 +169,14 @@ const EVERY_MS = 2000;
 const LATE_MS = 5000;
 const GIVE_UP_MS = 30000;
 const $ = (id) => document.getElementById(id);
+const SVG = ['svg', 'rect'];
+const SVG_SPACE = $('svg').content.firstChild.namespaceURI;
 
 // el(tag, attributes, ...children): an element. `key` names a row, so that patch can find it.
 function el(tag, attrs, ...children) {
-  const node = document.createElement(tag);
+  const node = SVG.includes(tag) ? document.createElementNS(SVG_SPACE, tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(attrs ?? {})) if (v) node.setAttribute(k === 'key' ? 'data-key' : k, v);
-  node.append(...children.flat().filter(Boolean));
+  node.append(...children.flat(Infinity).filter(Boolean));
   return node;
 }
 
@@ -105,40 +200,137 @@ function patch(old, now) {
   while (at) { const gone = at; at = at.nextSibling; gone.remove(); }
 }
 
-const tag = (text, tone) => el('span', { class: `tag ${tone ?? ''}` }, text);
-const notes = (lines) => lines.map((l) => el('li', { class: 'note', key: l }, l));
-const section = (id, title, ...children) => el('section', { key: id, 'aria-labelledby': id }, el('h2', { id }, title), ...children);
-const card = (...items) => el('div', { class: 'card' }, el('ul', null, ...items));
+// What the reader chose. It is kept here, not in the page's nodes, so a redraw cannot undo it:
+// the session whose details show, by effort, and each fold that was opened or closed.
+const chosen = new Map();
+const folds = new Map();
+const drawn = new Map(); // each fold as it was last drawn
+let last = null; // the last answer
 
-function effort(e) {
-  return el('div', { class: 'card', key: e.folder },
-    el('h3', null, el('span', { class: 'id' }, e.folder), el('br'), el('span', { class: 'muted' }, e.summary)),
-    el('ul', null, e.sessions.map((s) => el('li', { class: `row session ${s.mark ? 'now' : ''}`, key: s.id, 'aria-current': s.mark && 'step' },
-      el('span', { class: 'id' }, s.id),
-      el('span', null, el('span', { class: 'title' }, s.title), s.note && el('span', { class: 'muted' }, ` ${s.note}`)),
-      el('span', { class: 'end' }, s.mark && el('strong', null, s.mark === 'now' ? 'Now ' : 'Next '), tag(s.status, s.tone)))),
-    notes(e.notes)));
+// fold(key, open, ...children): a <details>; `open` is how it is until the reader changes it.
+function fold(key, open, ...children) {
+  drawn.set(key, folds.get(key) ?? open);
+  return el('details', { key, 'data-fold': key, open: drawn.get(key) && 'open' }, ...children);
 }
 
+// rich(text): the text with its `code` and **bold** as elements.
+const rich = (text) => text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((t) => (/^`.+`$/.test(t) ? el('code', null, t.slice(1, -1))
+  : /^\*\*.+\*\*$/.test(t) ? el('strong', null, t.slice(2, -2)) : t));
+const muted = (...children) => el('p', { class: 'muted' }, ...children);
+const list = (tag, items) => el(tag, null, items.map((i) => el('li', null, i)));
+const notes = (lines) => (lines.length ? el('ul', { class: 'plain notes' }, lines.map((l) => el('li', { class: l.startsWith('problem:') ? 'bad' : 'muted', key: l }, l))) : null);
+const section = (id, title, ...children) => el('section', { key: id, 'aria-labelledby': id }, el('h2', { id }, title), ...children);
+
+const FACE = { working: '▶', quiet: '✓' };
+const MARK = { done: '✓', parked: '!', unknown: '!', skipped: '–' };
+
+const hero = (v) => el('section', { key: 'hero' },
+  el('div', { class: `hero ${v.headline.kind}` },
+    el('div', { class: 'face', 'aria-hidden': 'true' }, FACE[v.headline.kind] ?? String(v.waiting.length)),
+    el('div', null, el('h1', { 'aria-live': 'polite' }, v.headline.title), el('p', null, rich(v.headline.text)))),
+  v.waiting.length ? el('ul', { class: 'plain', 'aria-label': 'Waiting on you' }, v.waiting.map((w) => el('li', { class: 'ask', key: `${w.from} ${w.text}` },
+    el('strong', null, rich(w.text)), muted(w.from)))) : null);
+
+const decision = (d) => el('div', { class: `decision ${d.waits ? 'waits' : ''}`, key: d.id },
+  el('b', null, d.id), ' ', rich(d.question), muted(rich(d.text)), d.cost && muted(rich(d.cost)));
+
+// sessionOf(e): the session whose details show: the chosen one, else the one view.mjs names.
+const sessionOf = (e) => e.sessions.find((s) => s.id === chosen.get(e.folder)) ?? e.sessions.find((s) => s.id === e.current);
+
+function detail(s) {
+  return el('div', { class: 'detail', key: s.id, role: 'region', 'aria-label': `Details of ${s.id}` },
+    el('h3', null, `${s.id} · `, rich(s.name)), muted(rich(s.state)),
+    s.facts.length ? el('dl', { class: 'facts' }, s.facts.flatMap(({ key, name, text }) => [el('dt', null, name), el('dd', { class: key === 'branch' && 'mono' }, rich(text))])) : null,
+    s.tasks.length ? [el('h4', null, 'Tasks in the plan'), list('ol', s.tasks.map(rich))] : null,
+    s.decisions.length ? [el('h4', null, 'Decisions'), s.decisions.map(decision)] : null,
+    s.log.length ? [el('h4', null, 'What happened'), s.log.map((l) => [muted(rich(l.heading)), list('ul', l.items.map(rich))])] : null);
+}
+
+function effort(e) {
+  const shown = sessionOf(e);
+  const [done, ...rest] = e.progress;
+  return el('div', { class: 'panel effort', key: e.folder },
+    fold(e.folder, e.active,
+      el('summary', { class: 'head' },
+        el('div', { class: 'top' }, el('h3', null, rich(e.title)), e.autopilot && el('span', { class: 'pill' }, e.autopilot)),
+        e.goal && el('p', { class: 'goal' }, rich(e.goal)),
+        el('p', { class: 'line muted' }, rich(e.line)),
+        el('div', { class: 'bar', 'aria-hidden': 'true' }, e.sessions.map((s) => el('i', { class: s.kind }))),
+        el('p', { class: 'progress muted' }, done, rest.length ? el('span', { class: 'rest' }, ` · ${rest.join(' · ')}`) : null)),
+      shown && el('div', { class: 'cols' },
+        el('ol', { class: 'route' }, e.sessions.map((s) => el('li', { class: s.kind, key: s.id },
+          el('button', { type: 'button', 'aria-pressed': String(s === shown), 'data-effort': e.folder, 'data-session': s.id },
+            el('span', { class: 'dot' }, MARK[s.kind] ? el('span', { 'aria-hidden': 'true' }, MARK[s.kind]) : s.id),
+            el('span', null, el('b', null, rich(s.name)), el('span', { class: 'muted' }, MARK[s.kind] && `${s.id} · `, rich(s.state))))))),
+        el('div', { class: 'side' }, detail(shown))),
+      e.log.length || e.criteria.length || e.decided ? el('div', { class: 'foot' },
+        e.log.length || e.decided ? el('div', { key: 'log' },
+          e.log.length ? [el('h4', null, 'Latest from the log'), list('ul', e.log.map(rich))] : null,
+          e.decided && fold(`${e.folder} decisions`, false, el('summary', null, e.decided), e.decisions.map(decision))) : null,
+        e.criteria.length ? el('div', { key: 'criteria' }, el('h4', null, 'Finished when'), list('ul', e.criteria.map((c) => [el('b', null, c.id), ' ', rich(c.text)]))) : null) : null),
+    notes(e.notes));
+}
+
+const worktree = (w) => el('div', { class: 'panel', key: w.path },
+  el('div', { class: 'top' }, el('strong', { class: 'mono' }, w.branch), el('span', { class: 'muted' }, w.size)),
+  w.last && muted(rich(w.last)),
+  w.steps.length ? el('ol', { class: 'steps' }, w.steps.map((s, i) => el('li', { class: s.kind },
+    el('span', { class: 'dot', 'aria-hidden': 'true' }, s.kind === 'done' ? '✓' : String(i + 1)),
+    el('span', null, el('b', null, s.name), el('span', { class: 'muted' }, s.state))))) : null,
+  w.steps.length ? notes(w.gate) : null);
+
+const lane = (r) => el('div', { class: 'lane', key: r.key }, el('span', null, r.type),
+  el('svg', { 'aria-hidden': 'true' }, el('rect', { class: 'track', width: '100%', height: '24', rx: '6' }),
+    el('rect', { class: r.state, x: `${Math.min(r.from, 99)}%`, width: `${Math.max(r.to - r.from, 1)}%`, height: '24', rx: '6' })),
+  el('span', { class: 'muted' }, `${r.state}, ${r.text}`));
+
+const more = (v) => fold('more', false, el('summary', null, 'Details: agent runs, worktrees and recent activity'),
+  section('runs', 'Agent runs', el('div', { class: 'panel' }, v.runs.rows.map((r) => el('div', { class: 'row', key: `${r.agent} ${r.start}` },
+    el('span', { class: r.tone }, r.state), el('span', null, `${r.type} `, el('span', { class: 'mono' }, r.agent), r.notes.length ? el('span', { class: 'muted' }, ` ${r.notes.join(', ')}`) : null),
+    el('span', { class: 'muted' }, r.when))), notes(v.runs.notes))),
+  section('worktrees', 'Worktrees', v.worktrees.map((w) => el('div', { class: 'panel', key: w.path },
+    el('strong', { class: 'mono' }, w.branch), w.current && ' (here)', ` ${w.files}`, el('p', { class: 'muted mono' }, w.path),
+    notes(w.gate), w.names.length ? list('ul', w.names.map((n) => el('span', { class: 'mono' }, n))) : null))),
+  v.activity.length ? section('activity', 'Recent activity', el('div', { class: 'panel' }, v.activity.map((a) => el('div', { class: 'row', key: `${a.t} ${a.kind} ${a.text}` },
+    el('span', null, a.kind), el('span', { class: 'mono' }, a.text ?? ''), el('span', { class: 'muted' }, a.when))))) : null);
+
 function draw(v) {
+  last = v;
   const name = v.root.split('/').pop();
   $('name').textContent = name;
   $('root').textContent = v.root;
   document.title = `${v.waiting.length ? `(${v.waiting.length}) ` : ''}${name} status`;
-  const waiting = v.waiting.map((w) => el('li', { key: `${w.what} ${w.where} ${w.text}` },
-    el('strong', null, w.what), w.where && el('span', { class: 'muted' }, ` (${w.where})`), el('br'), w.text));
-  patch($('main'), el('main', null,
-    section('waiting', 'Waiting on you', waiting.length
-      ? el('div', { class: 'card waits' }, el('ul', null, waiting)) : card(notes(['nothing']))),
-    section('efforts', 'Efforts', v.efforts.length ? v.efforts.map(effort) : card(notes(['none']))),
-    section('runs', 'Agent runs', card(v.runs.rows.map((r) => el('li', { class: 'row', key: `${r.agent} ${r.start}` },
-      tag(r.state, r.tone), el('span', null, `${r.type} `, el('span', { class: 'id' }, r.agent), r.notes.length ? el('span', { class: 'muted' }, ` ${r.notes.join(', ')}`) : null),
-      el('span', { class: 'muted' }, r.when))), notes(v.runs.notes))),
-    section('worktrees', 'Worktrees', card(v.worktrees.map((w) => el('li', { key: w.path },
-      el('strong', null, w.branch), w.current && ' (here)', ` ${w.files}`, el('p', { class: 'path' }, w.path), w.gate.map((l) => el('p', null, l)))))),
-    section('activity', 'Recent activity', card(v.activity.length ? v.activity.map((a) => el('li', { class: 'row', key: `${a.t} ${a.kind} ${a.text}` },
-      el('span', null, a.kind), el('span', { class: 'id' }, a.text ?? ''), el('span', { class: 'muted' }, a.when))) : notes(['none'])))));
+  const work = v.worktrees.filter((w) => w.active);
+  const { rows, since } = v.runs.timeline;
+  patch($('main'), el('main', null, hero(v),
+    v.efforts.length ? section('efforts', 'Efforts', v.efforts.map(effort)) : null,
+    work.length ? section('commit', 'On the way to a commit', work.map(worktree)) : null,
+    rows.length || v.runs.problems.length ? section('agents', 'Agents', el('div', { class: 'panel' },
+      rows.map(lane), rows.length ? el('div', { class: 'lane', key: 'axis' }, el('div', { class: 'axis muted' }, el('span', null, since), el('span', null, 'now'))) : null,
+      notes(v.runs.problems))) : null,
+    v.claude.length || v.runs.noList ? section('claude', 'Claude sessions', el('div', { class: 'panel' },
+      v.claude.map((s) => el('div', { class: 'row claude', key: s.key }, el('i', { class: s.kind }),
+        el('span', null, el('strong', null, s.name), ' ', el('span', { class: 'muted' }, s.state)), el('span', { class: 'end muted mono' }, s.where))),
+      notes(v.runs.noList ? [v.runs.noList] : []))) : null,
+    el('div', { class: 'more', key: 'more' }, more(v))));
 }
+
+// One listener for every session: patch copies nodes, not their listeners.
+$('main').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-session]');
+  if (!button) return;
+  chosen.set(button.dataset.effort, button.dataset.session);
+  draw(last);
+  // In a narrow window, or beside a long route, the details can be out of view.
+  const box = button.closest('.cols').querySelector('.detail');
+  const { top } = box.getBoundingClientRect();
+  if (top < 0 || top > innerHeight * 0.8) box.scrollIntoView();
+});
+// `toggle` does not bubble, so it is caught on the way down.
+$('main').addEventListener('toggle', ({ target }) => {
+  const key = target.dataset.fold;
+  if (drawn.get(key) !== target.open) folds.set(key, target.open);
+}, true);
 
 // say(live, state, why): the line at the top. A screen reader announces the state and why,
 // and only when they change; the time changes with every answer.
