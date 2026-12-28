@@ -4,7 +4,7 @@
 # fixtures/status/ is cut down from the plan and decisions of a real effort (01ff485^);
 # fixtures/status/effort/ is a made-up effort with all that the view reads.
 set -uo pipefail
-unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX CLAUDE_PROJECT_DIR
+unset CLAUDE_CODE_SESSION_ID GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX CLAUDE_PROJECT_DIR
 here="$(cd "$(dirname "$0")" && pwd)"
 cli=$here/../plugin/status/cli.mjs
 steps=$here/../plugin/hooks/steps.mjs
@@ -204,6 +204,7 @@ want "a stopped run" "$n" 'm.efforts[0].stopped === "finished" && m.waiting.some
 for why in null '"landed"'; do
     stopped "$why"; want "a run that is not waiting ($why)" "$n" 'm.efforts[0].stopped === null && !m.waiting.some((w) => w.kind === "stopped")'
 done
+want "a run that has landed" "$n" 'm.efforts[0].landed && m.efforts[0].autopilot === "on"'
 echo '{' > "$run_file"; want "an unreadable run file" "$n" 'm.efforts[0].stopped === null'
 rm "$run_file"
 rm "$n/.scratchpad/p/"{decisions,spec,log,README}.md
@@ -413,18 +414,32 @@ printf '## S1 — One (F1; A1–A3) — `in progress`\n' > "$v/.scratchpad/e/pla
 headline "a plan in progress is not Claude at work" 'h.kind === "quiet" && h.text.endsWith("In progress in the plan: S1, One.")'
 sessions_of busy
 headline "a busy session" 'h.kind === "working" && h.title === "Claude is working" && h.text.startsWith("1 Claude session is busy.")'
+# The session that runs the command is busy with it; that is not work to report.
+for id in s1 s2; do
+    out=$(CLAUDE_CODE_SESSION_ID=$id status "$v" | head -1)
+    [[ $id:$out == "s1:✓ All quiet" || $id:$out == "s2:● Claude is working" ]] || fail "asked by session $id: '$out'"
+done
 sessions_of idle; run_line start a s1 > "$vlog"
 headline "a running agent" 'h.title === "Claude is working" && h.text.startsWith("1 agent is running.")'
 view "a run older than the timeline" "$v" '((t) => t.since === "4 h 0 min ago, or earlier" && t.rows[0].from === 0 && t.rows[0].to === 100)(v.runs.timeline)'
 no_claude
 headline "a run that is not confirmed" 'h.kind === "working" && h.title === "Claude may be working" && h.text.includes("not confirmed: claude is not on the PATH")'
 rm "$vlog"
-headline "quiet, without a list of sessions" 'h.kind === "quiet" && h.text.includes("is not known: claude is not on the PATH") && v.runs.noList.startsWith("note: claude is not")'
+headline "without a list of sessions, not quiet" 'h.kind === "unsure" && h.title === "Nothing waits on you" && h.text.includes("is not known: claude is not on the PATH") && v.runs.noList.startsWith("note: claude is not")'
 sessions_of waiting
 headline "a session that waits" 'h.kind === "waiting" && h.title === "One thing waits on you" && v.claude[0].kind === "waits"'
 sessions_of idle; mkdir "$vlog"
-headline "a run log that cannot be read is not quiet" 'h.kind === "quiet" && h.title === "Nothing waits on you" && h.text.startsWith("Whether an agent is running is not known") && v.runs.problems.length === 1'
+headline "a run log that cannot be read is not quiet" 'h.kind === "unsure" && h.title === "Nothing waits on you" && h.text.startsWith("Whether an agent is running is not known") && v.runs.problems.length === 1'
 rmdir "$vlog"
+# README.md still says autopilot is on once the run has landed; the view does not (A6).
+printf 'Autopilot: on (2026-01-01), mother branch `x`.\n' > "$v/.scratchpad/e/README.md"
+printf '## S1 — One — `done`\n' > "$v/.scratchpad/e/plan.md"
+for why in null landed; do
+    [[ $why == null ]] && active=true || active=false
+    printf '{"folder":"%s","owner":"s1","stopped":%s}' "$v/.scratchpad/e" "$([[ $why == null ]] && echo null || echo '"landed"')" > "$v/.git/yotamake-autopilot"
+    view "autopilot, stopped: $why" "$v" "v.efforts[0].active === $active && Boolean(v.efforts[0].autopilot) === $active"
+done
+rm "$v/.git/yotamake-autopilot" "$v/.scratchpad/e/README.md"
 
 # Every session is of one kind, with its state in words, and the counts add up (A6).
 cat > "$v/.scratchpad/e/plan.md" <<'P'

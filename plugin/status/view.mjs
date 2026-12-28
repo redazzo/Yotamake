@@ -144,7 +144,7 @@ function viewEffort(e, waiting) {
   const others = Object.entries(COUNTED).filter(([k]) => counts[k])
     .map(([k, words]) => ({ text: `${counts[k]} ${words}`, ids: sessions.filter((s) => s.kind === k).map((s) => s.id) }));
   const done = `${counts.done} of ${count(sessions.length, 'session')} done`;
-  const autopilot = e.autopilot !== 'on' ? null : e.stopped ? 'stopped' : 'on';
+  const autopilot = e.autopilot !== 'on' || e.landed ? null : e.stopped ? 'stopped' : 'on';
   return {
     folder: e.folder, title: e.title ?? e.folder, goal: e.goal,
     summary: `${nextOf(e)}${autopilot ? `; autopilot ${autopilot}` : ''}`,
@@ -219,12 +219,12 @@ function viewRuns(m, now) {
 
 const BUSY = ['busy', 'working', 'running'];
 
-const claudeKind = (s) => (s.waiting ? 'waits' : BUSY.includes(s.status) ? 'busy' : 'idle');
-
-function viewClaude(s) {
-  const kind = claudeKind(s);
+// `asker` is the session that runs the command: it is busy with that, which says nothing.
+function viewClaude(s, asker) {
+  const kind = s.waiting ? 'waits' : BUSY.includes(s.status) ? 'busy' : 'idle';
   const state = { waits: `Waits for you${s.waitingFor ? `: ${s.waitingFor}` : ''}`, busy: 'Working', idle: capital(s.status ?? 'state not known') }[kind];
-  return { key: s.id ?? s.name, name: s.name ?? s.id ?? 'no name', kind, state, where: s.worktree };
+  const own = kind === 'busy' && s.id !== null && s.id === asker;
+  return { key: s.id ?? s.name, name: s.name ?? s.id ?? 'no name', kind: own ? 'idle' : kind, state: own ? 'Asked for this status' : state, where: s.worktree };
 }
 
 const STEP = { simplify: 'Simplify', 'code-review': 'Code review', check: 'Check' };
@@ -268,18 +268,19 @@ function viewWorktree(w, now) {
   };
 }
 
-// workOf(m): whether Claude works here, as far as the run log and the session list can tell:
+// workOf(m, claude): whether Claude works here, as far as the run log and the session list can tell:
 // 'yes', 'maybe', 'no' or 'unknown', and what is known. A plan that says "in progress" is no proof.
-function workOf(m) {
+function workOf(m, claude) {
   const running = m.runs.filter((r) => r.state === 'running');
   const sure = running.filter((r) => r.confirmed).length;
-  const busy = m.sessions.list.filter((s) => claudeKind(s) === 'busy').length;
+  const busy = claude.filter((s) => s.kind === 'busy').length;
   const known = [...(sure ? [count(sure, 'agent is', 'agents are') + ' running'] : []), ...(busy ? [count(busy, 'Claude session is', 'Claude sessions are') + ' busy'] : [])];
   if (known.length) return { works: 'yes', text: `${known.join(', and ')}.` };
   const why = m.sessions.available ? 'the list of Claude sessions does not show it yet' : m.sessions.reason;
   if (running.length) return { works: 'maybe', text: `${count(running.length, 'agent has', 'agents have')} no end in the log, but it is not confirmed: ${why}.` };
   if (m.runLog.state === 'unknown') return { works: 'unknown', text: 'Whether an agent is running is not known: the run log cannot be read.' };
-  return { works: 'no', text: `No agent is running.${m.sessions.available ? '' : ` Whether a Claude session is busy is not known: ${why}.`}` };
+  if (!m.sessions.available) return { works: 'unknown', text: `No agent is running. Whether a Claude session is busy is not known: ${why}.` };
+  return { works: 'no', text: 'No agent is running.' };
 }
 
 // planOf(efforts, waiting): what the plans say is under way, or could start without an answer.
@@ -292,10 +293,11 @@ function planOf(efforts, waiting) {
   return next ? `${next.id}, ${next.name}, could start now.` : '';
 }
 
-// headlineOf(m, efforts): the one thing to know first. `kind` is waiting, working or quiet.
-function headlineOf(m, efforts) {
+// headlineOf(m, efforts, claude): the one thing to know first. `kind` is waiting, working, quiet,
+// or unsure: nothing waits, and whether Claude works cannot be told.
+function headlineOf(m, efforts, claude) {
   const n = m.waiting.length;
-  const { works, text } = workOf(m);
+  const { works, text } = workOf(m, claude);
   const more = [text, planOf(efforts, m.waiting)].filter(Boolean).join(' ');
   if (n) {
     const questions = m.waiting.every((w) => w.kind === 'decision');
@@ -303,24 +305,26 @@ function headlineOf(m, efforts) {
     return { kind: 'waiting', title, text: more };
   }
   if (works === 'no') return { kind: 'quiet', title: 'All quiet', text: `Nothing needs you. ${more}` };
-  if (works === 'unknown') return { kind: 'quiet', title: 'Nothing waits on you', text: more };
+  if (works === 'unknown') return { kind: 'unsure', title: 'Nothing waits on you', text: more };
   return { kind: 'working', title: works === 'yes' ? 'Claude is working' : 'Claude may be working', text: `${more} Nothing needs you.` };
 }
 
-// view(m): the model in words, in the order to show it. Every string is one line without
+// view(m, { asker }): the model in words, in the order to show it. `asker` is the id of the Claude
+// session that asks once, if one does. Every string is one line without
 // control characters, so a value from a file cannot act on a terminal or reorder a page.
-export function view(m) {
+export function view(m, { asker = null } = {}) {
+  const claude = m.sessions.list.map((s) => viewClaude(s, asker));
   const now = Date.parse(m.generatedAt);
   const efforts = m.efforts.map((e) => viewEffort(e, m.waiting)).sort((a, b) => b.active - a.active);
   return cleanAll({
     at: m.generatedAt,
     root: m.root,
-    headline: headlineOf(m, efforts),
+    headline: headlineOf(m, efforts, claude),
     waiting: m.waiting.map((w) => viewWaiting(w, m.efforts)),
     efforts,
     runs: viewRuns(m, now),
     worktrees: m.worktrees.map((w) => viewWorktree(w, now)),
-    claude: m.sessions.list.map(viewClaude),
+    claude,
     activity: m.activity.slice(0, ACTIVITY).map((a) => ({ t: a.t, when: `${age(a.t, now)} ago`, kind: a.kind, text: a.text })),
   });
 }

@@ -371,7 +371,7 @@ which has run only on Linux: `scripts/test-status.sh` compares it with the parse
 
 ## No check runs the status page's script
 
-**Priority: Low** · **Category:** Tooling · **Status:** Ready ·
+**Priority: Medium** · **Category:** Tooling · **Status:** Ready ·
 **Next review date:** 2027-03-29 · **Added:** 2026-12-22 · **Trigger to act:** the status page
 shows something wrong while the `status` check passes, or the next change to the script in
 `plugin/status/page.html`.
@@ -665,6 +665,8 @@ paths.
   second could ask for "git status" and check that the skill does not fire. The first needs
   `git` (see "Eval sandbox denies `git`"). In four live runs (2026-12-22) the skill fired where the
   session-start hook had named the effort; without that hook, Haiku ran `git status` instead.
+  On 2026-12-29 the skill changed how Claude passes the output on (its order, the symbols, what may be
+  shortened), so the first case should check that too.
 - `setup`'s install step has no eval case (the eval sandbox keeps `.claude/` read-only).
   `scripts/test-install.sh` covers `install.sh` itself.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders

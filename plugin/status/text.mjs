@@ -10,7 +10,7 @@ const HISTORY = 5;
 const LOOK = {
   done: ['✓', 'green'], finished: ['✓', 'green'], quiet: ['✓', 'green'],
   progress: ['●', 'cyan'], running: ['●', 'cyan'], working: ['●', 'cyan'], busy: ['●', 'cyan'], started: ['●', 'cyan'], now: ['▸', 'cyan'],
-  waiting: ['!', 'yellow'], waits: ['!', 'yellow'], review: ['!', 'yellow'], parked: ['!', 'yellow'], open: ['!', 'yellow'], assumed: ['~', 'yellow'],
+  unsure: ['?', null], waiting: ['!', 'yellow'], waits: ['!', 'yellow'], review: ['!', 'yellow'], parked: ['!', 'yellow'], open: ['!', 'yellow'], assumed: ['~', 'yellow'],
   lost: ['!', 'red'], unknown: ['!', 'red'],
   ready: ['○', null], idle: ['○', null], todo: ['○', null],
   blocked: ['·', 'dim'], skipped: ['–', 'dim'], off: ['–', 'dim'],

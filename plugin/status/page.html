@@ -221,7 +221,7 @@ const list = (tag, items) => el(tag, null, items.map((i) => el('li', null, i)));
 const notes = (lines) => (lines.length ? el('ul', { class: 'plain notes' }, lines.map((l) => el('li', { class: l.startsWith('problem:') ? 'bad' : 'muted', key: l }, l))) : null);
 const section = (id, title, ...children) => el('section', { key: id, 'aria-labelledby': id }, el('h2', { id }, title), ...children);
 
-const FACE = { working: '▶', quiet: '✓' };
+const FACE = { working: '▶', quiet: '✓', unsure: '?' };
 const MARK = { done: '✓', parked: '!', unknown: '!', skipped: '–' };
 
 const hero = (v) => el('section', { key: 'hero' },

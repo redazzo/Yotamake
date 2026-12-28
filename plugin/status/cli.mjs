@@ -54,6 +54,6 @@ else if (opts.serve) {
 } else {
   // Colour and line breaks are for a person at a terminal; a file or a pipe gets plain lines.
   const { isTTY, columns } = process.stdout;
-  const lines = render(view(model), isTTY ? { colour: !process.env.NO_COLOR, width: columns || 80 } : {});
+  const lines = render(view(model, { asker: process.env.CLAUDE_CODE_SESSION_ID }), isTTY ? { colour: !process.env.NO_COLOR, width: columns || 80 } : {});
   process.stdout.write(`${lines.join('\n')}\n`);
 }

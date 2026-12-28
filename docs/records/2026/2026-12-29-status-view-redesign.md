@@ -37,7 +37,10 @@ Tests: `scripts/test-status.sh`, with a made-up effort in `scripts/fixtures/stat
   and not in the page's nodes, so a redraw cannot undo it.
 - **The events log has only the start of a review.** Both views say "started", never "done".
 - **A plan that says `in progress` is no proof that Claude works.** The headline goes by agent runs
-  and the list of Claude sessions alone.
+  and the list of Claude sessions alone. When one of those cannot be read, it says so, and not "All quiet".
+
+- **`README.md` says autopilot is on after the run has landed,** and the session that asks for the status is
+  itself busy. The pull request review found both; neither counts as work now.
 
 ## Decisions taken along the way
 

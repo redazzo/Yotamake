@@ -125,7 +125,7 @@ function readEffort(folder, dir, copies) {
     sessions: sessions.map((s) => ({
       ...s, log: log.filter((e) => e.sessions.includes(s.id)).map(({ heading, items }) => ({ heading, items })),
     })),
-    autopilot: autopilotState(readme), stopped: null,
+    autopilot: autopilotState(readme), stopped: null, landed: false,
     next: readySessions(sessions)[0]?.id ?? null, blocked: blockedSessions(sessions),
     decisions: decisions ?? [], log: log.slice(-3).map((e) => e.heading), problems,
   };
@@ -385,14 +385,17 @@ function waitingOn(efforts, sessions) {
   return out;
 }
 
-// markStopped(efforts, trees): sets `stopped` on each effort whose autopilot run was stopped and
-// has not landed: the reason, from the run file. README.md still says autopilot is on then.
+// markStopped(efforts, trees): README.md goes on saying that autopilot is on after a run ended. So
+// from the run file, an effort whose work has landed gets `landed`, and one whose run was
+// stopped otherwise gets `stopped`, the reason.
 function markStopped(efforts, trees) {
   for (const tree of trees) {
     let run = null;
     try { run = readRun(gitDir(tree)); } catch { continue; }
-    const e = run?.stopped && run.stopped !== 'landed' && efforts.find((x) => run.folder.endsWith(`/${x.folder}`));
-    if (e && e.autopilot === 'on') e.stopped = String(run.stopped);
+    const e = run?.stopped && efforts.find((x) => run.folder.endsWith(`/${x.folder}`));
+    if (!e || e.autopilot !== 'on') continue;
+    if (run.stopped === 'landed') e.landed = true;
+    else e.stopped = String(run.stopped);
   }
 }
 

@@ -50,6 +50,8 @@ asked for or not known.
 - The text leaves out an effort's criteria, a session's log entries, and the decisions that are answered
   or not asked yet. The page has them.
 - A part with nothing in it is left out, but "Efforts" says `none`.
+- When Claude runs the command, its own session is busy with that. It shows as "Asked for this status" and
+  does not count as work in the headline. The page counts it, since it stays open while that session goes on.
 - A title, goal, task, decision or log line from a file is cut after 200 characters. What waits, a
   state and a problem are never cut.
 - On a terminal the text has colours, and breaks lines at the terminal's width. With `NO_COLOR` set to
@@ -66,7 +68,7 @@ the same.
 
 | Part | What it says |
 |---|---|
-| Headline | One of three: something waits on you, Claude is working, or all is quiet; then each thing that waits. When the run log cannot be read, it says that it does not know whether an agent runs |
+| Headline | One of three: something waits on you, Claude is working, or all is quiet; then each thing that waits. When the run log cannot be read, or there is no list of sessions, and nothing is known to run, it says "Nothing waits on you" and what it does not know, not that all is quiet |
 | Efforts | Each effort's goal, progress bar and counts, its sessions as a route, the details of one session, the last log headings, all decisions, and "Finished when" (the criteria) |
 | On the way to a commit | For each worktree with uncommitted files or commits the main branch lacks: its last commit and, with files to commit, the steps from the edit to the commit |
 | Agents | Running agents, and up to six that finished in the same span, on a timeline. It goes back to the start of the oldest running one: at least 20 minutes, at most 4 hours |
@@ -112,7 +114,7 @@ It resolves to `null` outside a git working tree, and prints nothing.
 |---|---|
 | `generatedAt`, `root` | When it was read, and the worktree it was asked from |
 | `waiting` | What needs the user: an open decision, a review, a parked session, a stopped autopilot run, a Claude session |
-| `efforts` | Each effort's `title`, `goal`, `criteria`, sessions, `next` session, `blocked` sessions, decisions, last three log headings, `autopilot`, `stopped` and `problems` |
+| `efforts` | Each effort's `title`, `goal`, `criteria`, sessions, `next` session, `blocked` sessions, decisions, last three log headings, `autopilot`, `stopped`, `landed` and `problems` |
 | `runs`, `runLog` | Agent runs, those running first, then the newest 50 others; whether the log could be read |
 | `worktrees` | Each worktree's path, branch, commits `ahead` of the main branch, `lastCommit` (`hash`, `t`, `subject`), number of `uncommitted` files (untracked ones included), the names of the first 20 in `files`, and `gate` |
 | `sessions` | Claude sessions in this repository, or why there is no list |
@@ -150,6 +152,8 @@ It resolves to `null` outside a git working tree, and prints nothing.
 - A decision is `open` when its answer is empty or a dash, else `assumed` or `answered`. An open
   one waits on the user when it belongs to the next session, or to one in progress or parked. This
   holds under autopilot too, although autopilot then takes the recommendation itself.
+- `landed` is true once the autopilot run's work is committed. `README.md` still says autopilot is on then;
+  the views do not, and the effort no longer counts as active for it.
 - `stopped` is why the effort's autopilot run was stopped, from
   [the run file](./hooks.md#the-run-rule). It waits on the user until the run resumes or its work
   has landed. It is null when `README.md` says autopilot is off, or the file cannot be read.
