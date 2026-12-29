@@ -227,12 +227,12 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([DDR-0009](./decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)). The user chose to keep both and measure
+([DDR-0011](./decisions/ddr/0011-claude-merges-on-the-users-yes.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on, and whether a final review that reads
 only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
-final review (DDR-0009, item 6).
+final review (DDR-0011, item 6).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
@@ -509,7 +509,7 @@ or drop `git grep` for the Grep tool.
 **Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** at `Autonomy: pr`, a
 repeated review fails for the same reason as the first.
 
-At `pr`, Claude runs a failed review once more without asking (DDR-0009, item 6), whatever the
+At `pr`, Claude runs a failed review once more without asking (DDR-0011, item 6), whatever the
 reason. A run that hit its cap, or a pin that names an alias, fails the same way again and costs the
 same again, up to $30 at the default caps. `pr-review.sh` could use a separate exit code for these,
 and `autonomy-pr.md` say to ask at once.
@@ -777,7 +777,7 @@ Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git res
 holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
 every project, and `autopilot.mjs` has a path that differs per machine and version. The same holds
 for `evaluate.sh`, `pr-review.sh`, `toki`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
-DDR-0009, item 1, adds no allow rule for `gh`, since a broad one would also allow a merge.
+DDR-0011, item 1, adds no allow rule for `gh`, since a broad one would also allow a merge.
 
 ## Autopilot context growth
 

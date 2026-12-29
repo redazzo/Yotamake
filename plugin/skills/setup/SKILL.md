@@ -81,7 +81,7 @@ from guesses:
 - **`CLAUDE.md`, Autonomy** — ask which setting the user wants for the `Autonomy` line; `ask`
   unless they choose `pr`. Explain it like this: "With `ask`, Claude asks again before it commits,
   pushes or merges. With `pr`, your yes to a plan, or your request for a single-session change, also covers
-  the commits, pushing that branch and opening its pull request; you still merge. A hook then asks
+  the commits, pushing that branch and opening its pull request; Claude still asks before it merges. A hook then asks
   about any other push, in place of the rule that asks about every one."
   - `pr` needs an `Integration` line that says to push and open a pull request. If the project
     merges locally, say so and keep `ask`, unless the user changes that line too.

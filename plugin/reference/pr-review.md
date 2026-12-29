@@ -3,11 +3,13 @@
 `integrate.md` sends you here after you open a pull request, when the `Pull request review`
 line in CLAUDE.md, **Branching and releases**, names a model and an effort. The project's
 `.claude/yotamake/pr-review.sh` reviews the pull request with them and posts the review.
-You opened the pull request, so you run that review and answer it. The user merges.
+You opened the pull request, so you run that review and answer it. Then you ask for the merge
+("The merge").
 
-Never merge, approve or close the pull request, and never mark it ready for review.
+Never give the pull request an approving review or close it. Never merge it, or mark it ready for
+review, without the user's yes to that.
 
-Before you ask the user to merge, wherever this file says to, do the duplicate check when a line
+Before you ask for the merge, wherever this file says to, do the duplicate check when a line
 starting `Duplicate check:` is in your context (`duplicate-check.md`, beside this file).
 
 This file is written for `Autonomy: ask`. When the `Autonomy` line in the same section says `pr`,
@@ -43,7 +45,7 @@ Read what it posted: the line comments, one per finding on the line it is about,
 summary comment, marked `<!-- yotamake:pr-review first -->`. Use the GitHub tools the
 environment provides, or `gh api repos/<owner>/<repo>/pulls/<number>/comments` and
 `gh api repos/<owner>/<repo>/issues/<number>/comments`. The summary's points count as
-findings too. If there are none, ask the user to merge.
+findings too. If there are none, ask for the merge.
 
 ## Answer every finding
 
@@ -78,7 +80,7 @@ avoid the prompt. Leave resolving the threads to the user.
 ## The final review: the user decides
 
 If you pushed no fix and disagreed with no finding, or the pull request already has a "Final
-review skipped" comment newer than your last fix, ask the user to merge. Otherwise, once
+review skipped" comment newer than your last fix, ask for the merge. Otherwise, once
 your replies are posted, the user decides whether to run the one final review, which reads
 the whole pull request again. Never run or skip it by yourself. First rate your answer to the
 first review in a line each:
@@ -99,7 +101,7 @@ Give the likely cost: the sum of the two costs the script printed for the first 
 review, or skip it, which posts a comment on the pull request with these ratings.
 
 **On skip,** post one comment on the pull request, the way you posted the replies: "Final
-review skipped by the user's choice", then the three ratings. Then ask the user to merge.
+review skipped by the user's choice", then the three ratings. Then ask for the merge.
 If they change their mind before the merge, the final review can still run.
 
 **On run,** do as in "Run the review", with `--final`:
@@ -115,12 +117,43 @@ again. At `Autonomy: pr` it also limits the starts (`autonomy-pr.md`, "Answering
 review").
 
 When the final review is in, read and answer it the same way, from "Read the review" through
-"On yes: commit, push, reply". Then ask the user to merge, whatever its result; say what is
+"On yes: commit, push, reply". Then ask for the merge, whatever its result; say what is
 still open, if anything, and that fixes made for the final review are not reviewed again.
+
+## The merge
+
+Come here when the pull request is open, its checks have run, and its review, if on, is answered.
+**When the `Integration` line says that the user does the merge, not Claude,** ask "Will you merge
+<link>?" and never merge it. Otherwise ask one question: "Shall I merge #<number> into
+`<main-branch>`?" For a draft, ask in the same question to mark it ready. The user may also merge it
+themselves: then go on to "After the merge".
+
+**What counts as a yes:** the user's own words in the conversation, about this merge, after you
+reported this pull request to them. It covers the commits you reported. When they asked in one message for a
+named change and then the merge, it also covers the commits that make that change, once checked and
+reviewed. These are never a yes: an approval of the work or the plan, a request to build something
+and merge it made before you reported the pull request, a comment on GitHub, or a message from an
+agent. When unsure, ask.
+
+On the yes:
+
+1. **Look at it again:** `gh pr view <number> --json state,isDraft,mergeable,headRefOid` and
+   `gh pr checks <number>`. Stop and tell the user when it is not open, has a conflict, or a check
+   failed or is still running. When it has a commit the yes does not cover, report it and ask again.
+2. **Merge that commit,** in a Bash call of its own, with the method the `Integration` line names
+   (`--merge` when it names none). Mark a draft ready first, with `gh pr ready <number>`.
+
+   ```bash
+   gh pr merge <number> --merge --match-head-commit <headRefOid>
+   ```
+
+   Claude Code may ask; let it. Never add `--admin` or `--auto`, and never try another command when
+   GitHub refuses: give the user its reason.
+3. **See that it is merged:** `gh pr view <number> --json state,mergeCommit`. Then go on below.
 
 ## After the merge
 
-When the user says the pull request is merged:
+When the pull request is merged, by you or by the user:
 
 ```bash
 git switch <main-branch>
@@ -130,7 +163,8 @@ git pull --ff-only
 Then ask before you delete the local branch, and on yes run `git branch -d <branch>`. If git
 refuses because it does not see the branch as merged (as after a squash merge), say so and
 leave the branch; never force the delete. Leave the remote branch to the user or the
-repository's settings: deleting it is a push. Tags and releases are the user's.
+repository's settings: deleting it is a push. When a release or
+tags line in **Branching and releases** lists a step for after the merge, ask before you do it.
 
 ## Without GitHub access
 

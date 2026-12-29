@@ -87,7 +87,8 @@ behaviour.
 - **Integration:** <!-- FILL IN: "local `git merge --no-ff` into main" (default) or "push and open a pull request" -->
 - **Autonomy:** `ask`: Claude asks again before it commits, pushes or merges. With `pr` instead, one
   approval, the user's yes to a plan or their request for a single-session change, covers that
-  work's commits, the push of its branch and its pull request. The user merges. `pr` works only
+  work's commits, the push of its branch and its pull request. Each merge needs a yes of its
+  own; Claude then does it. `pr` works only
   where **Integration** says to open a pull request. `autonomy` in
   `.claude/yotamake/project.conf` copies this line; change both together, then run the harness
   installer again (`/yotamake:setup`), which adds or removes the `ask` rule for `git push`.
@@ -96,8 +97,8 @@ behaviour.
   branch. -->
 - **Pull request review:** `none`. With a full model ID and an effort instead (for example
   `claude-fable-5-2, high`), a session that opens a pull request runs
-  `.claude/yotamake/pr-review.sh` to review it with them, answers that review, and the user
-  merges. The review is two model runs, each with a spend cap of $15 unless this line names
+  `.claude/yotamake/pr-review.sh` to review it with them, answers that review, and asks for the
+  merge. The review is two model runs, each with a spend cap of $15 unless this line names
   another. `pr-review-model`, `pr-review-effort` and `pr-review-budget` in
   `.claude/yotamake/project.conf` copy this line; change both together, and see the comments
   there for how to write a cap. <!-- Each review costs money. The script needs `gh` and

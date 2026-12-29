@@ -130,12 +130,14 @@ These are history. Those from before 2026-12-29 are all here, whatever kind they
 | [0006](./ddr/0006-two-kinds-of-decision-record.md) | Decisions are recorded as architecture or design decisions, beside one design document | Accepted |
 | [0007](./ddr/0007-what-a-commit-needs.md) | A commit needs a check after the last edit and both reviews in its window, or a stated waiver | Accepted |
 | [0008](./ddr/0008-autopilot-parks-and-checkpoints.md) | Autopilot decides, parks and checkpoints instead of pausing | Accepted |
-| [0009](./ddr/0009-one-approval-to-a-reviewed-pull-request.md) | At `Autonomy: pr`, one approval reaches a reviewed pull request | Accepted |
 | [0010](./ddr/0010-existing-adrs-stay-in-place.md) | An existing project keeps its ADRs in place, and its own register decides | Accepted |
+| [0011](./ddr/0011-claude-merges-on-the-users-yes.md) | One approval reaches a reviewed pull request, and Claude merges it on the user's yes | Accepted |
 
 ### Superseded and withdrawn
 
-None yet.
+| DDR | Decision | Status |
+|---|---|---|
+| [0009](./ddr/0009-one-approval-to-a-reviewed-pull-request.md) | At `Autonomy: pr`, one approval reaches a reviewed pull request | Superseded by [DDR-0011](./ddr/0011-claude-merges-on-the-users-yes.md) |
 
 ## Template
 

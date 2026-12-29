@@ -2,10 +2,10 @@
 
 Read this when the `Autonomy` line in CLAUDE.md, **Branching and releases**, says `pr`. The skills
 are written for `ask`, where the user says yes before each commit and push. This file holds all
-that changes at `pr`; everything it does not name stays the same. DDR-0009 has the reasons.
+that changes at `pr`; everything it does not name stays the same. DDR-0011 has the reasons.
 
 In short: the user's one approval carries the work to a pull request that is checked, reviewed and
-answered. Then you ask for one thing, the merge.
+answered. Then you ask for one thing, the merge (`pr-review.md`, "The merge").
 
 ## When it counts
 
@@ -139,8 +139,8 @@ above stops the work, do not write the report or ask its question yet:
 6. **Report.** First the duplicate check, as the report step of "The end" says. The run is already
    stopped, so do not `stop` it again. Fill in `report.md` as that step says, with the pull request's
    link, and notify the user. If the folder is gone, give the report in the chat only. Parked sessions
-   and their questions come first. Ask for one thing: to merge the pull request, and to mark it ready first
-   if it is a draft. Proposed decision records and new requirements stay proposed until the user
+   and their questions come first. Ask for one thing, the merge, as `pr-review.md`,
+   "The merge", says. Proposed decision records and new requirements stay proposed until the user
    confirms them. Take their answer into the branch before the merge: for a record as `write-doc`,
    "Write it", says; a refused requirement comes out. Commit and push that like any change they ask for.
 
@@ -192,7 +192,7 @@ Follow `pr-review.md`, with these changes:
 
 ## After the merge
 
-When the user says that the pull request is merged:
+When the pull request is merged, by you or by the user:
 
 ```bash
 git switch <main-branch>

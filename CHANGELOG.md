@@ -10,6 +10,11 @@ how a release closes it.
 
 ## 0.55.0 — 2026-12-29
 
+- **Claude merges a pull request when you say yes.** Before, you did the merge on GitHub. Claude asks once
+  the pull request is checked, reviewed and answered, and merges only on your yes to that merge: an
+  approval of the work or the plan never covers it. It never merges past a failing check or a rule on
+  GitHub. You can still merge it yourself, and a project can say on its `Integration` line that Claude
+  never does.
 - **Examples for TypeScript, Python and Java.** The files a new project gets now hold example commands for
   all three, in `scripts/check` and the CI workflow, and a Java linter for the per-edit checks.
   `/yotamake:setup` also looks in build files, uses the project's own wrapper or package manager, and

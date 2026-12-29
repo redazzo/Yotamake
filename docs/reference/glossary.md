@@ -69,7 +69,7 @@ where the thing is that file or folder.
   one reviewed commit before the work lands. _Avoid:_ snapshot, WIP commit.
 - **Autonomy:** how far one approval by the user reaches in a project: `ask`, where Claude
   asks again before the work is committed, pushed or merged, or `pr`, where the yes to a plan or a
-  request reaches a reviewed pull request, and the user merges. _Avoid:_ auto-merge, trust level.
+  request reaches a reviewed pull request, and only the merge needs another yes. _Avoid:_ auto-merge, trust level.
 - **Agent run:** one stretch of a subagent's work, from a start to its next stop, as the hooks
   saw it. An agent resumed later is a new run. _Avoid:_ job, task.
 - **Status view:** the read-only picture of a repository's efforts, agent runs and gate

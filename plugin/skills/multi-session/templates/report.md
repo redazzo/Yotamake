@@ -93,5 +93,6 @@ anything for the user to do.>
 **Merge `<branch>` into `<main-branch>`?** <Or: push `<branch>` and open a pull request?>
 <When the `Pull request review` line in CLAUDE.md names a model, add that you will then
 run the pull request review, which costs money, and answer it.>
-<At `Autonomy: pr`, ask only this instead: **Will you merge <link>?** When something stopped the
+<At `Autonomy: pr`, ask only this instead: **Shall I merge <link> into `<main-branch>`?**
+(**Will you merge <link>?** where the `Integration` line says that the user does it.) When something stopped the
 work before the push, keep the question above, and say what stopped it.>

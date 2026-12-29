@@ -20,6 +20,17 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.55.0 — Claude merges a pull request on the user's yes
+
+Until now the user did the merge. Each merge still needs a yes of its own.
+
+- **Check:** the `Autonomy`, `Integration` and `Pull request review` lines in `CLAUDE.md` do not say that
+  the user merges, or the `Integration` line says "the user does the merge on GitHub, not Claude".
+- **Apply:** tell the user what changes, and ask whether they want it. If so, on the `Autonomy` line
+  put "Each merge needs a yes of its own; Claude then does it." in place of "The user merges.", and
+  change the other two lines the same way. If they would rather merge themselves, write on the
+  `Integration` line "the user does the merge on GitHub, not Claude"; the skills follow that line.
+
 ## 0.55.0 — Migration tools that create the file; examples for three languages
 
 The other template changes are comments: example commands for TypeScript, Python and Java in
