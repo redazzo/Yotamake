@@ -27,4 +27,5 @@ Old names that docs may still use. Close-out greps `docs/` and CLAUDE.md for eac
 - **Backlog:** <follow-ups found along the way, each with its trigger>
 - **Requirements:** <criteria that must hold after the work, however it is built, with their
   A-ID; `write-doc`, "Write it", has the test>
-- **ADR candidates:** <decisions that may meet the ADR bar, with the session and the D-ID>
+- **Decision candidates:** <decisions that may meet the bar for an ADR or a DDR (`write-doc`, "Write
+  it"), with the session and the D-ID>

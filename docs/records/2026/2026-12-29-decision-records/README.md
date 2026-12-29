@@ -1,7 +1,7 @@
 ---
 kind: record
 date: 2026-12-29
-status: current
+status: historical
 ---
 
 # Two kinds of decision record, and a design document
@@ -14,6 +14,9 @@ Every decision here was called an architecture decision, though about half were 
 structure, and three mixed both. No document gave the design as a whole. This is the first of two phases.
 It changes this repository only, so that the format can be judged before the second phase gives it to
 projects. It ran as five sessions on autopilot.
+
+_Note, 2026-12-29: the second phase has since brought this to projects:
+[Decision records and a design document for every project](../2026-12-29-decision-records-in-the-harness.md)._
 
 How it works now: [the decisions register](../../../decisions/README.md) and
 [design.md](../../../reference/design.md). This record holds what was built and what was decided on the

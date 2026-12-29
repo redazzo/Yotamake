@@ -11,15 +11,18 @@ with the review loop on), `parked: <reason>` (set aside until the user answers),
 ## Design
 
 <!-- For an effort that changes code. Agreed with the user before S1. Delete for a review or
-  docs-only effort. Read CLAUDE.md's Architecture section, any requirements and the ADRs first. -->
+  docs-only effort. Read CLAUDE.md's Architecture section, any requirements, the accepted
+  decision records and the design document, if there is one, first. -->
 
 - **Style:** <the Architecture style the new parts follow, and how; or a change to it, with
   its ADR>
 - **Modules touched:** <which modules change, and what each change is>
 - **Reused:** <existing code to reuse or extend, and where it lives>
 - **New:** <new interfaces, modules or shared code, and why nothing existing fits>
-- **Boundaries and constraints at risk:** <Architecture boundaries, constraints, requirements or ADRs this
-  work comes near, and how it keeps them; or "none">
+- **Two designs compared:** <for each major choice: both designs in a line
+  each, the one chosen, and why the other lost; or "no major choice">
+- **Boundaries and constraints at risk:** <Architecture boundaries, constraints, requirements or decision
+  records this work comes near, and how it keeps them; or "none">
 
 ---
 

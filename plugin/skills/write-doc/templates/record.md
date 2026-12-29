@@ -37,7 +37,7 @@ Tests: <which test files cover it and what they check>.
 ## Decisions taken along the way
 
 <!-- Each choice made during the work, in bold, then why, and what was rejected. A choice
-that constrains future work and is costly to reverse needs an ADR as well. Ask first. -->
+that meets the bar in docs/decisions/README.md needs a decision record as well. -->
 
 - **<Choice.>** <Why, and the option rejected.>
 

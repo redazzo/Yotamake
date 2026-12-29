@@ -132,6 +132,8 @@ where the thing is that file or folder.
   that someone might otherwise undo. _Avoid:_ design doc.
 - **Design document:** the reference doc that says what the parts are, what each hides and how they
   work together, now: [design.md](./design.md). Not a DDR, which holds one choice and its reasons.
+- **Major choice:** a choice that would earn a decision record. A session compares two really
+  different designs before it makes one.
 - **Record:** a dated account of work done and why, written once.
 - **Backlog entry:** an item of open work in `docs/backlog.md`, with the trigger that should
   make someone pick it up. _Avoid:_ ticket, todo.

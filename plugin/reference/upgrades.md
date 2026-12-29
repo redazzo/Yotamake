@@ -20,6 +20,41 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.54.0 — Design decision records and a design document
+
+Yotamake now knows two kinds of decision record: an ADR for the system's structure, and a DDR (design
+decision record) for a choice within it.
+
+- **Check:** the intro of **Architecture** in `CLAUDE.md` does not say "accepted ADR". Where
+  `docs/README.md` exists, it names `reference/design.md`. Where `docs/decisions/README.md` exists,
+  it has a "Which kind" section, or says "This project keeps one kind of decision record".
+- **Apply:** tell the user what changes, and that their ADRs stay as they are, and ask whether they
+  want the second kind. **Leave every existing ADR alone:** do not move, renumber, rename or edit one,
+  and do not offer to, also when it holds a design choice. Copy each piece from the plugin's
+  `template/`, in the project's own words where it has reworded the text around it:
+  - In `CLAUDE.md`, **Architecture**: "an accepted decision" in place of "an accepted ADR" in the
+    intro and, where there is a `Decisions` line, the template's line. In the **Docs** line, if there
+    is one: "decision records" in place of "ADRs".
+  - In `docs/README.md`: the paragraph that starts "The design as a whole", the text under
+    "Decisions", and the "Decide the kind" step of "Adding a document". Elsewhere on the page, "ADR"
+    becomes "decision record" where it means any decision. The same goes for the intro of
+    `docs/backlog.md`.
+  - In `docs/decisions/README.md`, for a project with ADRs: they stay in `docs/decisions/`, new ones go
+    on in the same folder and number series, and only DDRs get a folder, `docs/decisions/ddr/`, numbered
+    from 0001. Take the template's title, its text from there down to and including "Requirements go
+    elsewhere", and its "Status legend" and "Supersede or amend" sections. In the "Which kind" table, write "in this folder" for the ADR, not
+    `adr/`. Take its "Template" section as it is. Keep the ADR index with its rows as it is, under the
+    heading "Architecture decisions (ADR)", and add the template's "Design decisions (DDR)" section
+    after it. If the bar was the project's own, show the user the difference and ask before you
+    replace it.
+  - A project with no ADR yet can take the template's whole `docs/decisions/README.md`, with a folder
+    for each kind.
+  - Do not create the `ddr/` folder: the first DDR does. Do not create `docs/reference/design.md`
+    either. Tell the user that they can ask for one, and that `write-doc` has its template.
+  - If the user does not want DDRs, change only `CLAUDE.md` and `docs/README.md`, leave DDRs out of both,
+    and add "This project keeps one kind of decision record, the ADR." to `docs/decisions/README.md`.
+    `write-doc` then writes only ADRs.
+
 ## 0.53.1 — A harness decision number out of a comment
 
 - **Check:** the comment at the top of `.claude/yotamake/project.conf` does not say
@@ -136,10 +171,10 @@ Three parts, each with its own check.
     the user; moving that detail out is its own docs-only branch.
   - In `docs/decisions/README.md`, replace the "Status legend" section with the template's
     "Status legend" (it adds **Withdrawn**) and "Supersede or amend" sections. Split the
-    index into the template's two tables: Accepted and Proposed rows under "In force",
+    index into the two tables of the template's ADR index: Accepted and Proposed rows under "In force",
     Superseded and Withdrawn rows under "Superseded and withdrawn". Keep each row as it is.
     If a row's status differs from its ADR's Status line, tell the user rather than change
-    the ADR. Copy the template's "When an ADR is superseded or withdrawn" sentence into
+    the ADR. Copy the template's "When a record is superseded or withdrawn" sentence into
     "Template".
 
 ## 0.38.0 — Session size line and session definition

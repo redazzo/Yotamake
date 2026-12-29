@@ -21,7 +21,7 @@ doc that owns each of those subjects, e.g. "How it is deployed is in
 ## <Subject> in one paragraph
 
 <!-- The whole thing in one paragraph: the parts, how they talk, and the one or two facts a
-newcomer must know. Name the ADR behind each load-bearing choice inline, e.g. "(ADR-0004)".
+newcomer must know. Name the decision record behind each load-bearing choice inline, e.g. "(ADR-0004)".
 A small ASCII diagram of the parts and the arrows between them often helps. -->
 
 ```
@@ -72,6 +72,6 @@ docs/backlog.md, and this section links to the entry. -->
 
 | You want | Read |
 |---|---|
-| Why it is built this way | [ADR-NNNN](../decisions/NNNN-<slug>.md) |
+| Why it is built this way | [<kind>-NNNN](../decisions/<path>) |
 | To change or run it | [<guide>](../guides/<guide>.md) |
 ~~~

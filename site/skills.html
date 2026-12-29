@@ -56,7 +56,7 @@
 
       <div class="card skill" id="multi-session">
         <div class="skill-head"><h3>multi-session</h3><span class="badge auto">automatic</span></div>
-        <p>Plans and runs work too big for one session as numbered sessions, with a working folder that survives <code>/clear</code>. Covers parallel sessions in worktrees and autopilot.</p>
+        <p>Plans and runs work too big for one session as numbered sessions, with a working folder that survives <code>/clear</code>. The plan compares two designs for each major choice. Covers parallel sessions in worktrees and autopilot.</p>
         <p class="muted">Starts when a change is too big for one session, or when you say "start the next session".</p>
         <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/multi-session/SKILL.md">Read SKILL.md →</a>
       </div>
@@ -85,7 +85,7 @@
       <div class="card skill" id="improve-architecture">
         <div class="skill-head"><h3>improve-architecture</h3><span class="badge manual">/yotamake:improve-architecture</span></div>
         <p>Reviews the design of existing code, starting where git history shows it changes most. Finds shallow modules worth deepening, places where the code and the Architecture section disagree, and code names that clash with the glossary, rates them, and names the one to do first. Read-only.</p>
-        <p class="muted">Reads: Architecture and the glossary. Proposes new terms. Hands the chosen candidate to a session, the backlog or an ADR.</p>
+        <p class="muted">Reads: Architecture and the glossary. Proposes new terms. Hands the chosen candidate to a session, the backlog or a decision record.</p>
         <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/improve-architecture/SKILL.md">Read SKILL.md →</a>
       </div>
 
@@ -100,7 +100,7 @@
 
       <div class="card skill" id="write-doc">
         <div class="skill-head"><h3>write-doc</h3><span class="badge auto">automatic</span></div>
-        <p>Adds or changes a doc under <code>docs/</code>. Picks the kind (reference, guide, decision or record, or a backlog entry), tells a lasting requirement from a choice, names and places the file, writes it from the template for its kind, links it, and runs the docs linter.</p>
+        <p>Adds or changes a doc under <code>docs/</code>. Picks the kind (reference, guide, decision or record, or a backlog entry), tells a lasting requirement from a choice, and an architecture decision (ADR) from a design decision (DDR), names and places the file, writes it from the template for its kind, links it, and runs the docs linter.</p>
         <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/write-doc/SKILL.md">Read SKILL.md →</a>
       </div>
 
@@ -121,7 +121,7 @@
 
       <div class="card skill" id="setup">
         <div class="skill-head"><h3>setup</h3><span class="badge manual">/yotamake:setup</span></div>
-        <p>Installs the per-repository files, or refreshes them after a plugin update. Then helps fill in <code>CLAUDE.md</code> and <code>scripts/check</code> from the repository itself, and applies any pending upgrades.</p>
+        <p>Installs the per-repository files, or refreshes them after a plugin update. Then helps fill in <code>CLAUDE.md</code> and <code>scripts/check</code> from the repository itself, applies any pending upgrades, and offers to draft a design document.</p>
         <a class="more" href="https://github.com/redazzo/Yotamake/blob/main/plugin/skills/setup/SKILL.md">Read SKILL.md →</a>
       </div>
 

@@ -81,8 +81,8 @@ code (rename it) or the glossary (the code's word is better, or the idea changed
 that predates the glossary is not a fault on its own; report it only where the clash would
 mislead a reader.
 
-## When a decision gets an ADR
+## When a decision gets a record
 
-A term needs no ADR. A choice about the domain may need one, say, that a refund always
+A term needs no decision record. A choice about the domain may need one, say, that a refund always
 covers a whole order because the payment provider can't split them. Offer one only when it
-passes the three-part test in `write-doc`, "Write it".
+passes the bar in `write-doc`, "Write it".

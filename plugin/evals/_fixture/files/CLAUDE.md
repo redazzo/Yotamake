@@ -68,7 +68,7 @@ table in `docs/README.md`) in the same branch.
 
 The design every change follows. Before writing code, look in **Shared code** for something
 to reuse or extend. A change that would cross a **Boundary**, break a **Constraint**, go
-against an accepted ADR, or bring in a way of doing things that **Style** or **Patterns** does
+against an accepted decision, or bring in a way of doing things that **Style** or **Patterns** does
 not list stops before any edit and is raised with the user, whoever asked for it.
 
 - **Style:** functional core, imperative shell: `src/` is the core; the caller is the shell.
@@ -80,4 +80,4 @@ not list stops before any edit and is raised with the user, whoever asked for it
   string; each `src/` file has a test file of the same name in `test/`.
 - **Constraints:** runs on Node 20 and later as plain ES modules, with no build step.
 - **Domain language:** none yet.
-- **Decisions:** accepted ADRs in `docs/decisions/` are part of the design.
+- **Decisions:** accepted records in `docs/decisions/`, ADRs and DDRs, are part of the design.

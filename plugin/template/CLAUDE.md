@@ -46,7 +46,8 @@ then `claude plugin install yotamake@yotamake`.
 <!-- yotamake:docs begin -->
 **Docs:** [docs/README.md](./docs/README.md) (index — start here; explains the four kinds of
 doc and which doc owns what) · [README.md](./README.md) (setup) ·
-[docs/decisions/](./docs/decisions/README.md) (ADRs — never edited, only superseded or amended) ·
+[docs/decisions/](./docs/decisions/README.md) (decision records — never edited,
+only superseded or amended) ·
 [docs/records/](./docs/records/README.md) (history) · [docs/backlog.md](./docs/backlog.md)
 (open work)
 <!-- yotamake:docs end -->
@@ -190,7 +191,7 @@ commands that have the same effect.
 
 The design every change follows. Before writing code, look in **Shared code** for something
 to reuse or extend. A change that would cross a **Boundary**, break a **Constraint** or a
-listed requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
+listed requirement, go against an accepted decision, or bring in a way of doing things that **Style** or
 **Patterns** does not list stops before any edit and is raised with the user, whoever asked
 for it.
 
@@ -213,8 +214,9 @@ for it.
 - **Domain language:** none yet. <!-- Not a FILL IN: skills link the glossary here once a
   term is settled, or list terms here when there is no docs/ folder. -->
 <!-- yotamake:docs begin -->
-- **Decisions:** accepted ADRs in [docs/decisions/](./docs/decisions/README.md) are part of
-  the design. A change that needs a different one gets a new ADR first. What must stay true
-  whatever the design is goes in `docs/reference/requirements.md`, which the first requirement
-  creates; only the user's yes changes it.
+- **Decisions:** accepted records in [docs/decisions/](./docs/decisions/README.md), ADRs and DDRs,
+  are part of the design. A change that needs a different one gets a new record first. If there is a
+  `docs/reference/design.md`, it says how the parts work together. What must stay true whatever the design is goes in
+  `docs/reference/requirements.md`, which the first requirement creates; only the user's yes
+  changes it.
 <!-- yotamake:docs end -->

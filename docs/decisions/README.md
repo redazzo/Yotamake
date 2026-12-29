@@ -32,10 +32,6 @@ Ask: **does it change the system's parts, their boundaries, or what they depend 
 The rules below are the same for both kinds, and a change must follow both. Each kind counts from 0001, so
 a number alone names two records. Always cite the kind too, e.g. DDR-0003.
 
-This page owns the bar and the test for this repository. The `write-doc` skill still has an older bar,
-one folder and only the name ADR, until the second phase of DDR-0006's work changes it. Where they differ, this page
-wins.
-
 **The user's yes.** Ask the user before writing an ADR. A DDR may be written as Proposed on the
 branch, and the session's report asks for the yes.
 
@@ -135,6 +131,7 @@ These are history. Those from before 2026-12-29 are all here, whatever kind they
 | [0007](./ddr/0007-what-a-commit-needs.md) | A commit needs a check after the last edit and both reviews in its window, or a stated waiver | Accepted |
 | [0008](./ddr/0008-autopilot-parks-and-checkpoints.md) | Autopilot decides, parks and checkpoints instead of pausing | Accepted |
 | [0009](./ddr/0009-one-approval-to-a-reviewed-pull-request.md) | At `Autonomy: pr`, one approval reaches a reviewed pull request | Accepted |
+| [0010](./ddr/0010-existing-adrs-stay-in-place.md) | An existing project keeps its ADRs in place, and its own register decides | Accepted |
 
 ### Superseded and withdrawn
 

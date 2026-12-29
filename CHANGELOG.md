@@ -8,6 +8,24 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.54.0 — 2026-12-29
+
+- **Two kinds of decision record in your projects.** Next to an ADR, for the system's structure, there is
+  now a DDR (design decision record), for a choice within it. One bar covers both, with a test
+  for the kind, in your project's `docs/decisions/README.md`. The bar is new: a real choice that someone could undo by mistake. That it is costly to
+  reverse is only a sign. Claude asks before it writes an ADR; it may write a DDR as Proposed, and the report
+  asks for your yes. A new project gets a folder for each. In an existing project the upgrade offers the
+  change and leaves your ADRs where they are, with their numbers.
+- **A template for a design document.** `docs/reference/design.md` can say what the parts of your system
+  are, what each hides and how they work together. It is not installed: ask for it when you want one.
+  `/yotamake:setup` offers to draft it, and so does the plan of an effort that adds or moves a part. Once
+  you have one, sessions keep it up to date, and the design read reports what a change makes wrong in it.
+- **Two designs for a major choice.** When a choice would earn a decision record, a session or a plan now
+  compares two really different designs and writes down why one lost. Smaller changes skip this.
+  `module-design.md`, which says how, now also covers new modules, not only existing code.
+- **The skills follow both kinds of record.** A change that goes against an accepted DDR stops and asks,
+  as for an ADR, and the design read reports it.
+
 ## 0.53.1 — 2026-12-29
 
 - **More in the texts Claude reads about paid runs.** `evaluate.md` now says where the evaluator works,

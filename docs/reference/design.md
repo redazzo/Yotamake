@@ -89,7 +89,8 @@ site. No other part needs them.
 2. `simple-session` sizes the change and cuts a branch. Work too big for one session goes to
    `multi-session`, which splits it and keeps a working folder.
 3. **Design comes before code.** The skill looks for code to reuse, and stops to ask when the change
-   would break the **Architecture** section, a requirement or a decision.
+   would break the **Architecture** section, a requirement or a decision. For a major choice it compares two
+   designs first ([module-design.md](../../plugin/reference/module-design.md)).
 4. Claude edits code and the doc that owns it, then runs `scripts/check` and the review.
 5. At `Autonomy: ask` it reports and waits for a yes to commit. At `pr` the first approval already covers
    the commits, the push and the pull request
