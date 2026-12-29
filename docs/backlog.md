@@ -227,12 +227,12 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([DDR-0009](./decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)). The user chose to keep both and measure
+([DDR-0011](./decisions/ddr/0011-claude-merges-on-the-users-yes.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on, and whether a final review that reads
 only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
-final review (DDR-0009, item 6).
+final review (DDR-0011, item 6).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
@@ -509,7 +509,7 @@ or drop `git grep` for the Grep tool.
 **Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** at `Autonomy: pr`, a
 repeated review fails for the same reason as the first.
 
-At `pr`, Claude runs a failed review once more without asking (DDR-0009, item 6), whatever the
+At `pr`, Claude runs a failed review once more without asking (DDR-0011, item 6), whatever the
 reason. A run that hit its cap, or a pin that names an alias, fails the same way again and costs the
 same again, up to $30 at the default caps. `pr-review.sh` could use a separate exit code for these,
 and `autonomy-pr.md` say to ask at once.
@@ -777,7 +777,7 @@ Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git res
 holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
 every project, and `autopilot.mjs` has a path that differs per machine and version. The same holds
 for `evaluate.sh`, `pr-review.sh`, `toki`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
-DDR-0009, item 1, adds no allow rule for `gh`, since a broad one would also allow a merge.
+DDR-0011, item 1, adds no allow rule for `gh`, since a broad one would also allow a merge.
 
 ## Autopilot context growth
 
@@ -853,6 +853,16 @@ or the plugin is listed somewhere public.
 `README.md` is accurate but dense. A five-minute guide in `docs/guides/`: install, run
 `/yotamake:setup`, make a first change, see the stop before commit.
 
+## No eval case for the newer paths of `new-migration`
+
+**Priority: Low** · **Category:** Evals · **Status:** Waiting ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the next change to
+`new-migration`, or a report that it misnamed a file or ran a command that changed a database.
+
+Case `10-new-migration` covers the default date pattern only. Add one with a version-number pattern
+(`V9`, `V10`, then `V11`), and one with a `Create with` command that would change a database, which the
+skill must refuse to run. That refusal is only text in the skill: nothing else enforces it.
+
 ## `scripts/check` recipes per stack
 
 **Priority: Low** · **Category:** Skills · **Status:** Waiting ·
@@ -861,24 +871,10 @@ or the plugin is listed somewhere public.
 
 A reference file under `plugin/reference/`, like `architecture-styles.md`, with lint, type,
 test and boundary-check lines for Node, Python, Go and Rust. `setup` would read it on demand.
+The template's `scripts/check` has held short examples for TypeScript, Python and Java since 0.55.0;
+the file would cover more tools and more stacks.
 It stays generic: the plugin offers examples, and the project's `scripts/check` holds the
 choice.
-
-## `scripts/check` does not say where it came from
-
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
-**Next review date:** 2027-03-27 · **Added:** 2026-12-27 · **Trigger to act:** the next change to
-`plugin/template/scripts/check`, or another user asks who owns the file.
-
-A user of an installed repository could not tell whether `scripts/check` was the harness's or the
-project's, and asked whether it should sit in a folder such as `.yotamake/`. Its header says that the
-file belongs to the project, but not that the harness put it there. Add that to the header, for example:
-"Started from the Yotamake template; this project owns it."
-
-Moving the file was considered, and the advice was to leave it. It is project-owned (ADR-0001), most of
-its checks are the project's own, it has to run without the plugin, and the pre-commit hook, the CI
-workflow and the skills all name the path. Files that only the harness uses already sit in
-`.claude/yotamake/`.
 
 ## No size cap on `CLAUDE.md`
 

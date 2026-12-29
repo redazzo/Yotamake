@@ -94,7 +94,8 @@ says how). Put them in the report and ask before running them (see Commands).
 - **Branch prefixes:** `feat/`, `fix/`, `refactor/`, `perf/`, `docs/`, `test/`, `chore/`. A
   cloud session that is assigned a branch works on that branch as named, with no prefix.
 - **Commits:** Conventional Commits, `type(scope): summary`.
-- **Integration:** push and open a pull request; the user merges it with a merge commit. A rule
+- **Integration:** push and open a pull request. The user approves each merge, and Claude then
+  does it, with a merge commit. A rule
   on GitHub refuses any other push to `main`, and every force push to it. In a cloud session
   with an assigned branch, push to that branch.
 - **Autonomy:** `pr`. One approval, the user's yes to a plan or their request for a single-session
@@ -118,7 +119,7 @@ says how). Put them in the report and ask before running them (see Commands).
   the two files or `.claude/yotamake/version` disagree, or the version has no changelog entry.
 - **Worktree setup:** none. `scripts/check` needs only bash, git and Node, and the working
   folder is reached by its absolute path.
-- **Release:** merging to main is the release. After the user has merged, update the local main
+- **Release:** merging to main is the release. After the merge, update the local main
   branch and ask to tag the merge commit `vX.Y.Z` (`git tag vX.Y.Z`) and push the tag.
   `CHANGELOG.md` says which releases have tags and how users update.
 

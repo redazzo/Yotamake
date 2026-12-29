@@ -341,6 +341,13 @@ expect 0 post-edit-check.sh "$c/a.good"             # first match wins
 expect 0 post-edit-check.sh "$c/a.other"            # no rule
 expect 0 post-edit-check.sh "$c/missing.bad"        # file gone
 expect 0 post-edit-check.sh "$c/a.bad" CLAUDE_PROJECT_DIR="$tmp/none"   # no conf
+git init -q "$c"
+printf '/out/\n' > "$c/.gitignore"
+mkdir -p "$c/out" "$c/src/build"
+printf 'x\n' > "$c/out/a.bad"; printf 'x\n' > "$c/src/build/a.bad"
+# Without the user's own git settings: a global ignore file may list build/.
+expect 0 post-edit-check.sh "$c/out/a.bad" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 XDG_CONFIG_HOME="$tmp/none"         # git ignores it
+expect 2 post-edit-check.sh "$c/src/build/a.bad" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 XDG_CONFIG_HOME="$tmp/none"   # a source package named build
 
 # --- post-edit-mark.sh and stop-check-ran.sh -----------------------------------
 edit() { printf '{"session_id":"%s","tool_input":{"file_path":"%s"}}' "$1" "$2"; }

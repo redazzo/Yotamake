@@ -13,7 +13,7 @@ status: current
   [DDR-0007](./0007-what-a-commit-needs.md), item 3. No behaviour changes.
 - **Amends:** [DDR-0001](./0001-parallel-sessions-in-worktrees.md), rule 3, as ADR-0017 did: a `skipped`
   session no longer blocks those that need it (item 2).
-- **Builds on:** ADR-0020 (what drives runs); [DDR-0009](./0009-one-approval-to-a-reviewed-pull-request.md): at
+- **Builds on:** ADR-0020 (what drives runs); [DDR-0011](./0011-claude-merges-on-the-users-yes.md): at
   `Autonomy: pr`, items 3 and 7 change what the approval covers and how a run ends; item 5 puts any
   evaluator run before the review.
 
@@ -59,7 +59,7 @@ uncommitted), to get far alone, accepting more decisions without the user.
 7. **Local: checkpoints.** When a session's `scripts/check` passes, which is never waived, the main
    conversation commits it with `Review-skipped: checkpoint`. The approval in item 1 is the yes (R2).
    Checkpoints are unreviewed, so never pushed or merged.
-8. **Local: reset, review, commit, in order.** After close-out comes the evaluator, if on (DDR-0009, item
+8. **Local: reset, review, commit, in order.** After close-out comes the evaluator, if on (DDR-0011, item
    5). Then `log.md` gets the last checkpoint's hash; `git reset --soft` to the commit the run started
    from; one review (`/simplify`, the design read, `/code-review`) of the whole effort, by the main
    conversation, and `scripts/check` after its fixes; and, on the user's yes, one commit for the effort
@@ -67,7 +67,7 @@ uncommitted), to get far alone, accepting more decisions without the user.
 9. **Committed setup.** Its container may go, so each session is reviewed, committed as `(S<N>)` and
    pushed; no checkpoints. At the end the folder is deleted in a commit of its own, before the bump.
 10. **One end, also with parked sessions.** When none is ready, the run closes out and reviews what is
-    done, writes one report and asks one question (at `pr`, DDR-0009, item 7): commit and merge, or
+    done, writes one report and asks one question (at `pr`, DDR-0011, item 7): commit and merge, or
     commit, push and open a pull request. On no, nothing is committed, deleted or bumped.
     - The report starts with the parked sessions: what each waits for, and which wait for it. If none
       finished, it gives only those.

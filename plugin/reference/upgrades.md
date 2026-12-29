@@ -20,6 +20,32 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.55.0 — Claude merges a pull request on the user's yes
+
+Until now the user did the merge. Each merge still needs a yes of its own.
+
+- **Check:** the `Autonomy`, `Integration` and `Pull request review` lines in `CLAUDE.md` do not say that
+  the user merges, or the `Integration` line says "the user does the merge on GitHub, not Claude".
+- **Apply:** tell the user what changes, and ask whether they want it. If so, on the `Autonomy` line
+  put "Each merge needs a yes of its own; Claude then does it." in place of "The user merges.", and
+  change the other two lines the same way. If they would rather merge themselves, write on the
+  `Integration` line "the user does the merge on GitHub, not Claude"; the skills follow that line.
+
+## 0.55.0 — Migration tools that create the file; examples for three languages
+
+The other template changes are comments: example commands for TypeScript, Python and Java in
+`scripts/check` and `.github/workflows/check.yml`, and a Java linter in
+`.claude/yotamake/post-edit-checks.conf`. A project whose own commands are filled in needs none of
+them. The header of `scripts/check` now also says that the file started from the Yotamake template;
+an older copy can stay as it is.
+
+- **Check:** `CLAUDE.md` has no **Migrations** section, or that section has a `**Create with:**`
+  line with a command in it, or no tool creates the project's migration files.
+- **Apply:** add a `**Create with:**` line after `Filename pattern`, from the plugin's
+  `template/CLAUDE.md`, with the command that creates a migration and leaves every database alone.
+  Confirm the command with the user. Check too that `Filename pattern` is the one the
+  existing migrations follow.
+
 ## 0.54.0 — Design decision records and a design document
 
 Yotamake now knows two kinds of decision record: an ADR for the system's structure, and a DDR (design

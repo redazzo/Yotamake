@@ -175,7 +175,7 @@ about to be `git add`ed is seen), and a commit message with a `Review-skipped: <
 trailer line. The gate accepts any reason; the refusal names five:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
 after the review, `pr-review` for a commit that answers a finding of the pull request
-review ([DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)), `checkpoint` for a
+review ([DDR-0011](../decisions/ddr/0011-claude-merges-on-the-users-yes.md)), `checkpoint` for a
 checkpoint, of an autopilot run or of a single session the evaluator tries, and `no harness` for a
 small change made without the harness. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
@@ -382,6 +382,13 @@ teammate's first Claude Code session in the clone, with or without the plugin lo
 says so in one line. A teammate who never opens Claude Code there must run
 `git config core.hooksPath .githooks` themselves. CI covers everyone.
 
+### The per-file check
+
+`post-edit-check.sh` runs the first line of `post-edit-checks.conf` that matches the edited file. It
+skips files git ignores, so a project's build output is left alone whatever its folder is called. It
+also skips `node_modules`, `dist`, `.venv` and `vendor` folders when they are committed. A failing
+check does not undo the edit: it shows Claude the output.
+
 ### Worktrees
 
 Every hook acts on the repository of the file being edited, else on the session's own
@@ -456,7 +463,7 @@ probes [above](#what-claude-code-tells-the-hooks) were run.
 |---|---|
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
 | Why stop points are `ask` rules, `git commit` is not, and a hook guards pushes at `Autonomy: pr` | [ADR-0021](../decisions/adr/0021-stop-points-and-push-guard.md) |
-| What one approval covers at `Autonomy: pr` | [DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md) |
+| What one approval covers at `Autonomy: pr` | [DDR-0011](../decisions/ddr/0011-claude-merges-on-the-users-yes.md) |
 | Why agent runs have a log of their own | [DDR-0002](../decisions/ddr/0002-agent-run-log.md) |
 | Why a run is kept going, and who owns it | [ADR-0020](../decisions/adr/0020-autopilot-run-with-an-owner.md) |
 | Why a run parks, and saves checkpoints | [DDR-0008](../decisions/ddr/0008-autopilot-parks-and-checkpoints.md) |

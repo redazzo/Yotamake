@@ -14,7 +14,7 @@ status: current
 - **Amends:** [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md), rule 6, as ADR-0012 did: worktree
   commits do not prompt (item 2).
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md);
-  [ADR-0019](./0019-one-step-evaluator.md) (the commit gate); DDR-0009 (what an approval covers).
+  [ADR-0019](./0019-one-step-evaluator.md) (the commit gate); DDR-0011 (what an approval covers).
 
 ## Context
 

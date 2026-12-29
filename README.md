@@ -107,7 +107,7 @@ plugin/
     spec/             agree scope and acceptance criteria before code  (manual: /yotamake:spec)
     improve-architecture/  review the code's design, read-only (manual: /yotamake:improve-architecture)
     release-check/    guided deploy with pre-flight and gotchas      (manual: /yotamake:release-check)
-    new-migration/    scaffold a timestamped migration file         (manual: /yotamake:new-migration)
+    new-migration/    scaffold the next migration file              (manual: /yotamake:new-migration)
     setup/            install or refresh the per-repo files         (manual: /yotamake:setup)
     doctor/           check the harness works in this repo, read-only (manual: /yotamake:doctor)
     status/           show where efforts, agents and gate steps stand, read-only; start the live page
@@ -117,7 +117,7 @@ plugin/
     pre-edit-protect.sh            blocks edits to protected files (.env, keys, certificates), and reads of them
     pre-edit-main-branch.sh        blocks edits while the repository is on its main branch
     pre-bash-git.sh                blocks --no-verify, git commit on the main branch, and a commit before the check and review
-    post-edit-check.sh             runs a fast per-file check after each edit
+    post-edit-check.sh             runs a fast per-file check after each edit, except on git-ignored files
     post-edit-mark.sh              logs each edit (code or doc) for the step evaluator
     record-event.sh                logs review skill calls and user prompts for the step evaluator, and agent starts and stops
     stop-check-ran.sh              blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going
@@ -257,7 +257,7 @@ through pull requests, the session ends by pushing and opening one instead of me
 locally. When the `Pull request review` line names a model and an effort as well (it says
 `none` by default), it does not end there: it runs `.claude/yotamake/pr-review.sh`, which
 reviews the pull request with them and posts the review, answers that review, asks whether
-you want a final one if its answer calls for it, then waits for you to merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
+you want a final one if its answer calls for it, then asks for your yes to the merge ([`pr-review.md`](./plugin/reference/pr-review.md)). You can run the
 script on any pull request yourself; it needs `gh` and `claude`, and costs money: each of its
 two model runs stops at $15 unless the project names another cap.
 
@@ -278,7 +278,7 @@ that branch, opening its pull request and answering its review. Claude then asks
 merge. It never covers the main branch, a tag, a release, a deploy or a force push, and a design
 conflict, a failed evaluation or a step that cannot be undone still stops the work before the push
 ([`autonomy-pr.md`](./plugin/reference/autonomy-pr.md);
-[DDR-0009](./docs/decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)).
+[DDR-0011](./docs/decisions/ddr/0011-claude-merges-on-the-users-yes.md)).
 
 - **Choose `pr`** when the project works through pull requests, you run Claude Code in auto mode,
   and others may see the work before you have. Otherwise keep `ask`. To switch, run

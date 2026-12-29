@@ -60,9 +60,11 @@ On a fresh install, offer to fill in the `FILL IN` placeholders. Work from the r
 from guesses:
 
 - **`scripts/check`** — find the project's real type-check, lint and test commands (package
-  scripts, a Makefile, CI config). Add each as a `run` line. Put a check that takes more than
-  a few seconds (usually the test suite) behind `full`, so the pre-commit hook skips it. Run
-  `scripts/check --all` and show the result.
+  scripts, a build file, a Makefile, CI config). Call them the way the
+  repository does: through the build tool's wrapper script, or the package manager its lockfile
+  names. Add each as a `run` line. Put a check that takes more than a few seconds (usually the
+  test suite, and anything a slow-starting build tool runs) behind `full`, so the pre-commit hook
+  skips it. Run `scripts/check --all` and show the result.
 - **`CLAUDE.md`** — Project overview, Commands, Branching and releases. For its `Docs-only`
   line, look at the Markdown outside `docs/`: name docs folders (a `guides/`, say) in the
   line, and leave out of it root files that hold prompts or agent instructions (an
@@ -72,11 +74,14 @@ from guesses:
   template's default unless the user names another limit for one session's diff. For the
   `Test-first` line in **Checks**, ask whether a change in behaviour should start with a
   failing test; `no` unless the user says yes. Fill in Migrations and Deploying only from
-  what the repository shows; if it shows nothing, ask whether to delete those sections.
+  what the repository shows, with the filename pattern its existing migrations follow and, when a
+  tool makes the files, the command that creates one and leaves every database alone
+  (`Create with`; delete that line when no tool does). If it shows nothing, ask
+  whether to delete those sections.
 - **`CLAUDE.md`, Autonomy** — ask which setting the user wants for the `Autonomy` line; `ask`
   unless they choose `pr`. Explain it like this: "With `ask`, Claude asks again before it commits,
   pushes or merges. With `pr`, your yes to a plan, or your request for a single-session change, also covers
-  the commits, pushing that branch and opening its pull request; you still merge. A hook then asks
+  the commits, pushing that branch and opening its pull request; Claude still asks before it merges. A hook then asks
   about any other push, in place of the rule that asks about every one."
   - `pr` needs an `Integration` line that says to push and open a pull request. If the project
     merges locally, say so and keep `ask`, unless the user changes that line too.
@@ -91,9 +96,9 @@ from guesses:
   parts and what each owns), **Boundaries** (which parts never import which, as the code shows
   them today), **Shared code** (where the reused helpers live), **Patterns** (how the code
   already handles errors, config, logging and data access) and **Constraints** (limits the repository
-  states, such as the runtime version in `package.json` `engines`, the CI matrix, or the
-  licence). Use the style's entry in the catalogue to check the Boundaries and Patterns lines
-  for rules the style implies that the code keeps but the lines leave out. Show the proposal
+  states, such as the runtime version in `package.json` `engines` or the build file, the CI
+  matrix, or the licence). Use the style's entry in the catalogue to check the Boundaries and
+  Patterns lines for rules the style implies that the code keeps but the lines leave out. Show the proposal
   and ask the user to confirm it: these lines become rules the sessions stop on, so a wrong
   boundary blocks real work. A boundary the code already breaks goes in the report, not in the
   line. For **Domain language**, follow "Where the glossary lives" in
@@ -116,6 +121,7 @@ from guesses:
   check.
 - **`.github/workflows/check.yml`** — the toolchain setup steps, or ask whether to delete it.
 - **`.claude/yotamake/post-edit-checks.conf`** — one fast per-file linter line per language.
+  Leave a language out when its only linter runs through a slow-starting build tool.
 - **`.claude/yotamake/project.conf`** — the facts the hooks read, copied from what you wrote
   in `CLAUDE.md`: `main-branch` is the `Main branch` name, and the `docs` lines are the globs
   of the `Docs-only` line (one per line; a glob with no `/` matches only root files; a `!`

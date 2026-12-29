@@ -12,7 +12,7 @@ status: current
   [ADR-0019](../adr/0019-one-step-evaluator.md), and with the changes that ADR-0017, ADR-0018 and DDR-0005
   made to it. No gate decides differently.
 - **Builds on:** ADR-0019 (the parts that apply these rules);
-  [DDR-0009](./0009-one-approval-to-a-reviewed-pull-request.md) (the pull request review).
+  [DDR-0011](./0011-claude-merges-on-the-users-yes.md) (the pull request review).
 
 ## Context
 
@@ -58,8 +58,8 @@ was called, not what came of it.
      |---|---|
      | `trivial` | A trivial branch (`simple-session`) |
      | `release bump` | The version bump, which comes after the review (`integrate.md`) |
-     | `pr-review` | A fix that answers a finding of the pull request review. The branch had its own review before that, and DDR-0009, item 6, says when a final review follows |
-     | `checkpoint` | A session of an autopilot run (DDR-0008, item 7), or a single session the evaluator is to try (DDR-0009, item 5). It is reviewed before it lands |
+     | `pr-review` | A fix that answers a finding of the pull request review. The branch had its own review before that, and DDR-0011, item 6, says when a final review follows |
+     | `checkpoint` | A session of an autopilot run (DDR-0008, item 7), or a single session the evaluator is to try (DDR-0011, item 5). It is reviewed before it lands |
      | `no harness, <why>` | A small change without the harness ([DDR-0005](./0005-small-changes-without-the-harness.md)) |
 
 ### Alternatives considered

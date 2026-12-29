@@ -24,7 +24,7 @@ Skills:
 - `spec`: agree scope and acceptance criteria before code (manual: `/yotamake:spec`).
 - `improve-architecture`: review the code's design, read-only (manual: `/yotamake:improve-architecture`).
 - `release-check`: guided deploy with pre-flight and gotchas (manual: `/yotamake:release-check`).
-- `new-migration`: scaffold a timestamped migration file (manual: `/yotamake:new-migration`).
+- `new-migration`: scaffold the next migration file (manual: `/yotamake:new-migration`).
 - `setup`: install or refresh the per-repo files (manual: `/yotamake:setup`).
 - `doctor`: check the harness works in this repo, read-only (manual: `/yotamake:doctor`).
 - `status`: show where efforts, agents and gate steps stand, read-only; start the live page.
@@ -37,7 +37,7 @@ Hooks:
 - `pre-edit-protect.sh`: blocks edits to protected files (.env, keys, certificates), and reads of them.
 - `pre-edit-main-branch.sh`: blocks edits while the repository is on its main branch.
 - `pre-bash-git.sh`: blocks --no-verify, git commit on the main branch, and a commit before the check and review.
-- `post-edit-check.sh`: runs a fast per-file check after each edit.
+- `post-edit-check.sh`: runs a fast per-file check after each edit, except on files git ignores.
 - `post-edit-mark.sh`: logs each edit (code or doc) for the step evaluator.
 - `record-event.sh`: logs review skill calls and user prompts for the step evaluator, and agent starts and stops.
 - `stop-check-ran.sh`: blocks the end of a turn once when scripts/check has not passed since, and keeps an autopilot run going.

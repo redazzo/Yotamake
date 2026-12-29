@@ -203,7 +203,7 @@ session, offer to resume that effort instead of starting a new one.
   done, commit hashes, what is left, anything surprising), check `docs.md` is up to date, then
   tell the user it is a good point to `/clear`. In a committed setup, commit and push those
   updates first. A session that answers its own pull request's review writes them before it
-  asks the user to merge, naming the fix commits too: in a committed setup they go in the
+  asks for the merge, naming the fix commits too: in a committed setup they go in the
   branch's last push, since after the merge the session is on the main branch.
 - A session that stops partway (`simple-session`, "Do the work", its "Stop partway") can be
   split once the user says yes (record it in `decisions.md`; autopilot decides it), but never

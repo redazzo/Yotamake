@@ -44,7 +44,7 @@ flowchart TD
   review --> gate{"Step 7: Commit gate:<br/>checked and reviewed?"}
   gate -->|a step is missing| check
   gate -->|yes| pr["Step 8: Push and<br/>open a pull request"]
-  pr --> merge(["Step 9: You merge"])
+  pr --> merge(["Step 9: You approve the merge"])
 
   log[("The record:<br/>check stamp, event log")]
   edit -.->|recorded| log
@@ -75,7 +75,7 @@ path, if nothing else uses it, and say when the harness is out of date or toki i
 | **6. Review** | `/simplify`, `/code-review` and a design read by a fresh agent. Claude fixes what they find and runs the check again, without a second review | `record-event.sh` logs the two commands, for the commit gate. No gate checks that the design read ran |
 | **7. Commit** | Claude commits. The commit is refused on main, or when the check has not passed since the last edit or a review is missing. A branch of docs only needs no review, nor does a commit whose message says why it was skipped. A version bump, where the project has one, is a commit of its own after this | `pre-bash-git.sh` with the step evaluator, then git's own pre-commit hook, which runs the fast checks |
 | 8. Push | Claude pushes the branch and opens the pull request | An `ask` rule or the push guard, then CI, which runs every check |
-| **9. Merge** | You merge. For a pull request, Claude never does | An `ask` rule on `git merge`; at `Autonomy: pr`, the push guard asks about `gh pr merge` |
+| **9. Merge** | You say yes to this merge, and Claude does it. You can also merge it yourself | An `ask` rule on `git merge`; at `Autonomy: pr`, the push guard asks about `gh pr merge`. At `ask`, only the skill does |
 
 The numbers are this document's own. [`simple-session`](../../plugin/skills/simple-session/SKILL.md) owns the
 steps and numbers them differently from step 7 on.
@@ -84,7 +84,7 @@ steps and numbers them differently from step 7 on.
 What lies between depends on the `Autonomy` line. At `ask`, Claude reports after step 6, and waits for your
 yes to commit and to push. At `pr`, your first approval already covers the commits, the push and the pull
 request. Claude still stops before the push when something is wrong, such as a check it cannot get to pass
-([DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md),
+([DDR-0011](../decisions/ddr/0011-claude-merges-on-the-users-yes.md),
 [autonomy-pr.md](../../plugin/reference/autonomy-pr.md)).
 
 **Guards that hold at every step.** `pre-edit-protect.sh` refuses to read or edit a file on the protected

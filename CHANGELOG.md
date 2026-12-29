@@ -8,6 +8,24 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.55.0 — 2026-12-29
+
+- **Claude merges a pull request when you say yes.** Before, you did the merge on GitHub. Claude asks once
+  the pull request is checked, reviewed and answered, and merges only on your yes to that merge: an
+  approval of the work or the plan never covers it. It never merges past a failing check or a rule on
+  GitHub. You can still merge it yourself, and a project can say on its `Integration` line that Claude
+  never does.
+- **Examples for TypeScript, Python and Java.** The files a new project gets now hold example commands for
+  all three, in `scripts/check` and the CI workflow, and a Java linter for the per-edit checks.
+  `/yotamake:setup` also looks in build files, uses the project's own wrapper or package manager, and
+  keeps slow-starting build tools out of the pre-commit and per-edit checks.
+- **`/yotamake:new-migration` fits more migration tools.** It follows version numbers, such as Flyway's
+  `V7__add_index.sql`, not only dates. For a tool that makes the file itself, such as Alembic or Drizzle,
+  name its command on the new `Create with` line in `CLAUDE.md`, **Migrations**. Older installs get
+  the line from `upgrades.md`.
+- **The per-edit check skips files git ignores,** so build output of any stack is left alone. Every
+  other folder named `build` is now checked; before, they were all skipped.
+
 ## 0.54.1 — 2026-12-29
 
 - **The design document tells one story first.** Its template now starts with the system's main flow, from

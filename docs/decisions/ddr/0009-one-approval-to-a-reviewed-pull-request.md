@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-12-29
-status: current
+status: superseded
 ---
 
 # DDR-0009: At `Autonomy: pr`, one approval reaches a reviewed pull request
 
-- **Status:** Accepted (2026-12-29)
+- **Status:** Superseded by [DDR-0011](./0011-claude-merges-on-the-users-yes.md) (2026-12-29). Was Accepted (2026-12-29).
 - **Date:** 2026-12-29
 - **Supersedes:** [ADR-0018](../adr/0018-one-approval-to-a-pull-request.md), together with
   [ADR-0021](../adr/0021-stop-points-and-push-guard.md) and

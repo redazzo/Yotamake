@@ -41,7 +41,7 @@ Ask <decision IDs> first.
 3. Update the docs that own what changed, and add this session's rows to `docs.md`.
 4. `scripts/check` and the review, then propose commit, version bump (if the project uses
    one) and merge or pull request. With the review loop on, the session ends after the
-   pull request's review is answered and the user has merged it.
+   pull request's review is answered and it is merged, on the user's yes.
    <!-- At `Autonomy: pr`, write instead: "`scripts/check`, the review, commit, pull request." -->
 
 User involvement: <approvals, manual tests; name what autopilot cannot decide alone>.
