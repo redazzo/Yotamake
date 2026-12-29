@@ -14,7 +14,7 @@ ADR-0020. "0021" and the like name the old record.
 | Old record | Words | New records | Words |
 |---|---|---|---|
 | ADR-0015 | 2,171 | ADR-0025, DDR-0026 | 1,789 |
-| ADR-0021 | 2,666 | ADR-0027, DDR-0028 | 1,792 |
+| ADR-0021 | 2,666 | ADR-0027, DDR-0028 | 1,791 |
 | ADR-0022 | 5,643 | ADR-0029, ADR-0030, DDR-0031 | 2,689 |
 
 ## ADR-0015

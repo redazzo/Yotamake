@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.53.1 — 2026-12-29
 
 - **More in the texts Claude reads about paid runs.** `evaluate.md` now says where the evaluator works,
   what it is given and what it may do. `pr-review.md` lists the `git` commands the reviewer gets. Both
