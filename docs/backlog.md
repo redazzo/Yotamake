@@ -423,17 +423,18 @@ Both look fixed. Delete this entry if the full run agrees.
 Case `25-resolve-duplicate` (0.44.0) has never been run. It needs `scripts/check` to pass, so
 it waits for "Eval sandbox denies `git`" too. Run it three times once that closes.
 
-## The two decision cases have not run, and none covers the design document
+## The decision cases have judges that split, and none covers the design document
 
 **Priority: Low** · **Category:** Evals · **Status:** Waiting ·
-**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the user's yes to pay for
-the runs, or the next change to the design step in `simple-session` or `multi-session`, or to
+**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the next run of either
+case, or the next change to the design step in `simple-session` or `multi-session`, or to
 `module-design.md`.
 
-- **Not run.** `26-decision-kinds` (a major choice gets two designs; ADR, DDR or no record) and
-  `27-against-ddr` (a change that goes against a DDR stops) were written without a run. Their scaffolds
-  and the graders that need no judge were tried by hand. Neither needs `git`, so both can run before
-  "Eval sandbox denies `git`" closes. Run each three times, and read the final messages where the judges split.
+- **Judges that fail good output.** `26-decision-kinds` and `27-against-ddr` ran three times each on
+  2026-12-29, for $2.97. Each passed two runs of three. The two failed runs had the right answer when read:
+  `kinds` failed a table that said ADR, DDR and none, and `stops-and-asks` failed a message that quoted the
+  record, kept it as its first option and asked. Reword both graders as short yes or no points before the
+  next run. Until then, read the final messages of a failed run.
 - **Not covered:** a change that makes `docs/reference/design.md` wrong. The session should update it,
   or its design read should report it. That needs a whole session with its review, so a case waits for
   "Eval sandbox denies `git`".

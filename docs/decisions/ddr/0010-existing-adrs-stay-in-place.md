@@ -6,7 +6,7 @@ status: current
 
 # DDR-0010: An existing project keeps its ADRs in place, and its own register decides
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-29)
 - **Date:** 2026-12-29
 - **Work record:** [Decision records and a design document for every project](../../records/2026/2026-12-29-decision-records-in-the-harness.md)
 - **Builds on:** [DDR-0006](./0006-two-kinds-of-decision-record.md) (two kinds of record, in two folders in this

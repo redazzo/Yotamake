@@ -30,8 +30,9 @@ record holds what was built and what was decided on the way.
 
 Tests: two new cases in `scripts/test-install.sh` refresh a project set up with 0.53.1, full and lite, and
 see that no file is added under `docs/`. They were seen to fail with a design document put in the template.
-The eval cases have not run, since they cost money. Their scaffolds were run, and the graders that need no
-model were tried on a good and a bad result. No hook, gate or script decides differently.
+The two eval cases ran three times each, after the
+pull request review. All six sessions did the right thing when read: they compared two designs and named the
+right kind of record, or stopped at the DDR and asked. The judges failed two of the six by mistake. No hook, gate or script decides differently.
 
 An independent evaluator tried the four criteria of this phase before the version bump. It passed three,
 two of them by reading the skills only. It failed the upgrade offer, since a project hears of an upgrade
@@ -57,11 +58,11 @@ rest was assumed on autopilot, and the user has yet to confirm it.
 - **The stop at a DDR is tested with a one-line change that looks right:** it reuses the shared helper and
   breaks no boundary, so only the record says no.
 - **One new decision record, after the pull request review.** The first two choices are in
-  [DDR-0010](../../decisions/ddr/0010-existing-adrs-stay-in-place.md), Proposed: a later change could easily
-  undo them. The rest are details of DDR-0006.
+  [DDR-0010](../../decisions/ddr/0010-existing-adrs-stay-in-place.md), which the user accepted:
+  a later change could easily undo them. The rest are details of DDR-0006.
 
 ## What is left
 
-- [Run the two eval cases, and cover the design document](../../backlog.md#the-two-decision-cases-have-not-run-and-none-covers-the-design-document)
+- [Reword two graders, and cover the design document](../../backlog.md#the-decision-cases-have-judges-that-split-and-none-covers-the-design-document)
 - [Generate the decisions index](../../backlog.md#generate-the-decisions-index-and-check-it-in-installed-repositories)
 - [Separate agents that each make a design](../../backlog.md#a-dedicated-architecture-design-skill)
