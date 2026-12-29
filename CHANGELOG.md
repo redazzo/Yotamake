@@ -8,6 +8,26 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## 0.53.0 — 2026-12-29
+
+- **A graphical status page.** The live page of `/yotamake:status` now starts with one headline:
+  something waits on you, Claude is working, or all is quiet. Each effort is a route of sessions with a
+  progress bar. Click a session for its tasks, branch, decisions and what happened in it. The page also shows
+  the steps left before a commit and a timeline of agents. Old runs are in a fold at the bottom.
+- **A clearer status in the terminal.** The text has the same order as the page, with a symbol and
+  words for each state, a progress bar, the details of the current session, and what Claude assumed
+  and what that costs if it is wrong. Finished agents take one line. It has colours on a terminal; set
+  `NO_COLOR` to turn them off.
+- **More in `--json`.** It now has each effort's title, goal and criteria, each session's branch, estimate,
+  tasks and log entries, and each worktree's commits, changed files and gate steps.
+
+## 0.52.1 — 2026-12-27
+
+- **Plainer choices when you approve a multi-session plan.** The planning session now ends with
+  three answers and what each one does: "approve" starts the first session at once, "approve, clear
+  first" records your approval and waits until you have cleared the context, and "approve, step
+  through" runs the sessions one at a time.
+
 ## 0.52.0 — 2026-12-25
 
 - **A duplicate check with toki, if you have it.** When [toki](https://github.com/redazzo/toki) is

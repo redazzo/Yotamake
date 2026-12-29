@@ -16,8 +16,12 @@ Run this from any folder of the repository:
 node "<this skill's directory>/../../status/cli.mjs"
 ```
 
-- Pass on what it prints. Put what is under "Waiting on you" first, then answer what the user
-  asked, then give the rest. You may shorten "Recent activity"; leave out no `problem:` line.
+- Pass on what it prints, in its order: the headline, what waits on the user, the efforts, the way
+  to a commit, agents, Claude sessions, worktrees, recent activity. When the user asked something,
+  answer it right after what waits.
+- Keep the symbols, progress bars and line breaks: put an effort's sessions in a code block. You may
+  shorten decisions, tasks, "Worktrees" and "Recent activity"; leave out no `problem:` or `note:`
+  line, and nothing that waits.
 - Say only what it shows. It has an agent's type, state and times, not its task or how far it
   has got, so do not guess those. Keep "not confirmed" and "lost" as printed.
 - If it exits with an error, show the message and stop.

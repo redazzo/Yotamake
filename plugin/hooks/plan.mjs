@@ -15,9 +15,12 @@ const STATUS = /^(todo|in progress|waiting for review|parked|done|skipped)\b[\s:
 // one. Text after it, or after the status inside it, is the note. The first `parked: …` wins
 // over both: its reason, which may hold backticks of its own, runs to the end of the line.
 // `needs` has the names in the section's Needs: lines, whether or not the plan has them.
+// `branch` and `estimate` are the text of those lines, or null, and `tasks` the section's
+// numbered items, each on one line. Only the status view uses these three.
 export function parsePlan(text) {
   const sessions = [];
   let current = null;
+  let inTask = false;
   let fenced = false;
   let inComment = false;
   // Drops the comments from a line; one left open goes on in the next line.
@@ -41,11 +44,31 @@ export function parsePlan(text) {
     if (isSession) inComment = false;
     let line = strip(raw);
     if (isSession && inComment) { line = raw; inComment = false; }
-    if (isSession) sessions.push(current = parseHeading(line));
-    else if (/^##?\s/.test(line)) current = null;
-    else if (current) current.needs.push(...parseNeeds(line));
+    if (isSession) {
+      sessions.push(current = { ...parseHeading(line), branch: null, estimate: null, tasks: [] });
+      inTask = false;
+    } else if (/^##?\s/.test(line)) current = null;
+    else if (current) {
+      current.needs.push(...parseNeeds(line));
+      inTask = parseDetail(current, line, inTask);
+    }
   }
   return sessions;
+}
+
+// parseDetail(s, line, inTask): adds what the line says to the session's branch, estimate or
+// tasks, and returns whether an indented line after it goes on with a task.
+function parseDetail(s, line, inTask) {
+  if (!line.trim()) return inTask;
+  const [, key, value] = line.match(/^(?:[*-] )?\**(Branch|Estimate):(.*)$/) ?? [];
+  const text = value?.replace(/\*\*|`/g, '').trim();
+  // A template's <placeholder> says nothing yet.
+  if (text && !/<[a-z][^<>]*>/i.test(text)) s[key.toLowerCase()] ??= text;
+  const task = line.match(/^\d+[.)]\s+(.*)$/)?.[1];
+  if (task) s.tasks.push(task.trim());
+  else if (inTask && /^\s/.test(line)) s.tasks.push(`${s.tasks.pop()} ${line.trim()}`);
+  else return false;
+  return true;
 }
 
 function parseHeading(line) {
@@ -90,11 +113,11 @@ export function readySessions(sessions) {
   return sessions.filter((s) => ['todo', 'in progress'].includes(s.status) && !elsewhere(s) && !unmet(s, sessions).length);
 }
 
-// blockedSessions(sessions): those neither over nor ready, as { id, why }. The session-start
+// blockedSessions(sessions): those neither over nor ready, as { id, why, needs }: `needs` has the names it waits for. The session-start
 // script says why in the same words.
 export function blockedSessions(sessions) {
   const ready = readySessions(sessions);
-  return sessions.filter((s) => !isOver(s) && !ready.includes(s)).map((s) => ({ id: s.id, why: whyNot(s, sessions) }));
+  return sessions.filter((s) => !isOver(s) && !ready.includes(s)).map((s) => ({ id: s.id, why: whyNot(s, sessions), needs: unmet(s, sessions) }));
 }
 
 function whyNot(s, sessions) {

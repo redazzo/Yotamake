@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-27
+updated: 2026-12-29
 owns: [open-work-register]
 ---
 
@@ -371,14 +371,16 @@ which has run only on Linux: `scripts/test-status.sh` compares it with the parse
 
 ## No check runs the status page's script
 
-**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
-**Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status page
+**Priority: Medium** · **Category:** Tooling · **Status:** Ready ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-22 · **Trigger to act:** the status page
 shows something wrong while the `status` check passes, or the next change to the script in
 `plugin/status/page.html`.
 
 `scripts/test-status.sh` checks that the script parses and has no `innerHTML`, and tests the data
 it asks for. It does not run the script, so a fault in drawing or updating the page shows only to a
-person. It was driven by hand in headless Chromium, and looked at in Firefox and Chrome. The
+person. The script was rebuilt on 2026-12-29, so the trigger has fired. That version was driven by hand in
+headless Chromium only ([record](./records/2026/2026-12-29-status-view-redesign.md)): keyboard, click, and a
+chosen session that stays open after a refresh are the cases to cover first. The
 Constraints allow only bash, git and Node, so a check could run the script in Node on a small fake
 DOM, or use Chromium where it is installed and skip with a note where it is not.
 
@@ -663,16 +665,19 @@ paths.
   second could ask for "git status" and check that the skill does not fire. The first needs
   `git` (see "Eval sandbox denies `git`"). In four live runs (2026-12-22) the skill fired where the
   session-start hook had named the effort; without that hook, Haiku ran `git status` instead.
+  On 2026-12-29 the skill changed how Claude passes the output on (its order, the symbols, what may be
+  shortened), so the first case should check that too.
 - `setup`'s install step has no eval case (the eval sandbox keeps `.claude/` read-only).
   `scripts/test-install.sh` covers `install.sh` itself.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
   count a subagent's Bash call, but not whether a subagent can call `/simplify` or
   `/code-review`. Test it before moving those two out of the main context.
-- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default
-  and starts nothing. No case answers the approval and checks that autopilot starts, or that
-  "approve, step through" records `Autopilot: off`. A recorded history, as in case 15, could
-  test both, once the eval sandbox allows `git` (see "Eval sandbox denies `git`"). Nor does a
-  case cover parking a session, the checkpoints, or the squash and review at the end (ADR-0021).
+- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default and
+  starts nothing. No case answers the approval and checks that autopilot starts, that "approve,
+  clear first" stops the run before S1, or that "approve, step through" records `Autopilot: off`.
+  A recorded history, as in case 15, could test all three, once the eval sandbox allows `git` (see
+  "Eval sandbox denies `git`"). Nor does a case cover parking a session, the checkpoints, or the
+  squash and review at the end (ADR-0021).
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
