@@ -15,7 +15,9 @@ how a release closes it.
   behave as before.
 - **New names for decisions in comments and one message.** Yotamake now keeps two kinds of decision
   record: an ADR for its structure, and a DDR (design decision record) for a choice within it. It split
-  three long ones. The commit gate's refusal names DDR-0026 instead of ADR-0015. It refuses the same commits.
+  three long ones. Each kind now has its own numbers, so **every decision was renumbered on 2026-12-29**,
+  here in older entries too; `docs/decisions/README.md` has a table of old and new numbers. The commit
+  gate's refusal names DDR-0007, where 0.53.0 said "0015". It refuses the same commits.
 
 ## 0.53.0 — 2026-12-29
 
@@ -182,7 +184,7 @@ its spend cap, and what its reviewer may run.
 
 - New skill `status`: ask "how is the effort going?" or type `/yotamake:status` to see what
   waits on you, each effort's sessions, the agents that ran, and the steps missing before a
-  commit in each worktree. It only reads (ADR-0017).
+  commit in each worktree. It only reads (ADR-0015).
 - Ask it for the live page to see the same in your browser, kept up to date. The page is served
   on your machine only. It stops when you ask, by itself after 30 minutes with no page in
   view, or when the Claude Code session that started it ends.
@@ -190,7 +192,7 @@ its spend cap, and what its reviewer may run.
   while autopilot is busy. Autopilot says how to follow the run when it starts.
 - To show agent runs, the plugin now logs each start and stop of an agent to `yotamake-runs` in
   the repository's git directory: ids, agent type, worktree and time, and no conversation text.
-  No gate reads it (ADR-0016). Agents that ran before this release are not in it.
+  No gate reads it (DDR-0002). Agents that ran before this release are not in it.
 - At session start, the next session of an effort is named correctly when an earlier status has
   text after it, such as `` `done` (split) ``, or is `skipped`. Re-run `/yotamake:setup` in a
   repository to get this fix.
@@ -215,8 +217,8 @@ its spend cap, and what its reviewer may run.
   pull request. It needs `gh` and `claude`, costs money per run, and exits non-zero when a
   run fails, posts nothing, or used another model than the pin.
 - Fix commits that answer the pull request review carry `Review-skipped: pr-review`. The
-  commit gate's refusal names it beside `trivial` and `release bump` (ADR-0015, which
-  supersedes ADR-0010).
+  commit gate's refusal names it beside `trivial` and `release bump` (ADR-0014, which
+  supersedes ADR-0009).
 - Autopilot's closing question names the pull request path too. With the review loop on,
   it answers the effort's pull request review after the pull request opens.
 
@@ -225,7 +227,7 @@ its spend cap, and what its reviewer may run.
 - `git commit` no longer prompts: it moves from `ask` to `allow` in `.claude/settings.json`.
   The skills still ask before committing, and the commit gate still refuses a commit until
   `scripts/check` and the review have run. A refresh removes the old `ask` rule; merge, push,
-  rebase, `reset --hard` and tag still prompt (ADR-0013).
+  rebase, `reset --hard` and tag still prompt (ADR-0012).
 
 ## 0.41.0 — 2026-11-20
 
@@ -251,7 +253,7 @@ its spend cap, and what its reviewer may run.
 
 - `multi-session` autopilot makes one commit per effort, not one per session, and reviews
   the whole effort once at the end. A committed setup still reviews and commits each
-  session (ADR-0012, which supersedes ADR-0007 and ADR-0009).
+  session (ADR-0011, which supersedes ADR-0006 and ADR-0008).
 
 ## 0.39.1 — 2026-11-20
 
@@ -293,7 +295,7 @@ its spend cap, and what its reviewer may run.
   passed since the last edit and both `/simplify` and `/code-review` have run on the change.
   A docs-only branch, or a commit message with a `Review-skipped: <reason>` trailer line
   (used for a trivial branch and for the release bump), needs the check but no review
-  (ADR-0010). `simple-session` now proposes that line for a trivial branch.
+  (ADR-0009). `simple-session` now proposes that line for a trivial branch.
 - A new hook, `record-event.sh`, logs review skill calls (called or typed) and user prompts
   for the gate.
 - The `Stop` hook no longer blocks the main conversation over edits a subagent made; the
@@ -309,7 +311,7 @@ its spend cap, and what its reviewer may run.
 
 - `multi-session`: autopilot is the default. Approving S0's spec and plan starts it, unless
   you say "approve, step through". S0's last message lists the open decisions with the
-  recommendation autopilot will take for each (ADR-0009).
+  recommendation autopilot will take for each (ADR-0008).
 
 ## 0.35.0 — 2026-11-17
 
@@ -325,7 +327,7 @@ its spend cap, and what its reviewer may run.
   and merge or pull-request step read their detail from `plugin/reference/` when they apply.
   `scripts/check` fails when a `SKILL.md` passes 250 lines.
 - Hooks and `scripts/check` read the main branch and doc paths from a new project-owned
-  `.claude/yotamake/project.conf` (ADR-0008), falling back to `CLAUDE.md`; the edit-marking
+  `.claude/yotamake/project.conf` (ADR-0007), falling back to `CLAUDE.md`; the edit-marking
   hook follows a project's own doc paths. `setup` fills the file and `doctor` checks it
   against `CLAUDE.md`. Older installs get it from `upgrades.md`.
 

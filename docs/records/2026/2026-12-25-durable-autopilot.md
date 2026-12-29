@@ -8,7 +8,7 @@ status: current
 
 **Date:** 2026-12-25 · **Status:** built on `feat/durable-autopilot`, not yet reviewed or merged
 when this was written · **Design:**
-[ADR-0021](../../decisions/0021-autopilot-runs-to-the-end.md), Proposed.
+[ADR-0017](../../decisions/adr/0017-autopilot-runs-to-the-end.md), Proposed.
 
 The user wants to be involved in a build as little as possible. A comparison with other
 frameworks, and a read of this project's saved sessions, showed where the harness asked too
@@ -27,7 +27,7 @@ method. This record holds what was built, in what order, and what was decided on
 | Session | What |
 |---|---|
 | S0 | Analysis (F1–F24), spec (A1–A14, of which A1–A6 are this phase) and plan |
-| S1 | Probes of the `Stop` hook, and ADR-0021 |
+| S1 | Probes of the `Stop` hook, and ADR-0017 |
 | S2 | `plugin/hooks/plan.mjs`, the parser with the ready rule; parked and waiting sessions in the status view and at session start |
 | S3 | The commit gate's window rule, and the `Review-skipped: checkpoint` trailer |
 | S4 | The run file, its command `autopilot.mjs`, and the run rule in the `Stop` hook |
@@ -37,7 +37,7 @@ method. This record holds what was built, in what order, and what was decided on
 
 - **A `Stop` hook can keep a run going** (S1, Claude Code 2.1.358). Eleven blocks in a row worked
   with a tool call in most turns. Without one, Claude Code ends the turn at the ninth. The probes
-  cost about $0.02; ADR-0021, "What the probes showed", has them all.
+  cost about $0.02; ADR-0017, "What the probes showed", has them all.
 - **Claude doubts a hook that repeats itself.** After a few identical messages it refused and
   read the hook's source. So the message names the effort and the session, and says how to stop
   the run.
@@ -62,12 +62,12 @@ them.
 - **The gate and the window rule read a checkpoint's line with one function (D19).** If they
   differed, a commit could pass as a checkpoint, and the squash would need no review.
 - **The `Stop` hook looks only in the conversation's own worktree (D20).**
-- **Autopilot splits a session on size without asking (S5).** ADR-0021 lets only four things stop a
+- **Autopilot splits a session on size without asking (S5).** ADR-0017 lets only four things stop a
   run, and size is not one of them.
 
 ## Changes from the plan
 
-- S1's ADR needed no change to ADR-0015 or ADR-0017: its **Amends** line covers them.
+- S1's ADR needed no change to ADR-0014 or ADR-0015: its **Amends** line covers them.
 - The review of the whole phase found gaps in how a run ends and resumes. A run can now be marked
   `landed` (D23), `show` names the next session, and the status view says when a run is stopped.
 - S4 was larger than planned: about 500 lines in 14 files, against 360 in 8.
@@ -90,7 +90,7 @@ had none of these hooks. Nor macOS's own `awk`, or an eval case.
 
 ## What is left
 
-- The user's yes to ADR-0021. Until then ADR-0012 is in force.
+- The user's yes to ADR-0017. Until then ADR-0011 is in force.
 - A live run — [backlog entry](../../backlog.md#a-live-autopilot-run-with-the-run-rule)
 - Commands that prompt outside auto mode —
   [backlog entry](../../backlog.md#autopilot-commands-that-prompt)

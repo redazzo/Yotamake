@@ -7,8 +7,8 @@ status: current
 # Pull request review loop
 
 **Date:** 2026-12-19 to 2026-12-22 · **Status:** done: pull request #4 merged and released
-as 0.43.0 · **Design:** [ADR-0014](../../decisions/0014-pr-review-loop.md) and
-[ADR-0015](../../decisions/0015-commit-gate-and-pr-review-fixes.md).
+as 0.43.0 · **Design:** [ADR-0013](../../decisions/adr/0013-pr-review-loop.md) and
+[ADR-0014](../../decisions/adr/0014-commit-gate-and-pr-review-fixes.md).
 
 A project that works through pull requests got no review from the harness once the pull
 request was open: the session pushed, opened it and stopped. The user asked for each new
@@ -27,10 +27,10 @@ in what order, and what was decided on the way.
 | Step | Branch | Commit | What |
 |---|---|---|---|
 | S0 | `claude/eloquent-hopper-0ifgug` | `0bb5d5a` | Analysis (F1–F24), spec (A1–A10) and plan. Three ways to start a review compared: a `claude-code-action` workflow, a scheduled task with a GitHub trigger, Claude Ship's Code Review. Only the workflow keeps the model and effort in the repository |
-| S1 | same | `78a898b` | ADR-0014 (the loop) and ADR-0015, which supersedes ADR-0010 and restates the commit gate with the `pr-review` exception |
+| S1 | same | `78a898b` | ADR-0013 (the loop) and ADR-0014, which supersedes ADR-0009 and restates the commit gate with the `pr-review` exception |
 | S2 | same | `144c646` | `plugin/template/.github/workflows/review.yml` (project-owned, copied like `check.yml`); the installer's next step; a `test-install.sh` case; the 0.43.0 `upgrades.md` entry; `setup` and `doctor` name the file; this repository skips it |
 | S3 | same | `dd41d61`, `2563fd3` | The spike steps (`spike.md`), and S3a: actionlint and a stubbed run of the workflow's gate step. The live run split off as S3b |
-| S4 | same | `9fe480f` | `plugin/reference/pr-review.md`; `integrate.md` and `simple-session` point to it; the `Pull request review:` line in the template, the eval fixture and this repository's `CLAUDE.md` (`none`); the gate's refusal names `pr-review`; hook comments cite ADR-0015 |
+| S4 | same | `9fe480f` | `plugin/reference/pr-review.md`; `integrate.md` and `simple-session` point to it; the `Pull request review:` line in the template, the eval fixture and this repository's `CLAUDE.md` (`none`); the gate's refusal names `pr-review`; hook comments cite ADR-0014 |
 | S5 | same | `766c3d5` | `autopilot.md`, `multi-session`, its `plan.md` and `report.md` templates, and `parallel-sessions.md` follow the loop |
 | S6 | same | — | Close-out: README Install and autopilot lines, `CLAUDE.md` Style, glossary, rules table, site pages, changelog, backlog, this record |
 
@@ -46,7 +46,7 @@ stub `gh` in 12 cases (no secret, wrong phrase, fork, draft, closed, a second
 Under autopilot, D2 to D7 took the recommended answer (`assumed`). The user answered D1 and
 D8; D9 was taken by Claude under the user's "keep going".
 
-- **Supersede ADR-0010 rather than amend it again (D8).** The `pr-review` trailer is an
+- **Supersede ADR-0009 rather than amend it again (D8).** The `pr-review` trailer is an
   exception to its review rule, and it already had three amendments.
 - **`/final-review` as the trigger phrase (D2).** `@claude review` also starts Claude Ship's
   Code Review where that is on.
@@ -62,7 +62,7 @@ D8; D9 was taken by Claude under the user's "keep going".
   (S2 review).
 - **The installer points to the file's header** instead of naming the secret and the App, so
   the plugin names no vendor (S2 review).
-- **Ask before deleting the branch after the merge (ADR-0014, item 5).** `git branch -d`
+- **Ask before deleting the branch after the merge (ADR-0013, item 5).** `git branch -d`
   runs without a prompt, so the skill asks first.
 - **Split the spike (D9).** This session could not create the scratch repository (HTTP 403)
   and has no API key, so S3a did the local checks and S3b, the live run, is the user's.
@@ -71,8 +71,8 @@ D8; D9 was taken by Claude under the user's "keep going".
 
 ## Changes from the plan
 
-- **Spec A10 and ADR-0014 disagree; the ADR wins.** A10 has the session delete the local
-  branch after the merge without asking. ADR-0014 item 5, and `pr-review.md`, ask first,
+- **Spec A10 and ADR-0013 disagree; the ADR wins.** A10 has the session delete the local
+  branch after the merge without asking. ADR-0013 item 5, and `pr-review.md`, ask first,
   then run `git branch -d` and never force it. The code follows the ADR.
 - **Spec A1** asks for a next step that names the secret. The installer's next step points
   to the header of `review.yml`, which names both secrets and the Claude GitHub App. The
@@ -95,7 +95,7 @@ D8; D9 was taken by Claude under the user's "keep going".
 | A5 | The job's `if:` and the gate step, in S3a's stub run; the live check waits for S3b |
 | A6, A7, A9 | `pr-review.md` and `integrate.md` say it. The walk on a live pull request waits for S3b |
 | A8 | `scripts/test-hooks.sh` |
-| A10 | `pr-review.md` says it, asking first as ADR-0014 item 5 requires. The walk waits for S3b |
+| A10 | `pr-review.md` says it, asking first as ADR-0013 item 5 requires. The walk waits for S3b |
 
 ## After the pull request review
 
@@ -113,7 +113,7 @@ The review of pull request #4 (2026-12-21) changed, with the user's answers:
   longer reads comments itself.
 - **`--permission-mode default`**, so a tool the list does not allow is denied, and
   `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, so commands the reviewer runs do not see the key.
-- **ADR-0014's security wording** now says what the workflow does, not more: the checkout,
+- **ADR-0013's security wording** now says what the workflow does, not more: the checkout,
   not the workflow file, never comes from the pull request, and the App token's rights are
   for the spike to check.
 - **Multi-session:** a local session records its open pull request in `plan.md`, so
@@ -136,7 +136,7 @@ the workflow for a script (its spec sat in `.sessions/` until the live run below
   threads and replies.
 - **The pin moved to the project's `CLAUDE.md` line** (`Pull request review:` names a
   model and an effort, or `none`), copied into `project.conf` as `pr-review-model` and
-  `pr-review-effort` (ADR-0008).
+  `pr-review-effort` (ADR-0007).
 - **It fails loudly:** non-zero when a run fails, returns no text, or used another model
   than the pin, read from the run's `modelUsage`.
 - **The author session runs it** after opening the pull request and waits for it, so no
@@ -148,7 +148,7 @@ comments, the planted bug among them, through `gh api` ($0.53); `--output-format
 names every model that ran, subagents included, in `modelUsage`; the summary prompt
 returned postable Markdown ($0.28); and the tools each run needs.
 
-Removed in one commit (`5932b05`), built in the next: ADR-0014 rewritten in place (it was
+Removed in one commit (`5932b05`), built in the next: ADR-0013 rewritten in place (it was
 not merged yet), `pr-review.md` runs the script, and `scripts/test-install.sh` checks the
 script with stub `gh` and `claude`: off with `none`, the pin passed to both runs, a
 failure for another model, no text or a failed run, and the cap of a first and one final

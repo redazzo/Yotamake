@@ -29,7 +29,7 @@ else
 fi
 
 # A linked worktree has no .scratchpad/ of its own (it is git-ignored): parallel sessions
-# share the main worktree's (DDR-0005), so list its efforts too, by full path. The main
+# share the main worktree's (DDR-0001), so list its efforts too, by full path. The main
 # worktree is the first one git lists.
 plans=("$root"/.scratchpad/*/plan.md "$root"/.sessions/*/plan.md)
 main_tree=$(git -C "$root" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
@@ -39,7 +39,7 @@ if [[ -n "$main_tree" && "$main_tree" != "$root" ]]; then
 fi
 
 # whats_next <plan.md>: the first session that is ready, or what each one left waits for. This
-# is the ready rule of the plugin's hooks/plan.mjs (DDR-0028), again in awk because this script
+# is the ready rule of the plugin's hooks/plan.mjs (DDR-0008), again in awk because this script
 # must work without the plugin. The plugin's scripts/test-status.sh compares the two answers.
 whats_next() {
     awk '

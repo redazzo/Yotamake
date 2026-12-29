@@ -6,7 +6,7 @@ turned off partway.
 Autopilot runs every session after S0 without the user, one at a time, on one mother branch.
 A session that needs the user is parked, and the run goes on with the others. When no session
 is ready, it writes one report and asks one question: commit and merge, or push and open a
-pull request. ADR-0027 and DDR-0028 have the reasons.
+pull request. ADR-0020 and DDR-0008 have the reasons.
 
 This file is written for `Autonomy: ask`. When the `Autonomy` line in CLAUDE.md, **Branching and
 releases**, says `pr`, also read `autonomy-pr.md`, beside this file, before you start, resume or

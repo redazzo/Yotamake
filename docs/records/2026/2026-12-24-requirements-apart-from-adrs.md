@@ -7,7 +7,7 @@ status: historical
 # Requirements apart from the ADRs
 
 **Date:** 2026-12-24 · **Status:** done on `feat/requirements-doc`; released as 0.48.0 on merge ·
-**Design:** [ADR-0019](../../decisions/0019-requirements-apart-from-decisions.md).
+**Design:** [DDR-0004](../../decisions/ddr/0004-requirements-apart-from-decisions.md).
 
 Lasting requirements had no home. A spec is deleted after the work, so they ended up as numbered
 decisions in ADRs, and a reader could not tell what must stay true from what was chosen and may
@@ -22,10 +22,10 @@ ships. This record holds what was built, in what order, and what was decided on 
 
 | Step | Branch | Commit | What |
 |---|---|---|---|
-| S1 | `docs/requirements-and-adrs` | `e591538`, merge `9338c1d` | `requirements.md`, ADR-0019 (Proposed), the glossary term, and the rule that code which breaks a requirement is wrong |
+| S1 | `docs/requirements-and-adrs` | `e591538`, merge `9338c1d` | `requirements.md`, DDR-0004 (Proposed), the glossary term, and the rule that code which breaks a requirement is wrong |
 | S2 | the same | the same | 11 ADRs in force cite requirement IDs and no longer restate them |
-| Trial | `feat/optional-final-review` | merge `fb2ffef` (0.47.0) | A real change written against the requirements: [ADR-0020](../../decisions/0020-optional-final-pr-review.md) makes the final pull request review the user's choice, and supersedes ADR-0014 |
-| Acceptance | `docs/accept-adr-0019` | `8919282`, merge `865ed6f` | The user accepted ADR-0019 |
+| Trial | `feat/optional-final-review` | merge `fb2ffef` (0.47.0) | A real change written against the requirements: [ADR-0016](../../decisions/adr/0016-optional-final-pr-review.md) makes the final pull request review the user's choice, and supersedes ADR-0013 |
+| Acceptance | `docs/accept-ddr-0004` | `8919282`, merge `865ed6f` | The user accepted DDR-0004 |
 | S3 | `feat/requirements-doc` | this release | The method in `write-doc` (with a template for the doc), `spec`, `multi-session` and `simple-session`; the template's docs and `CLAUDE.md`; an `upgrades.md` entry |
 | Close-out | the same | the same | This record, the backlog entries, a check of every criterion |
 
@@ -59,7 +59,7 @@ Those marked "assumed" took the recommended answer under autopilot.
 - S3 changed 21 files, not the 14 estimated.
 - The spec let a lite install list requirements in `CLAUDE.md` or `README.md`. The review cut it to
   `CLAUDE.md`: a README often has a "Requirements" heading that lists what to install.
-  ADR-0019 is amended to allow that list (user).
+  DDR-0004 is amended to allow that list (user).
 - The review also made `improve-architecture` drop a candidate that would break a requirement.
 
 ## What is left

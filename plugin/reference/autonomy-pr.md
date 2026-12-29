@@ -2,7 +2,7 @@
 
 Read this when the `Autonomy` line in CLAUDE.md, **Branching and releases**, says `pr`. The skills
 are written for `ask`, where the user says yes before each commit and push. This file holds all
-that changes at `pr`; everything it does not name stays the same. DDR-0031 has the reasons.
+that changes at `pr`; everything it does not name stays the same. DDR-0009 has the reasons.
 
 In short: the user's one approval carries the work to a pull request that is checked, reviewed and
 answered. Then you ask for one thing, the merge.

@@ -8,7 +8,7 @@
 # git-ignored files (a multi-session .scratchpad/ folder, made on main) and a
 # repository with no commits yet. A repository that works on main on purpose
 # opts out with an empty file at .claude/yotamake/allow-edits-on-main. A small change without
-# the harness (the without-harness skill, DDR-0023) is let through until the user's next prompt.
+# the harness (the without-harness skill, DDR-0005) is let through until the user's next prompt.
 # Exit 2 blocks the call and sends stderr back to Claude.
 
 here=${BASH_SOURCE[0]%/*}

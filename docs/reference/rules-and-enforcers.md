@@ -30,7 +30,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 ## How to use this table
 
-- **A new or changed rule**, or a step in `plugin/hooks/steps.json` (ADR-0025), updates its
+- **A new or changed rule**, or a step in `plugin/hooks/steps.json` (ADR-0019), updates its
   row in the same branch, naming its enforcer or "Nothing".
 - **A mistake corrected twice:** find its row. If it says "Nothing" or "Review", add an
   enforcer higher up the list: a hook, then a check, then a clearer line of text. Then change
@@ -40,7 +40,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 
 | Rule | Enforcer |
 |---|---|
-| Every change to code, tests or docs runs as a session, except a small one without the harness (DDR-0023) | Nothing, and nothing checks that such a change is small. `session-context.sh` restates it at session start. The rows below cover its checks and review |
+| Every change to code, tests or docs runs as a session, except a small one without the harness (DDR-0005) | Nothing, and nothing checks that such a change is small. `session-context.sh` restates it at session start. The rows below cover its checks and review |
 | No edits while the main branch is checked out | Hook: `pre-edit-main-branch.sh`, except for a small change without the harness, until the user's next prompt |
 | No commits on the main branch | Hook: `pre-bash-git.sh`, except for a small change without the harness |
 | `main` changes only by a pull request, and is never force-pushed | GitHub: the "Protect main" ruleset of this repository, with no exceptions and no approvals needed. At `Autonomy: pr`, Hook: `push-guard.sh` asks first |
@@ -54,18 +54,18 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Rule | Enforcer |
 |---|---|
 | Run `scripts/check` after the last code edit, before the turn ends | Hook: `stop-check-ran.sh`, for this session's own edits. The commit gate catches the rest |
-| An autopilot run goes on while a session is ready (ADR-0027) | Hook: `stop-check-ran.sh`, for the conversation that owns the run, at most three times in a row with `plan.md` unchanged |
+| An autopilot run goes on while a session is ready (ADR-0020) | Hook: `stop-check-ran.sh`, for the conversation that owns the run, at most three times in a row with `plan.md` unchanged |
 | A session gets two attempts under autopilot | `autopilot.mjs attempt` refuses a third. Nothing makes Claude count one |
-| Under autopilot, a session that needs the user is parked, and only four things stop the run (DDR-0028) | Nothing. `autopilot.md` lists both |
-| The evaluator, when it is on, runs before the review; work it has not passed is not pushed without the user's yes (DDR-0031) | `evaluate.sh` refuses a fourth round for a spec on one branch. Nothing for the rest: `evaluate.md` and `autonomy-pr.md` say it |
+| Under autopilot, a session that needs the user is parked, and only four things stop the run (DDR-0008) | Nothing. `autopilot.md` lists both |
+| The evaluator, when it is on, runs before the review; work it has not passed is not pushed without the user's yes (DDR-0009) | `evaluate.sh` refuses a fourth round for a spec on one branch. Nothing for the rest: `evaluate.md` and `autonomy-pr.md` say it |
 | At `Autonomy: pr`, one repeat of a failed pull request review, and the final review skipped only by the criteria | `pr-review.sh` refuses a second first or final review, and a fourth start for one pull request without `--again`. Nothing for the rest: that `--again` follows the user's yes, or how the final review is decided |
 | A checkpoint is never pushed or merged | Permission, for the push and the merge; it does not see that a commit is a checkpoint. At `Autonomy: pr`, Hook: `push-guard.sh` asks about a push that would send one |
 | `scripts/check` passes before a commit | Hook: `pre-bash-git.sh` (the commit gate). The git pre-commit hook also runs `scripts/check --staged` |
 | Both review skills run before a commit | Hook: `pre-bash-git.sh` (the commit gate), except on a docs-only branch or with a `Review-skipped:` trailer. Squashed autopilot checkpoints still need them |
 | Never skip the git hook with `--no-verify` | Hook: `pre-bash-git.sh` |
-| Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission. At `Autonomy: pr`, for a push, Hook: `push-guard.sh` asks about any but a plain one of an approved branch, and about `gh pr merge` (ADR-0029) |
+| Stop and ask before merge, push, rebase, `reset --hard` and tag | Permission. At `Autonomy: pr`, for a push, Hook: `push-guard.sh` asks about any but a plain one of an approved branch, and about `gh pr merge` (ADR-0021) |
 | At `Autonomy: pr`, an approval is recorded only after the user's yes | Nothing. `push-guard.sh approve` refuses only the main branch, a branch that does not exist, and a project at `ask` |
-| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints, and at `Autonomy: pr` one approval is the yes for the work's commits | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0029) |
+| Stop and ask before commit; approving an autopilot plan is the yes for its checkpoints, and at `Autonomy: pr` one approval is the yes for the work's commits | Nothing for the question itself. Hook: `pre-bash-git.sh` (the commit gate) refuses a commit before the check and the review; `git commit` is allowed without a prompt (ADR-0021) |
 | The installer removes nothing from `.claude/settings.json` but the retired `git commit` `ask` rule and, at `Autonomy: pr` with the push guard in place, the `git push` one | Check (`install`) |
 | A hook, installer or status view change adds a case to `scripts/test-hooks.sh`, `scripts/test-install.sh` or `scripts/test-status.sh` | Nothing. `scripts/check` runs the tests but does not see a missing case |
 | Ask before running the eval cases | Nothing. `scripts/check` notes which cases cover the change |
@@ -96,10 +96,10 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | The plugin stays generic: nothing specific to one stack or project, but for toki, an optional tool | Review (the design read) |
 | Skills read project facts only from named `CLAUDE.md` sections | Check (`sections`) for the names. Review for the rest |
 | Hooks let the edit through (exit 0) when they cannot decide; the push guard asks | Review, and the cases in `scripts/test-hooks.sh` |
-| The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0017) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`, inline style or handler, or outside address. Review (the design read) that no hook starts it |
+| The local viewer only reads, listens only on 127.0.0.1, and is never started by a hook (ADR-0015) | Check (`status`) that neither view writes, that no other address of the machine answers, that a request needs the token and GET, and that the page has no `innerHTML`, inline style or handler, or outside address. Review (the design read) that no hook starts it |
 | Only `bash`, `git` and Node 18+; no npm dependencies. The paid review scripts and toki are extras nothing requires | Nothing. Check (`syntax`) only sees that files parse |
-| Every paid run a harness script starts has a spend cap, and one that hits it fails (ADR-0030) | Check (`install`), for `pr-review.sh` and `evaluate.sh`. Review that a new script starts its runs through `model-run.sh` |
-| The evaluator changes nothing in the user's tree, branch, stash or gate log, and only a complete verdict counts (ADR-0030) | Check (`install`), with a stand-in for `claude`. Nothing stops a real run from changing files outside its clone but its instructions and auto mode |
+| Every paid run a harness script starts has a spend cap, and one that hits it fails (ADR-0022) | Check (`install`), for `pr-review.sh` and `evaluate.sh`. Review that a new script starts its runs through `model-run.sh` |
+| The evaluator changes nothing in the user's tree, branch, stash or gate log, and only a complete verdict counts (ADR-0022) | Check (`install`), with a stand-in for `claude`. Nothing stops a real run from changing files outside its clone but its instructions and auto mode |
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |
 | Look in Shared code before writing new code | Review (`/simplify` and the design read) |
 | A change that crosses a Boundary or goes against an accepted decision stops and asks | Review (the design read), after the change is made |
@@ -115,7 +115,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Decision records are never edited, only superseded or amended | Nothing |
 | The user says yes before an ADR is written; a DDR may be Proposed on the branch, and the report asks | Nothing |
 | Knowledge held in two places is changed on both sides ([changing-the-harness.md](../guides/changing-the-harness.md#knowledge-held-in-two-places)) | Tests for some pairs, by the table in [design.md](./design.md#knowledge-held-in-two-places-on-purpose); nothing for the rest |
-| A decision record is an ADR or a DDR, by the test in `docs/decisions/README.md` | Nothing for the choice. Check (`decision index`) that its number, heading and index row agree, and (`decision citations`) that live files cite it by its kind; the cases are in `scripts/test-consistency.sh` |
+| A decision record is an ADR or a DDR, by the test in `docs/decisions/README.md` | Nothing for the choice. Check (`decision index`) that its folder, number, heading and index row agree, and (`decision citations`) that a cited record exists and a link goes to the record it names; the cases are in `scripts/test-consistency.sh` |
 | A change to a decision record that replaces a numbered decision, or would be its third amendment, is a new record that supersedes it | Nothing. `write-doc` and `docs/decisions/README.md` say so |
 | A decision's index row has the status of its Status line and sits in the right table, and a Superseded one links its successor | Check (`decision index`) |
 | Plain English and short sentences | Nothing |

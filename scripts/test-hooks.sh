@@ -69,7 +69,7 @@ printf -- '- **Main branch:** `trunk`\n' > "$r/CLAUDE.md"
 expect 0 pre-edit-main-branch.sh "$r/a.js"                    # CLAUDE.md names another main
 git -C "$r" switch -q -c trunk
 expect 2 pre-edit-main-branch.sh "$r/a.js"
-# project.conf's main-branch wins over CLAUDE.md (ADR-0008); a broken line is skipped.
+# project.conf's main-branch wins over CLAUDE.md (ADR-0007); a broken line is skipped.
 printf -- '# facts\nmain-branch feat/x # comment\n' > "$r/.claude/yotamake/project.conf"
 expect 0 pre-edit-main-branch.sh "$r/a.js"                    # conf names another main
 git -C "$r" switch -q feat/x
@@ -93,7 +93,7 @@ git_expect 2 'git commit -m x'                  # on main
 git_expect 2 'git add a && git commit -am "x"' "$b/sub"   # compound, subfolder
 git_expect 2 "git -C $b commit -m x" "$tmp"          # git -C
 git_expect 2 "cd $b && git commit -m x" "$tmp"       # cd first
-# The push guard has a command reader of its own (ADR-0029), so it reads the same forms below:
+# The push guard has a command reader of its own (ADR-0021), so it reads the same forms below:
 # COMMAND stands for the git command, which runs in the first list and not in the second.
 runs=('{ COMMAND; }' 'if true; then COMMAND; fi' 'for f in a; do COMMAND; done' 'time COMMAND' 'time -p COMMAND'
     'nohup COMMAND' '! COMMAND' 'env A=1 COMMAND' 'env -u HOME COMMAND' 'bash -c "COMMAND"'
@@ -132,7 +132,7 @@ git_expect 0 'git commit -m x'                  # opted out
 git_expect 2 'git commit --no-verify -m x'      # but never --no-verify
 git_expect 0 'git commit -m x' "$tmp/empty"     # no commits yet
 
-# --- push-guard.sh, in the template (ADR-0029; spec A10) ---------------------------
+# --- push-guard.sh, in the template (ADR-0021; spec A10) ---------------------------
 guard=$hooks/../template/.claude/yotamake/push-guard.sh
 pg=$tmp/guard-repo
 git init -q --bare "$tmp/remote.git"
@@ -377,7 +377,7 @@ sleep 0.05; (cd "$g" && bash scripts/check)
 expect 0 stop-check-ran.sh "$(stop s1)"                   # check passed after the edit
 sleep 0.05; expect 0 post-edit-mark.sh "$(edit s1 "$g/src/a.js")"
 expect 2 stop-check-ran.sh "$(stop s1)"                   # edited again after the pass
-# project.conf's docs globs replace the default rule (ADR-0008).
+# project.conf's docs globs replace the default rule (ADR-0007).
 rm -f "$events"
 mkdir -p "$g/.claude/yotamake" "$g/guides/sub" && printf 'x\n' > "$g/guides/sub/g.md"
 printf 'x\n' > "$g/AGENTS.md"
@@ -404,7 +404,7 @@ expect 0 stop-check-ran.sh "$(stop s1)"                   # an older scripts/che
 expect 0 stop-check-ran.sh "$(stop s1)" CLAUDE_PROJECT_DIR="$tmp/none"   # not a repository
 unset CLAUDE_PROJECT_DIR
 
-# --- autopilot.mjs and the run rule of stop-check-ran.sh (ADR-0027; spec A2, A3) ----
+# --- autopilot.mjs and the run rule of stop-check-ran.sh (ADR-0020; spec A2, A3) ----
 a=$tmp/auto run_file=$tmp/auto/.git/yotamake-autopilot
 git init -q -b feat/x "$a"
 mkdir -p "$a/scripts" "$a/src" "$a/.scratchpad/e"
@@ -541,7 +541,7 @@ ap_ok s3 start "$e"
 ap_stop 2 "a linked worktree" s3
 ap_in=$a; ap_stop 0 "the main worktree, whose run is stopped" s3
 
-# --- steps.mjs: the step evaluator, fed event sequences (ADR-0025) ------------------
+# --- steps.mjs: the step evaluator, fed event sequences (ADR-0019) ------------------
 # seq <name> <step>...: in a fresh repository on feat/x, with no events yet, run the steps
 # in order and check each decision. Session s1 throughout. Steps:
 #   edit[:path]         an Edit of path (default src/a.js)       rm:<path>  delete it by shell
@@ -549,7 +549,7 @@ ap_in=$a; ap_stop 0 "the main worktree, whose run is stopped" s3
 #   handback            a subagent's <agent-message> hand-back prompt
 #   review:<skill>      a Skill call                              typed:<skill>  a typed command
 #   check               scripts/check passes                      commit[:<message>]  commit everything
-#   checkpoint          commit everything as an autopilot checkpoint (DDR-0028)
+#   checkpoint          commit everything as an autopilot checkpoint (DDR-0008)
 #   reset:<rev>         git reset --soft                          forget  drop the commits no branch holds
 #   msg:<text>          the commit message later decisions get    corrupt  a bad line in the log
 #   nobase              delete the main branch, so no merge base
@@ -557,7 +557,7 @@ ap_in=$a; ap_stop 0 "the main worktree, whose run is stopped" s3
 #   refuse:<action>=<s> it names the missing steps <s> (a comma list)
 # A step ending in +agent comes from a subagent (agent_id set; A8).
 # Each sequence also runs a second time, in the background, with an agent start or stop
-# logged before every step: the decisions must be the same (DDR-0016). wait_seqs collects those.
+# logged before every step: the decisions must be the same (DDR-0002). wait_seqs collects those.
 steps_mjs=$hooks/steps.mjs
 seq_pids=()
 seq() {
@@ -648,7 +648,7 @@ Review-skipped: release bump' allow:commit edit refuse:commit=check 'msg:x Revie
 seq "a subagent's edit and review count for the commit, not the stop" prompt edit+agent allow:stop \
     refuse:commit=check,simplify,code-review review:simplify+agent review:code-review check allow:commit \
     edit refuse:stop=check edit+agent check edit+agent allow:stop refuse:commit=check
-# Checkpoints and the review window (DDR-0026, item 3; spec A5, A6).
+# Checkpoints and the review window (DDR-0007, item 3; spec A5, A6).
 both=refuse:commit=simplify,code-review
 seq "squashed checkpoints need a review" prompt edit check checkpoint edit check checkpoint reset:main $both \
     review:simplify review:code-review allow:commit edit refuse:commit=check check allow:commit \
@@ -699,7 +699,7 @@ console.log([isDoc("docs/a/b.md"), isDoc("README.md"), isDoc("CLAUDE.md"), isDoc
 ' </dev/null)
 [[ $out == "true true false false false true false true false false" ]] ||
     { echo "FAIL steps.mjs isDoc: '$out'"; failed=1; }
-# readFact in steps.mjs and read_fact in lib.sh read project.conf the same way (ADR-0008).
+# readFact in steps.mjs and read_fact in lib.sh read project.conf the same way (ADR-0007).
 f=$(mktemp -d "$tmp/facts.XXXX") && mkdir -p "$f/.claude/yotamake"
 printf 'docs guides/*  # a comment\ndocs *.md\nmain-branch trunk\ndocs too many words\n#docs hidden\n  docs   !AGENTS.md\n' \
     > "$f/.claude/yotamake/project.conf"
@@ -719,7 +719,7 @@ out=$(printf '{"session_id":"s1","cwd":"%s","prompt":"x"}' "$s" | bash "$hooks/r
 [[ $st -eq 0 && -z "$out" && ! -e "$s/.git/yotamake-events" ]] ||
     { echo "FAIL record-event.sh with no events log: status $st, output '$out'"; failed=1; }
 
-# --- a small change without the harness (DDR-0023) ----------------------------------
+# --- a small change without the harness (DDR-0005) ----------------------------------
 # wh <event JSON, no braces> <hook> [args]: send an event of session s1 in $w to a hook.
 w=$tmp/without && git init -q -b main "$w" && mkdir -p "$w/scripts" "$w/src"
 printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$w/scripts/check"
@@ -766,7 +766,7 @@ wh_prompt; [[ ! -e "$w/.git/yotamake-events" ]] || { echo "FAIL no stamp: a prom
 wh_call yotamake:without-harness; wh_is edit 0 "no stamp"; wh_prompt; wh_is edit 2 "no stamp, after a prompt"
 echo bad >> "$w/.git/yotamake-events"; wh_is edit 2 "a log that cannot be read"
 
-# --- record-event.sh run: the run log (DDR-0016; spec A1, A2) ----------------------
+# --- record-event.sh run: the run log (DDR-0002; spec A1, A2) ----------------------
 rl=$tmp/run-log rw=$tmp/run-log-wt
 git init -q -b main "$rl" && mkdir -p "$rl/scripts" "$rl/sub"
 printf '# yotamake-check-passed\n' > "$rl/scripts/check"
@@ -856,7 +856,7 @@ rl_run SubagentStart "$rl" "$ag"
 rl_run SubagentStop "$rl" "$ag"
 [[ $(wc -l < "$runs.1") -eq $((old + 3)) && ! -e "$runs" ]] || { echo "FAIL the run log did not rotate after a stale lock"; failed=1; }
 
-# --- pre-bash-git.sh: the commit gate (DDR-0026; spec A1-A4, A9) -----------------
+# --- pre-bash-git.sh: the commit gate (DDR-0007; spec A1-A4, A9) -----------------
 cg=$tmp/commit-gate
 git init -q -b main "$cg" && mkdir -p "$cg/scripts" "$cg/src" "$cg/docs"
 printf 'touch "$(git rev-parse --git-path yotamake-check-passed)"\n' > "$cg/scripts/check"
@@ -922,7 +922,7 @@ cg_expect 2 "$bump" ': scripts/check ('
 cg_check
 cg_expect 0 "$bump"
 cg_commit three
-# DDR-0026: checkpoints pass with the check alone; squashed, they need the review.
+# DDR-0007: checkpoints pass with the check alone; squashed, they need the review.
 start=$(git -C "$cg" rev-parse HEAD)
 for i in 1 2; do
     cg_edit src/a.js
@@ -1116,7 +1116,7 @@ mkdir -p "$tmp/nogit" && printf '#!/bin/sh\nexit 128\n' > "$tmp/nogit/git" && ch
 echo 0.1.0 > "$u/.claude/yotamake/version"
 PATH="$tmp/nogit:$PATH" up_check 1 "falls back to the project directory without git" "$u"
 
-# --- From a linked worktree (DDR-0005) -----------------------------------------
+# --- From a linked worktree (DDR-0001) -----------------------------------------
 # Claude Code's CLAUDE_PROJECT_DIR stays at the main worktree after EnterWorktree, while the
 # hook input's cwd follows the worktree. The hooks must act on the worktree.
 m=$tmp/wt-main w=$tmp/wt-feat

@@ -1,4 +1,4 @@
-// The status view as text (ADR-0017): lays out the words of view.mjs in the order of the page.
+// The status view as text (ADR-0015): lays out the words of view.mjs in the order of the page.
 // Each state has a symbol, and always the word too. It prints nothing.
 
 const LONG = 200; // the most characters of a text from a file; a state or a problem is never cut

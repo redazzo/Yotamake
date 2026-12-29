@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop hook, with two rules. The step evaluator (steps.mjs, ADR-0025) decides both, by the
+# Stop hook, with two rules. The step evaluator (steps.mjs, ADR-0019) decides both, by the
 # "stop" row of steps.json, and one message covers both.
 #
 # The check rule blocks the end of a turn once when Claude edited code in this session after
@@ -7,7 +7,7 @@
 # each edit in the edited tree's git directory, and the project's scripts/check touches the
 # stamp there when it passes. Besides the project's own tree, it looks in the repository's
 # other worktrees, since an edit by absolute path into a linked worktree is logged in that
-# worktree, not this one (DDR-0005). The message names each tree still to check.
+# worktree, not this one (DDR-0001). The message names each tree still to check.
 #
 # It lets the turn end when Claude Code is already continuing from this hook
 # (stop_hook_active), when the project is not a git repository, and when no tree has a code
@@ -17,7 +17,7 @@
 # gone is skipped.
 #
 # The run rule sends Claude back while this conversation's own autopilot run has a session
-# ready (ADR-0027, items 4 to 6; sendBack in run-file.mjs has the conditions). It ignores
+# ready (ADR-0020, items 4 to 6; sendBack in run-file.mjs has the conditions). It ignores
 # stop_hook_active, and gives up after a few times in a row with plan.md unchanged.
 #
 # If the evaluator cannot decide, the turn ends.

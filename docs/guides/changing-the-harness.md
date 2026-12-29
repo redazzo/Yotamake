@@ -33,7 +33,7 @@ line, so add a new file's line to `old_headers_still_refreshed` in `scripts/test
 ## Working-folder templates
 
 The status view and `session-context.sh` read `plan.md`, `decisions.md` and the `Autopilot:` line
-of `README.md` by their format (ADR-0017). The status view also reads the title and the "Started" line of
+of `README.md` by their format (ADR-0015). The status view also reads the title and the "Started" line of
 `README.md`, the criteria in `spec.md` and the entries of `log.md`
 ([what it takes from each](../reference/status-view.md#efforts)). When you change one of these in
 `plugin/skills/multi-session/templates/`, change its readers too. `plan.md` has two:

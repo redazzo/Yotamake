@@ -2,7 +2,7 @@
 
 `autopilot.md` sends you here at the end of a run, and `autonomy-pr.md` for a single session.
 `.claude/yotamake/evaluate.sh` starts a fresh run that did not write the change and tries each
-acceptance criterion in a throwaway clone (ADR-0030). It costs money.
+acceptance criterion in a throwaway clone (ADR-0022). It costs money.
 
 **It runs only when** the `Evaluator` line in CLAUDE.md, **Branching and releases**, names a model
 and an effort, and the work has a spec with criteria. Otherwise skip this, and say in the report

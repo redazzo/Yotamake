@@ -21,7 +21,7 @@ It ran as a five-session effort.
   agents, and the eval graders probably miss Skill calls made inside a subagent. (Not
   documented; neither was whether a subagent may call the Skill tool.) A test showed that a
   subagent's hook calls carry the parent's `session_id`, so the `Stop` gate would have held.
-- [ADR-0005](../../decisions/0005-parallel-sessions-in-worktrees.md): worktrees are sibling
+- [DDR-0001](../../decisions/ddr/0001-parallel-sessions-in-worktrees.md): worktrees are sibling
   folders made with `git worktree add`, not Claude Code's `.claude/worktrees/`, so branch
   prefixes stay. The user opens one Claude Code conversation per worktree, rather than the
   main conversation spawning a worktree subagent, so every session keeps its own stop
@@ -52,7 +52,7 @@ It ran as a five-session effort.
 **Not tested.** What `CLAUDE_PROJECT_DIR` is when `claude` starts inside a
 `git worktree add` tree. This no longer matters, since hooks prefer `cwd`. A conversation
 that edits a linked worktree by absolute path without `EnterWorktree` still escapes the
-`Stop` gate, because its `cwd` is the main tree. ADR-0005 does not support that flow. The
+`Stop` gate, because its `cwd` is the main tree. DDR-0001 does not support that flow. The
 eval cases that cover these changes were not run.
 
 **Left.** In [the backlog](../../backlog.md): "Delegate the review's design read", "Let a

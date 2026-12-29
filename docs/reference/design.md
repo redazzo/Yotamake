@@ -73,9 +73,9 @@ flowchart LR
 | The gate, `scripts/check` | All the project's checks behind one command | The project's stack. Callers see only `PASS`, `FAIL` and the stamp |
 
 `CLAUDE.md` is the interface between the method and a project: skills read facts only from its named
-sections ([ADR-0002](../decisions/0002-project-facts-in-named-claude-md-sections.md)). Hooks and scripts
+sections ([ADR-0002](../decisions/adr/0002-project-facts-in-named-claude-md-sections.md)). Hooks and scripts
 read a copy of a few of them from `project.conf`
-([ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md)).
+([ADR-0007](../decisions/adr/0007-facts-hooks-read-in-project-conf.md)).
 
 Two parts serve only this repository: `plugin/evals/`, paid tests of the skills, and `site/`, the landing
 site. No other part needs them.
@@ -93,10 +93,10 @@ site. No other part needs them.
 4. Claude edits code and the doc that owns it, then runs `scripts/check` and the review.
 5. At `Autonomy: ask` it reports and waits for a yes to commit. At `pr` the first approval already covers
    the commits, the push and the pull request
-   ([DDR-0031](../decisions/0031-one-approval-to-a-reviewed-pull-request.md)). The merge always waits for
+   ([DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)). The merge always waits for
    the user.
 
-A [small change](../decisions/0023-small-changes-without-the-harness.md) skips the branch and the review,
+A [small change](../decisions/ddr/0005-small-changes-without-the-harness.md) skips the branch and the review,
 but not the check.
 
 ### The gates on the way
@@ -124,8 +124,8 @@ a checkpoint commit. A session that needs the user is parked. The Stop hook send
 while a session is ready. At the end the evaluator tries the work, if the project has it on. The
 checkpoints then become one change again, which gets one review and one commit. An effort with a committed
 folder has no checkpoints: each session is reviewed, committed and pushed.
-[ADR-0027](../decisions/0027-autopilot-run-with-an-owner.md) and
-[DDR-0028](../decisions/0028-autopilot-parks-and-checkpoints.md) say why;
+[ADR-0020](../decisions/adr/0020-autopilot-run-with-an-owner.md) and
+[DDR-0008](../decisions/ddr/0008-autopilot-parks-and-checkpoints.md) say why;
 [autopilot.md](../../plugin/reference/autopilot.md) has the steps.
 
 ### The paid runs
@@ -134,7 +134,7 @@ folder has no checkpoints: each session is reviewed, committed and pushed.
 clone. Both are off until the project names a model. Claude or a person starts them, never a hook or CI.
 Both go through `model-run.sh`, which sets the model and the spend cap, and fails when a run did not do
 what was asked. So a failed run never looks like a clean one
-([ADR-0030](../decisions/0030-paid-runs-as-capped-project-scripts.md),
+([ADR-0022](../decisions/adr/0022-paid-runs-as-capped-project-scripts.md),
 [pr-review.md](../../plugin/reference/pr-review.md), [evaluate.md](../../plugin/reference/evaluate.md)).
 
 ### Install and refresh
@@ -142,7 +142,7 @@ what was asked. So a failed run never looks like a clean one
 `install.sh` does both, and can be run again at any time. It refreshes harness-owned files, which it knows
 by a header line, and copies project-owned files only when they are missing. It merges its entries into
 `.claude/settings.json`, and records the plugin's version
-([ADR-0001](../decisions/0001-harness-owned-and-project-owned-files.md)). When a new version needs a
+([ADR-0001](../decisions/adr/0001-harness-owned-and-project-owned-files.md)). When a new version needs a
 change in a project-owned file, the installer does not make it. A session-start hook sees that the
 recorded version is older, and Claude offers the [upgrade](../../plugin/reference/upgrades.md).
 
@@ -187,8 +187,8 @@ sits.
 | Side | What is there | Why |
 |---|---|---|
 | The repository | `scripts/check`, the pre-commit hook and CI | People who do not use Claude Code need them too |
-| | The session scripts | A clone without the plugin most needs its git hook set and the session rule told ([ADR-0004](../decisions/0004-project-session-start-hook-sets-hooks-path.md)) |
-| | The `ask` rules and the push guard | The guard replaces a rule in the repository's settings. If it were in the plugin, a teammate without that would have neither ([ADR-0029](../decisions/0029-stop-points-and-push-guard.md)) |
+| | The session scripts | A clone without the plugin most needs its git hook set and the session rule told ([ADR-0004](../decisions/adr/0004-project-session-start-hook-sets-hooks-path.md)) |
+| | The `ask` rules and the push guard | The guard replaces a rule in the repository's settings. If it were in the plugin, a teammate without that would have neither ([ADR-0021](../decisions/adr/0021-stop-points-and-push-guard.md)) |
 | | The paid scripts | Their model and cap are the project's choice, and a person can run them by hand |
 | The plugin | The skills, the step evaluator with its two gates, the main-branch and protected-file rules, the refusal of `--no-verify`, the logs, the autopilot run, the status view | They change together with the method, and reach every project in one update |
 | | The upgrade notice | Only the plugin knows its own version |

@@ -12,9 +12,9 @@
 # and sees to it that a script that is stopped takes its run with it.
 #
 # Every run has a cap, and one that failed, hit its cap or used another model never passes
-# for a good one (ADR-0030, item 2).
+# for a good one (ADR-0022, item 2).
 
-# fact <key>: its one-word value in project.conf, or nothing (ADR-0008).
+# fact <key>: its one-word value in project.conf, or nothing (ADR-0007).
 fact() {
     awk -v k="$1" '{ sub(/#.*/, "") } $1 == k && NF == 2 { print $2; exit }' \
         .claude/yotamake/project.conf 2>/dev/null

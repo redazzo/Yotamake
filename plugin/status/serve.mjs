@@ -1,4 +1,4 @@
-// The server of the status page (ADR-0017): page.html, and the view it asks for, on
+// The server of the status page (ADR-0015): page.html, and the view it asks for, on
 // 127.0.0.1 only. Every request needs the token made at the start. It only reads.
 
 import fs from 'node:fs';

@@ -1,5 +1,5 @@
 // The plan of a multi-session effort: the sessions in its plan.md, and which can start
-// (DDR-0028, item 2), and whether its README.md says autopilot is on. It is pure: text in,
+// (DDR-0008, item 2), and whether its README.md says autopilot is on. It is pure: text in,
 // data out, with no file, git or process. The status view and the Stop hook's run rule
 // (run-file.mjs) read efforts with it.
 //

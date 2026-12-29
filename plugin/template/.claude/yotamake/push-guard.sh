@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The push guard: decides whether a `git push` by Claude needs the user's yes, when the project's
-# Autonomy line says one approval reaches a pull request (ADR-0029, items 3 to 7).
+# Autonomy line says one approval reaches a pull request (ADR-0021, items 3 to 7).
 #
 #   .claude/yotamake/push-guard.sh approve <branch>    record the user's approval of a branch
 #   .claude/yotamake/push-guard.sh revoke [<branch>]   remove it, or every one
@@ -41,7 +41,7 @@ const readFile = (file) => {
     try { return fs.readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return ""; throw e; }
 };
 
-// fact(root, key): its one-word value in project.conf, or undefined (ADR-0008).
+// fact(root, key): its one-word value in project.conf, or undefined (ADR-0007).
 const fact = (root, key) => readFile(path.join(root, ".claude/yotamake/project.conf")).split("\n")
     .map((l) => l.replace(/#.*/, "").trim().split(/\s+/)).find((w) => w.length === 2 && w[0] === key)?.[1];
 // mainBranches(root): project.conf's main branch. Without one: main, master and CLAUDE.md's.

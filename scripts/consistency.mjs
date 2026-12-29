@@ -46,19 +46,20 @@
  *   - harness copies: this repository's own harness-owned files (it installs its own
  *     harness) match plugin/template/. Re-run ./plugin/install.sh . to refresh them.
  *   - project conf: every key in .claude/yotamake/project.conf says what its CLAUDE.md line
- *     does, here and in the template (ADR-0008: CLAUDE.md is the source; fix the conf). The
+ *     does, here and in the template (ADR-0007: CLAUDE.md is the source; fix the conf). The
  *     doctor skill compares them by the table in its step "Project facts": keep that in step.
- *   - decision index: docs/decisions/README.md lists every decision file once. A record's
- *     heading starts "# ADR-NNNN: " or "# DDR-NNNN: ", with the number of its file name, and
- *     its row has that number, and that kind in the last column. A row's status (its
- *     first word) is the one on the file's `**Status:**` line, and the front-matter agrees
- *     (Accepted, Proposed: current; Superseded: superseded; Withdrawn: historical).
- *     Accepted and Proposed rows sit under "In force", the others under "Superseded and
- *     withdrawn". A Superseded record links the one that replaces it, in its row and on its
- *     Status line, and that record exists.
- *   - decision citations: a file that cites a decision (ADR-NNNN, DDR-NNNN) uses the kind its
- *     heading has (DDR-0024). History keeps its wording: docs/records/, CHANGELOG.md, and the
- *     decisions no longer in force.
+ *   - decision index: docs/decisions/README.md lists every decision file once. ADRs are in adr/
+ *     and DDRs in ddr/, each numbered from 0001. A record's heading starts "# ADR-NNNN: " or
+ *     "# DDR-NNNN: ", with the kind of its folder and the number of its file name, and its row
+ *     has that number and is in that kind's index. No two files of a kind share a number. A
+ *     row's status (its first word) is the one on the file's `**Status:**` line, and the
+ *     front-matter agrees (Accepted, Proposed: current; Superseded: superseded; Withdrawn:
+ *     historical). Accepted and Proposed rows sit under "In force", the others under
+ *     "Superseded and withdrawn". A Superseded record links the one that replaces it, in its
+ *     row and on its Status line, and that record exists.
+ *   - decision citations: a decision that a file cites (ADR-NNNN, DDR-NNNN) exists, and a link
+ *     with such a name goes to that record (DDR-0006). A number alone could be either kind, so
+ *     a link's text never is one.
  *
  * "--root <dir>", last, reads another repository than this one (the tests use it).
  * Exit 0 when every rule holds, 1 otherwise.
@@ -477,67 +478,81 @@ function checkProjectConf() {
 /** A decision's status (first word of the Status line) -> the front-matter status it goes with. */
 const DECISION_STATUSES = { Accepted: 'current', Proposed: 'current', Superseded: 'superseded', Withdrawn: 'historical' };
 /** A decision is in force while its front-matter is current; the index has a table for each case. */
-const inForce = (status) => DECISION_STATUSES[status] === 'current';
-const decisionTable = (status) => (inForce(status) ? 'In force' : 'Superseded and withdrawn');
-/** A link to a decision file: "(./0012-x.md)", capturing "0012-x.md". */
-const DECISION_LINK = String.raw`\(\.\/(\d{4}-[\w-]+\.md)\)`;
-const decisionLinks = (text) => [...text.matchAll(new RegExp(`\\]${DECISION_LINK}`, 'g'))].map((m) => m[1]);
-/** An index row: number, file, status cell, and the kind cell when there is one. */
-const DECISION_ROW = new RegExp(`^\\| \\[(\\d{4})\\]${DECISION_LINK} \\|[^|\\n]*\\| ([^|\\n]*?) \\|(?: ([^|\\n]*?) \\|)?$`, 'gm');
+const decisionTable = (status) => (DECISION_STATUSES[status] === 'current' ? 'In force' : 'Superseded and withdrawn');
 const DECISIONS = 'docs/decisions';
+const DECISION_KINDS = { adr: 'ADR', ddr: 'DDR' }; // folder -> kind
+/** The decision files that a text in docs/decisions/<from> links, each as "adr/0012-x.md". */
+const decisionLinks = (text, from = '') => [...text.matchAll(/\]\(([^)#\s]+\.md)/g)]
+  .map((m) => path.posix.join(from, m[1]))
+  .filter((f) => /^(adr|ddr)\/\d{4}-/.test(f));
+/** An index row: number, file, status cell. */
+const DECISION_ROW = /^\| \[([^\]]+)\]\(\.\/((?:adr|ddr)\/\d{4}-[\w-]+\.md)\) \|[^|\n]*\| ([^|\n]*?) \|$/gm;
 
-/** Each decision file: its name and the number in it (id), kind and number from its heading, and its Status line. */
+/** Each decision file ("adr/0012-x.md"): its name ("ADR-0012") by folder and
+ * file name, the kind and number in its heading, and its Status line. */
 function decisionFiles() {
-  const dir = path.join(ROOT, DECISIONS);
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => /^\d{4}-.*\.md$/.test(f)).map((file) => {
-    const source = read(`${DECISIONS}/${file}`);
-    const [, kind, number] = source.match(/^# (ADR|DDR)-(\d{4}): /m) ?? [];
-    const line = source.match(/^- \*\*Status:\*\*(.*)$/m)?.[1] ?? '';
-    return { file, id: file.slice(0, 4), source, kind, number, line, status: line.match(/[A-Za-z]+/)?.[0] };
+  return Object.keys(DECISION_KINDS).flatMap((folder) => {
+    const dir = path.join(ROOT, DECISIONS, folder);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir).filter((f) => /^\d{4}-.*\.md$/.test(f)).map((name) => {
+      const file = `${folder}/${name}`;
+      const source = read(`${DECISIONS}/${file}`);
+      const [, kind, number] = source.match(/^# (ADR|DDR)-(\d{4}): /m) ?? [];
+      const line = source.match(/^- \*\*Status:\*\*(.*)$/m)?.[1] ?? '';
+      const id = name.slice(0, 4);
+      return { file, folder, id, want: DECISION_KINDS[folder], name: `${DECISION_KINDS[folder]}-${id}`, source, kind, number, line, status: line.match(/[A-Za-z]+/)?.[0] };
+    });
   });
 }
 
 function checkDecisionIndex() {
   const rule = 'decision index';
-  if (!existsSync(path.join(ROOT, DECISIONS, 'README.md'))) return;
+  const list = `${DECISIONS}/README.md`;
+  if (!existsSync(path.join(ROOT, list))) return;
   const files = new Map(decisionFiles().map((d) => [d.file, d]));
-  const index = read(`${DECISIONS}/README.md`);
-  const rows = new Map(); // file -> { table, number, status cell, kind }
-  for (const part of index.split(/^### /m).slice(1)) {
-    const table = part.split('\n')[0].trim();
-    for (const [, number, f, cell, kind] of part.matchAll(DECISION_ROW)) {
-      if (rows.has(f)) fail(rule, `${DECISIONS}/README.md lists ${f} twice`);
-      rows.set(f, { table, number, cell, kind });
+  for (const f of readdirSync(path.join(ROOT, DECISIONS))) {
+    if (/^\d{4}-.*\.md$/.test(f)) fail(rule, `${DECISIONS}/${f} is in neither adr/ nor ddr/`);
+  }
+  const numbers = new Map(); // "ADR-0012" -> file
+  for (const { file, name } of files.values()) {
+    if (numbers.has(name)) fail(rule, `${numbers.get(name)} and ${file} are both ${name}`);
+    numbers.set(name, file);
+  }
+  const rows = new Map(); // file -> { kind, table, number, status cell }
+  for (const section of read(list).split(/^## /m).slice(1)) {
+    const kind = section.split('\n')[0].match(/\((ADR|DDR)\)/)?.[1];
+    for (const part of section.split(/^### /m).slice(1)) {
+      const table = part.split('\n')[0].trim();
+      for (const [, number, f, cell] of part.matchAll(DECISION_ROW)) {
+        if (rows.has(f)) fail(rule, `${list} lists ${f} twice`);
+        rows.set(f, { kind, table, number, cell });
+      }
     }
   }
-  for (const f of files.keys()) if (!rows.has(f)) fail(rule, `${DECISIONS}/README.md has no row for ${f}`);
+  for (const f of files.keys()) if (!rows.has(f)) fail(rule, `${list} has no row for ${f}`);
   for (const [f, row] of rows) {
-    if (!files.has(f)) { fail(rule, `${DECISIONS}/README.md lists ${f}, not in ${DECISIONS}/`); continue; }
+    if (!files.has(f)) { fail(rule, `${list} lists ${f}, not in ${DECISIONS}/`); continue; }
     const { table, cell } = row;
-    const { id, source, kind, number, line, status } = files.get(f);
+    const { folder, id, want, source, kind, number, line, status } = files.get(f);
     const where = `${DECISIONS}/${f}`;
-    if (!kind) {
-      fail(rule, `${where} has no heading starting "# ADR-${id}: " or "# DDR-${id}: "`);
-    } else {
-      if (number !== id) fail(rule, `${where} has the number ${number} in its heading, not ${id}`);
-      if (row.kind !== kind) fail(rule, `${DECISIONS}/README.md says the kind of ${f} is ${row.kind ?? 'missing'}, its heading says ${kind}`);
-    }
-    if (row.number !== id) fail(rule, `${DECISIONS}/README.md gives ${f} the number ${row.number}`);
+    if (kind !== want) fail(rule, `${where} has no heading starting "# ${want}-${id}: "`);
+    else if (number !== id) fail(rule, `${where} has the number ${number} in its heading, not ${id}`);
+    if (row.kind !== want) fail(rule, `${list} lists ${f} in the index of ${row.kind ?? 'no kind'}, not ${want}`);
+    if (row.number !== id) fail(rule, `${list} gives ${f} the number ${row.number}`);
     const listed = cell.match(/[A-Za-z]+/)?.[0];
     if (!(status in DECISION_STATUSES)) {
       fail(rule, `${where} has no Status line starting ${Object.keys(DECISION_STATUSES).join(', ')}`);
       continue;
     }
-    if (listed !== status) fail(rule, `${DECISIONS}/README.md says ${f} is ${listed}, its Status line says ${status}`);
+    if (listed !== status) fail(rule, `${list} says ${f} is ${listed}, its Status line says ${status}`);
     if (table !== decisionTable(status)) fail(rule, `${f} is ${status}; list it under "${decisionTable(status)}", not "${table}"`);
     const front = readFrontMatter(source).data.status;
     if (front !== DECISION_STATUSES[status]) {
       fail(rule, `${where} is ${status} but its front-matter says status: ${front}; make it ${DECISION_STATUSES[status]}`);
     }
     if (status === 'Superseded') {
-      for (const [what, text] of [['its Status line', line], ['its index row', cell]]) {
-        const by = decisionLinks(text).filter((l) => l !== f);
+      for (const [what, text, from] of [['its Status line', line, folder], ['its index row', cell, '']]) {
+        const by = decisionLinks(text, from).filter((l) => l !== f);
         if (!by.length) fail(rule, `${where} is Superseded, but ${what} links no decision that replaces it`);
         for (const l of by) if (!files.has(l)) fail(rule, `${where} is superseded by ${l}, not in ${DECISIONS}/`);
       }
@@ -546,19 +561,25 @@ function checkDecisionIndex() {
 }
 
 function checkDecisionCitations() {
+  const rule = 'decision citations';
   const decisions = decisionFiles();
-  const kinds = new Map(decisions.filter((d) => d.kind).map((d) => [d.id, d.kind]));
-  const history = new Set(['CHANGELOG.md', ...decisions
-    .filter((d) => d.status in DECISION_STATUSES && !inForce(d.status))
-    .map((d) => `${DECISIONS}/${d.file}`)]);
+  const names = new Set(decisions.map((d) => d.name));
+  const byPath = new Map(decisions.map((d) => [`${DECISIONS}/${d.file}`, d]));
+  if (!names.size) return;
+  const lineOf = (text, index) => text.slice(0, index).split('\n').length;
   for (const file of listedFiles()) {
-    if (history.has(file) || file.startsWith('docs/records/')) continue;
-    read(file).split('\n').forEach((text, i) => {
-      for (const [cited, kind, number] of text.matchAll(/\b(ADR|DDR)-(\d{4})\b/g)) {
-        const is = kinds.get(number);
-        if (is && is !== kind) fail('decision citations', `${file}:${i + 1} cites ${cited}, which is ${is}-${number}`);
-      }
-    });
+    const text = read(file);
+    for (const m of text.matchAll(/\b(?:ADR|DDR)-\d{4}\b/g)) {
+      if (!names.has(m[0])) fail(rule, `${file}:${lineOf(text, m.index)} cites ${m[0]}, which does not exist`);
+    }
+    if (!file.endsWith('.md')) continue;
+    for (const m of text.matchAll(/\[([^\][]*)\]\(([^)#\s]+\.md)/g)) {
+      const target = byPath.get(path.posix.join(path.posix.dirname(file), m[2]));
+      // The register's rows name a record by its number alone, under the heading of its kind.
+      if (!target || (file === `${DECISIONS}/README.md` && m[1] === target.id)) continue;
+      const other = m[1].match(/\b(?:(?:ADR|DDR)-)?\d{4}\b(?!-)/g)?.find((label) => label !== target.name);
+      if (other) fail(rule, `${file}:${lineOf(text, m.index)} has a link named ${other} that goes to ${target.name}`);
+    }
   }
 }
 

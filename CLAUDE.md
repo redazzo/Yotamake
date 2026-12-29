@@ -152,7 +152,7 @@ report which you updated.
 and `tag` under `ask`, so Claude Code asks before each one. For `push`, a hook asks instead,
 `.claude/yotamake/push-guard.sh`, about every push but a plain one of the approved branch, so
 push in a Bash call of its own. `git commit` is under `allow`: the approval above covers it, and
-the commit gate refuses a commit until `scripts/check` and the review have run (ADR-0029). A
+the commit gate refuses a commit until `scripts/check` and the review have run (ADR-0021). A
 checkpoint commit needs the check but no review, and is never pushed or merged. Do not work
 around the `ask` rules or the guard with other commands that have the same effect.
 
@@ -170,12 +170,12 @@ parts, flows and state files. Read it before a change to more than one part.
 - **Style:** a Claude Code plugin: declarative Markdown skills (the method), small bash hooks
   (enforcement, safe one-time setup, context at session start, logs), and a copy-in template installed
   by `install.sh`.
-  - Hooks that gate a step ask one evaluator, `plugin/hooks/steps.mjs` (ADR-0025).
+  - Hooks that gate a step ask one evaluator, `plugin/hooks/steps.mjs` (ADR-0019).
   - What must work without the plugin is a harness-owned script in `.claude/yotamake/`: the session
-    scripts (ADR-0004), the push guard, which asks rather than refuses (ADR-0029), and the paid runs, off
-    by default (ADR-0030).
+    scripts (ADR-0004), the push guard, which asks rather than refuses (ADR-0021), and the paid runs, off
+    by default (ADR-0022).
   - The local viewer only reads, on 127.0.0.1 only. The user or a skill starts it, never a hook
-    (ADR-0017).
+    (ADR-0015).
   - The landing site is plain HTML and CSS with no build step.
 - **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/reference/` texts read on
   demand; `plugin/hooks/` enforcement, logs and the autopilot run; `plugin/status/` the local viewer;
@@ -186,9 +186,9 @@ parts, flows and state files. Read it before a change to more than one part.
   hook (toki is the exception, see **Constraints**). Skills read project facts only from named
   `CLAUDE.md` sections. The installer never overwrites a project-owned file, and removes nothing from
   `.claude/settings.json` but the retired `git commit` `ask` rule and, at `Autonomy: pr`, the
-  `git push` one, which the push guard replaces (ADR-0029). Hooks let the action through (exit 0) when
+  `git push` one, which the push guard replaces (ADR-0021). Hooks let the action through (exit 0) when
   they cannot decide; the push guard asks. When a hook cannot tell whether a small change goes without
-  the harness, the main-branch rule holds (DDR-0023).
+  the harness, the main-branch rule holds (DDR-0005).
 - **Shared code:** in `plugin/hooks/`: `lib.sh` for the bash hooks (the tool call, `read_fact`);
   `steps.mjs` for step events and decisions, `isDoc`, `readFact` and the run log; `plan.mjs` for the
   sessions of a `plan.md`; `run-file.mjs` for the autopilot run file, which Claude changes only through
@@ -200,7 +200,7 @@ parts, flows and state files. Read it before a change to more than one part.
 - **Patterns:** bash hooks get the edited path with `tool_file_path` from `lib.sh`, and block
   with exit 2 and a message on stderr. Session steps are events that `steps.mjs` records; a new step
   rule goes in `steps.json`. Per-repository hook settings live in `.claude/yotamake/*.conf`, and
-  the facts hooks read in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0008). Skills name the
+  the facts hooks read in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0007). Skills name the
   `CLAUDE.md` sections they read in bold and say what to do when one is missing or unfilled. A change to
   a project-owned template file gets an `upgrades.md` entry.
 - **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Optional extras:

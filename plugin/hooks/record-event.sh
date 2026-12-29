@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Hook for the step evaluator (steps.mjs, ADR-0025): record a session step that is not an
+# Hook for the step evaluator (steps.mjs, ADR-0019): record a session step that is not an
 # edit, or an agent run. Called as:
 #   record-event.sh review   PreToolUse on Skill, and UserPromptExpansion (a typed /simplify
 #                            or /code-review)
 #   record-event.sh prompt   UserPromptSubmit
 #   record-event.sh run      SubagentStart, SubagentStop, and PostToolUse on TaskStop, which
-#                            stops an agent without a SubagentStop (DDR-0016)
+#                            stops an agent without a SubagentStop (DDR-0002)
 # A call of the without-harness skill comes in as a review too; steps.mjs logs it as an event of
-# its own (DDR-0023), and it starts the events log when there is none.
+# its own (DDR-0005), and it starts the events log when there is none.
 # steps.mjs keeps only the exact review skills in steps.json, and skips the prompts Claude
 # Code sends itself (MACHINE_PROMPTS: a background agent's <task-notification>, a subagent's
 # <agent-message> hand-back). A review or prompt goes to the events log of the hook's cwd, a

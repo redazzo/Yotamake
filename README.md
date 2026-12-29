@@ -124,13 +124,13 @@ plugin/
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     session-tools.sh               at session start, tells Claude when toki, an optional duplicate checker, is installed
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
-    steps.json                     the steps each gated action needs, in order (ADR-0025)
-    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0027)
-    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0027)
+    steps.json                     the steps each gated action needs, in order (ADR-0019)
+    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0020)
+    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0020)
     autopilot.mjs                  the command Claude runs to start, resume and stop an autopilot run, and count attempts
     steps.mjs                      the step evaluator: logs events and agent runs, decides from steps.json, classifies docs
   status/
-    collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
+    collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0015)
     view.mjs                       puts the model into words, for the text and the page
     text.mjs                       lays the words out as text, with symbols and colours
     cli.mjs                        prints that text, or the model as JSON; --serve starts the page
@@ -206,7 +206,7 @@ This section is an overview. Each skill's `SKILL.md` holds its rules and is the 
 A session is one change: one branch, one merge, one diff you can review and revert alone,
 with its decisions settled first
 ([`simple-session`](./plugin/skills/simple-session/SKILL.md);
-[DDR-0018](./docs/decisions/0018-session-size-principle.md)). It checks
+[DDR-0003](./docs/decisions/ddr/0003-session-size-principle.md)). It checks
 the size first, against the `Session size` line in `CLAUDE.md` (`simple-session`, "Check the
 size"). With `Test-first: yes` in `CLAUDE.md` it writes a failing test before a change in
 behaviour. A bug fix follows [`debugging`](./plugin/skills/debugging/SKILL.md): reproduce
@@ -220,7 +220,7 @@ are numbered: S0 analyses the work and writes the plan, and the work starts at S
 
 **Without the harness.** Claude may make a small change without a session, and says so.
 `scripts/check` still runs. [`without-harness`](./plugin/skills/without-harness/SKILL.md) says what
-counts as small ([DDR-0023](./docs/decisions/0023-small-changes-without-the-harness.md)). Say "use
+counts as small ([DDR-0005](./docs/decisions/ddr/0005-small-changes-without-the-harness.md)). Say "use
 the harness" for a full session, or "without the harness" to ask for this yourself.
 
 **Specs.** For a new feature, or a change where "done" is unclear, run `/yotamake:spec`
@@ -270,7 +270,7 @@ that branch, opening its pull request and answering its review. Claude then asks
 merge. It never covers the main branch, a tag, a release, a deploy or a force push, and a design
 conflict, a failed evaluation or a step that cannot be undone still stops the work before the push
 ([`autonomy-pr.md`](./plugin/reference/autonomy-pr.md);
-[DDR-0031](./docs/decisions/0031-one-approval-to-a-reviewed-pull-request.md)).
+[DDR-0009](./docs/decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)).
 
 - **Choose `pr`** when the project works through pull requests, you run Claude Code in auto mode,
   and others may see the work before you have. Otherwise keep `ask`. To switch, run
@@ -285,7 +285,7 @@ conflict, a failed evaluation or a step that cannot be undone still stops the wo
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude
-Code conversation, and merge one at a time (DDR-0005; `multi-session`, "Running sessions in
+Code conversation, and merge one at a time (DDR-0001; `multi-session`, "Running sessions in
 parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree needs.
 
 **Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions start at once
@@ -301,8 +301,8 @@ effort in a committed folder reviews, commits and pushes each session instead.) 
 request review on, Claude then answers that review as a single session does. Approving the plan is
 your yes for the checkpoints, which are never pushed or merged. At `Autonomy: ask`, the effort's
 own commit, a push and a merge each wait for another; at `pr`, only the merge does
-([DDR-0028](./docs/decisions/0028-autopilot-parks-and-checkpoints.md), and
-[ADR-0027](./docs/decisions/0027-autopilot-run-with-an-owner.md) for what keeps a run going;
+([DDR-0008](./docs/decisions/ddr/0008-autopilot-parks-and-checkpoints.md), and
+[ADR-0020](./docs/decisions/adr/0020-autopilot-run-with-an-owner.md) for what keeps a run going;
 [`autopilot.md`](./plugin/reference/autopilot.md)).
 
 **Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`

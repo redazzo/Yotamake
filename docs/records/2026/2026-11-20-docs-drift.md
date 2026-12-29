@@ -7,7 +7,7 @@ status: historical
 # Catching docs drift
 
 **Date:** 2026-11-20 · **Status:** done on the mother branch `feat/docs-drift`; released as
-0.40.0 on merge · **Design:** no new ADR. ADR-0010 is unchanged: docs-only branches still
+0.40.0 on merge · **Design:** no new ADR. ADR-0009 is unchanged: docs-only branches still
 need no review skill.
 
 The README had grown into a reference manual and `plugin/README.md` had gone stale (it named
@@ -38,7 +38,7 @@ order, and what was decided on the way.
 
 Tests: `scripts/test-install.sh` checks that the linter fails a broken anchor (in another
 file and in its own) and checks an inventory block both ways. The `adr index` rule was shown
-failing on five mismatches in a scratch copy, and passing on a stub ADR-0012. Eval case
+failing on five mismatches in a scratch copy, and passing on a stub ADR-0011. Eval case
 `04-docs-only` covers the fit read; it was not run (it costs money).
 
 ## Decisions taken along the way
@@ -58,7 +58,7 @@ D0, D5 and D6 are the user's answers. Under autopilot, D1–D4 took the recommen
   really are broken; `upgrades.md` says fix them or record them once with
   `--update-baseline`.
 - **The fit read is an instruction, not a gate (D3, assumed).** A gate would need a judgment
-  no hook can make, and ADR-0010 keeps docs-only branches free of review skills.
+  no hook can make, and ADR-0009 keeps docs-only branches free of review skills.
 - **The trimmed README section is "How it holds" (D4, assumed).**
 - **S5 added at the user's request (D6, user).**
 
@@ -71,7 +71,7 @@ D0, D5 and D6 are the user's answers. Under autopilot, D1–D4 took the recommen
 
 ## What is left
 
-- ADR-0012, on `fix/autopilot-one-commit`, supersedes ADR-0007 and ADR-0009. Whichever of
+- ADR-0011, on `fix/autopilot-one-commit`, supersedes ADR-0006 and ADR-0008. Whichever of
   the two branches merges second moves both rows to "Superseded and withdrawn"; `adr index`
   fails until then.
 - Run eval case `04-docs-only` — the user decides (it costs money).

@@ -13,7 +13,7 @@ until someone ran the installer. This repository was found in that state. Separa
 `simple-session` sometimes did not fire for a small edit, and its upgrade check and the
 resuming of a multi-session effort both started from file reads.
 
-**Decided.** [ADR-0004](../../decisions/0004-project-session-start-hook-sets-hooks-path.md)
+**Decided.** [ADR-0004](../../decisions/adr/0004-project-session-start-hook-sets-hooks-path.md)
 was first drafted as a plugin hook. It was rewritten as a project hook in the template's
 `.claude/settings.json`, because a plugin hook does not run when the plugin is not loaded,
 the very case that started this. A repository opts out by listing the script in

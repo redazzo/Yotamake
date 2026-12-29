@@ -124,8 +124,8 @@ where the thing is that file or folder.
   unchecked commit is a choice, so a decision record holds it. The programs you must install first are
   not requirements in this sense.
 - **Decision record:** a doc that holds one choice between ways to meet the requirements, which
-  may be reopened. It is never edited, only superseded or amended. It is an ADR or a DDR;
-  [the register](../decisions/README.md) has the test for each.
+  may be reopened. It is never edited, only superseded or amended. It is an ADR or a DDR,
+  each with its own numbers; [the register](../decisions/README.md) has the test for each.
 - **ADR (architecture decision record):** a decision that changes the system's parts, their
   boundaries, or what they depend on.
 - **DDR (design decision record):** a choice within that structure that had real alternatives, and
