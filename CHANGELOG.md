@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.54.1 — 2026-12-29
 
 - **The design document tells one story first.** Its template now starts with the system's main flow, from
   start to end, with a diagram and its important steps marked. Variations and the parts follow, and the
