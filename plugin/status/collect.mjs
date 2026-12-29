@@ -11,7 +11,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { autopilotState, blockedSessions, isOver, parsePlan, readySessions } from '../hooks/plan.mjs';
 import { readRun } from '../hooks/run-file.mjs';
-import { git, gitDir, isDir, judge, loadTable, mtime, readRunLog } from '../hooks/steps.mjs';
+import { branchFiles, docsOnly, git, gitDir, isDir, judge, loadTable, mainBranches, mtime, readRunLog, stepsOf } from '../hooks/steps.mjs';
 
 const LIST_TIMEOUT_MS = 2000;
 // How long a session listing is reused: a good one, and a failed one.
@@ -20,6 +20,8 @@ const LIST_RETRY_MS = 30_000;
 // Runs that are over, and activity items, kept in the model: the newest ones.
 const MAX_OLD_RUNS = 50;
 const MAX_ACTIVITY = 15;
+// Uncommitted files named for each worktree; the count is always the full one.
+const MAX_FILES = 20;
 
 // readText(file): { text }, or { missing: true } or { error } when it cannot be read.
 function readText(file) {
@@ -52,6 +54,56 @@ function parseDecisions(text) {
   return found ? rows : null;
 }
 
+// prose(text): the text without its code blocks and closed comments. A comment mark in
+// backticks is text.
+const prose = (text) => text.replace(/^[ \t]*(```|~~~).*\n[\s\S]*?^[ \t]*\1.*$/gm, '').replace(/(?<!`)<!--[\s\S]*?-->/g, '');
+
+// blocks(text): its paragraphs and list items, each on one line, without headings.
+function blocks(text) {
+  const out = [];
+  let open = false;
+  for (const line of text.split(/\r?\n/)) {
+    const item = line.match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/)?.[1];
+    if (!line.trim() || /^#+\s/.test(line)) open = false;
+    else if (open && item === undefined) out.push(`${out.pop()} ${line.trim()}`);
+    else open = Boolean(out.push((item ?? line).trim()));
+  }
+  return out;
+}
+
+// filled(text): the text, or null when it is empty or a template's <placeholder>.
+const filled = (text) => (text && !/^<[^<>]*>$/.test(text) ? text : null);
+
+// parseReadme(text): the effort's title and goal, each null when the file does not say it as
+// the template does: "# Title — working memory" and "Started 2026-01-01. The goal."
+function parseReadme(text) {
+  const title = text.match(/^# (.*)$/m)?.[1].replace(/\s+[—–-]\s+working memory\s*$/i, '').trim();
+  const started = blocks(text).find((b) => /^Started\s/.test(b));
+  return { title: filled(title), goal: filled(started?.match(/^Started\s+(?:[\d-]+|<[^<>]*>)[.:,;]\s*(.*)$/)?.[1]) };
+}
+
+// parseCriteria(text): the acceptance criteria of a spec.md, without how each is checked.
+function parseCriteria(text) {
+  return blocks(text).flatMap((b) => {
+    const [, id, rest] = b.match(/^\*\*(A\d+[a-z]*)\*\*[\s—–:-]*(.*)$/) ?? [];
+    return id ? [{ id, text: rest.split(/\s*_Check:_/)[0] }] : [];
+  });
+}
+
+// parseLog(text): the entries of a log.md, oldest first, with the sessions each is about: those
+// its heading names before the colon, since a title may name others.
+function parseLog(text) {
+  return text.split(/^## /m).slice(1).map((entry) => {
+    const [heading] = entry.split(/\r?\n/, 1);
+    const names = (s) => s.match(/\bS\d+[a-z]*\b/g);
+    return {
+      heading: heading.trim(),
+      sessions: names(heading.split(/:\s/)[0]) ?? names(heading) ?? [],
+      items: blocks(entry.slice(heading.length)),
+    };
+  });
+}
+
 function readEffort(folder, dir, copies) {
   const problems = [];
   const read = (name) => {
@@ -66,12 +118,16 @@ function readEffort(folder, dir, copies) {
   const table = read('decisions.md');
   const decisions = table === null ? [] : parseDecisions(table);
   if (!decisions) problems.push('decisions.md has no table with ID and Answer columns');
-  const log = [...(read('log.md') ?? '').matchAll(/^## (.*)$/gm)].map((m) => m[1].trim());
+  const log = parseLog(prose(read('log.md') ?? ''));
+  const readme = read('README.md') ?? '';
   return {
-    folder, path: dir, copies, sessions,
-    autopilot: autopilotState(read('README.md') ?? ''), stopped: null,
+    folder, path: dir, copies, ...parseReadme(prose(readme)), criteria: parseCriteria(prose(read('spec.md') ?? '')),
+    sessions: sessions.map((s) => ({
+      ...s, log: log.filter((e) => e.sessions.includes(s.id)).map(({ heading, items }) => ({ heading, items })),
+    })),
+    autopilot: autopilotState(readme), stopped: null, landed: false,
     next: readySessions(sessions)[0]?.id ?? null, blocked: blockedSessions(sessions),
-    decisions: decisions ?? [], log: log.slice(-3), problems,
+    decisions: decisions ?? [], log: log.slice(-3).map((e) => e.heading), problems,
   };
 }
 
@@ -132,26 +188,86 @@ function withIndexCopy(tree, f) {
   }
 }
 
-// countUncommitted(tree): how many files differ from HEAD, untracked ones included, or null
-// when git cannot say. The events miss an edit made through the shell; this does not.
-function countUncommitted(tree) {
-  return git(tree, 'status', '--porcelain', '--untracked-files=all')?.split('\n').filter(Boolean).length ?? null;
+// readUncommitted(tree): how many files differ from HEAD, untracked ones included, and the
+// names of the first; the count is null when git cannot say. The events miss an edit made
+// through the shell; this does not.
+function readUncommitted(tree) {
+  const out = git(tree, 'status', '--porcelain', '-z', '--untracked-files=all');
+  if (out === null) return { uncommitted: null, files: [] };
+  const names = [];
+  const fields = out.split('\0').filter(Boolean);
+  for (let i = 0; i < fields.length; i++) {
+    names.push(fields[i].slice(3));
+    // A renamed or copied file has its old name in a field of its own.
+    if (/[RC]/.test(fields[i].slice(0, 2))) i++;
+  }
+  return { uncommitted: names.length, files: names.slice(0, MAX_FILES) };
 }
 
-// readGate(tree): the commit gate's own judgement of the tree, and the events it read.
-function readGate(tree) {
-  const { events, checkPassed, ...gate } = judge(loadTable().actions.commit, tree, {});
-  return { gate: { ...gate, checkPassed: checkPassed && new Date(checkPassed).toISOString() }, events };
+// onlyDocs(tree): the branch changes files, and all are docs. False when that cannot be told.
+function onlyDocs(tree) {
+  try {
+    const files = branchFiles(tree);
+    return files?.length > 0 && docsOnly(tree, files);
+  } catch { return false; }
+}
+
+// gateSteps(action, gate, tree): each step before a commit, by the gate's own judgement. One it
+// does not ask for is `unknown`: the log cannot say that it was done. When the gate judged, and
+// waives the reviews of a branch with only docs, such a review has `why`.
+function gateSteps(action, { state, asked, missing }, tree) {
+  if (state === 'off') return [];
+  const window = action.inReviewWindow;
+  const waived = ['clear', 'missing'].includes(state) && window?.skipWhen?.includes('docs-only') &&
+    window.steps.some((step) => !asked.includes(step)) && onlyDocs(tree);
+  return stepsOf(action).map((step) => {
+    if (asked.includes(step)) return { step, state: missing.includes(step) ? 'missing' : 'done' };
+    return { step, state: 'unknown', ...(waived && window.steps.includes(step) ? { why: 'docs only' } : {}) };
+  });
+}
+
+// viewGate(action, judgement, tree): what the model holds of a judgement of the commit gate, and its events.
+function viewGate(action, { events, checkPassed, asked, ...gate }, tree) {
+  const steps = gateSteps(action, { ...gate, asked }, tree);
+  return { gate: { ...gate, steps, checkPassed: checkPassed && new Date(checkPassed).toISOString() }, events };
+}
+
+// What git said of commits, by their hashes. A hash never changes what it names, so a page that
+// asks every two seconds starts git for this only after a commit.
+const known = new Map();
+function remember(key, ask) {
+  if (!known.has(key)) {
+    const answer = ask();
+    if (answer === null) return null;
+    known.set(key, answer);
+  }
+  return known.get(key);
+}
+
+// readRefs(root): the hash of each branch, here and of origin, by its full name.
+function readRefs(root) {
+  const out = git(root, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/heads', 'refs/remotes/origin');
+  return new Map((out ?? '').split('\n').filter(Boolean).map((l) => l.split(' ')));
+}
+
+// readCommits(tree, head, refs): how many commits head has that the main branch lacks, or null
+// when there is no main branch to compare with, and the last commit. It reads no index.
+function readCommits(tree, head, refs) {
+  const main = mainBranches(tree).flatMap((b) => [`refs/heads/${b}`, `refs/remotes/origin/${b}`]).map((r) => refs.get(r)).find(Boolean);
+  const ahead = main && head ? remember(`${main}..${head}`, () => git(tree, 'rev-list', '--count', `${main}..${head}`, '--')) : null;
+  const last = head && remember(head, () => git(tree, 'log', '-1', '--no-show-signature', '--format=%h%x00%cI%x00%s', head, '--'))?.split('\0');
+  return { ahead: ahead === null ? null : Number(ahead), lastCommit: last ? { hash: last[0], t: last[1], subject: last[2] } : null };
 }
 
 // readTree(tree): the uncommitted files and the gate. Without an index copy neither is known:
 // git is not run on the real index, which it could rewrite.
 function readTree(tree) {
+  const action = loadTable().actions.commit;
   try {
-    return withIndexCopy(tree, () => ({ uncommitted: countUncommitted(tree), ...readGate(tree) }));
+    return withIndexCopy(tree, () => ({ ...readUncommitted(tree), ...viewGate(action, judge(action, tree, {}), tree) }));
   } catch (e) {
     const reason = `the index cannot be copied (${e.code ?? e.message})`;
-    return { uncommitted: null, gate: { state: 'unknown', missing: [], reason, checkPassed: null }, events: [] };
+    return { uncommitted: null, files: [], ...viewGate(action, { state: 'unknown', asked: [], missing: [], reason, checkPassed: null, events: [] }, tree) };
   }
 }
 
@@ -166,13 +282,16 @@ function readWorktrees(root) {
       // Null for a bare repository; for a submodule git lists its git directory instead.
       path: dir && isDir(dir) ? git(dir, 'rev-parse', '--show-toplevel') : null,
       branch: get('branch')?.replace('refs/heads/', '') ?? null,
-      head: get('HEAD')?.slice(0, 7) ?? null,
+      head: get('HEAD'),
       main: i === 0,
     };
   }).filter((w) => w.path);
+  const refs = readRefs(root);
   return trees.map((w) => ({
     ...w,
+    head: w.head?.slice(0, 7) ?? null,
     current: real(w.path) === real(root),
+    ...readCommits(w.path, w.head, refs),
     ...readTree(w.path),
   }));
 }
@@ -281,14 +400,17 @@ function waitingOn(efforts, sessions) {
   return out;
 }
 
-// markStopped(efforts, trees): sets `stopped` on each effort whose autopilot run was stopped and
-// has not landed: the reason, from the run file. README.md still says autopilot is on then.
+// markStopped(efforts, trees): README.md goes on saying that autopilot is on after a run ended. So
+// from the run file, an effort whose work has landed gets `landed`, and one whose run was
+// stopped otherwise gets `stopped`, the reason.
 function markStopped(efforts, trees) {
   for (const tree of trees) {
     let run = null;
     try { run = readRun(gitDir(tree)); } catch { continue; }
-    const e = run?.stopped && run.stopped !== 'landed' && efforts.find((x) => run.folder.endsWith(`/${x.folder}`));
-    if (e && e.autopilot === 'on') e.stopped = String(run.stopped);
+    const e = run?.stopped && efforts.find((x) => run.folder.endsWith(`/${x.folder}`));
+    if (!e || e.autopilot !== 'on') continue;
+    if (run.stopped === 'landed') e.landed = true;
+    else e.stopped = String(run.stopped);
   }
 }
 

@@ -10,39 +10,10 @@
 
 import { collect } from './collect.mjs';
 import { IDLE_MS, serve } from './serve.mjs';
+import { render } from './text.mjs';
 import { CONTROL, clean, view } from './view.mjs';
 
-const cut = (s, n) => ([...s].length > n ? `${[...s].slice(0, n - 1).join('')}…` : s);
-
 const USAGE = 'usage: cli.mjs [dir] [--json | --serve [--port <n>]]';
-
-// render(v): the view as lines of text.
-function render(v) {
-  const lines = [];
-  const section = (title, items) => lines.push(...(lines.length ? [''] : []), title, ...items.map((i) => `  ${i}`));
-
-  section('Waiting on you', v.waiting.length
-    ? v.waiting.map((w) => cut(`${w.what}${w.where ? ` (${w.where}):` : ''} ${w.text}`, 160)) : ['nothing']);
-  if (!v.efforts.length) section('Efforts', ['none']);
-  for (const e of v.efforts) {
-    section(`Effort ${e.folder}: ${e.summary}`, [
-      ...e.sessions.map((s) => `${s.id.padEnd(4)} ${s.status.padEnd(12)} ${s.title}${s.note ? ` [${s.note}]` : ''}`),
-      ...e.notes,
-    ]);
-  }
-  section('Agent runs', [
-    ...v.runs.rows.map((r) => [r.state.padEnd(8), r.type, r.agent, r.when, ...r.notes].join('  ')),
-    ...v.runs.notes,
-  ]);
-  section('Worktrees', v.worktrees.flatMap((w) => [
-    `${w.path}  ${w.branch}${w.current ? '  (here)' : ''}  ${w.files}`,
-    ...w.gate.map((l) => `  ${l}`),
-  ]));
-  if (v.activity.length) {
-    section('Recent activity', v.activity.map((a) => `${a.when.padEnd(16)} ${a.kind}${a.text ? ` ${a.text}` : ''}`));
-  }
-  return lines.map((l) => l.trimEnd());
-}
 
 // parse(args): { dir, json, serve, port }, or null when they are wrong.
 function parse(args) {
@@ -81,5 +52,8 @@ else if (opts.serve) {
     (c) => (c === '\n' ? c : `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`));
   process.stdout.write(`${json}\n`);
 } else {
-  process.stdout.write(`${render(view(model)).join('\n')}\n`);
+  // Colour and line breaks are for a person at a terminal; a file or a pipe gets plain lines.
+  const { isTTY, columns } = process.stdout;
+  const lines = render(view(model, { asker: process.env.CLAUDE_CODE_SESSION_ID }), isTTY ? { colour: !process.env.NO_COLOR, width: columns || 80 } : {});
+  process.stdout.write(`${lines.join('\n')}\n`);
 }

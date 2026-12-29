@@ -119,7 +119,7 @@ export const docGlobs = (root) => readFact(root, 'docs') ?? DEFAULT_DOCS;
 
 // mainBranches(root): the main branch as the hooks read it: project.conf's main-branch,
 // else CLAUDE.md's "Main branch" line, else main and master.
-function mainBranches(root) {
+export function mainBranches(root) {
   const conf = readFact(root, 'main-branch');
   if (conf) return [conf[0]];
   try {
@@ -356,9 +356,10 @@ const findLast = (arr, from, to, f) => { for (let i = to - 1; i >= from; i--) if
 //   no-events  nothing is logged
 //   unknown    it cannot decide; `reason` says why
 //   off        scripts/check writes no stamp, so there is no gate
+// `asked` names the steps the rules ask for here, done or missing; it is empty when unknown.
 // The gates act on `missing` alone, so every other state lets the action through.
 export function judge(action, tree, ctx) {
-  const found = { state: 'unknown', missing: [], reason: null, checkPassed: null, events: [] };
+  const found = { state: 'unknown', asked: [], missing: [], reason: null, checkPassed: null, events: [] };
   if (!usesStamp(tree)) return { ...found, state: 'off' };
   const gd = gitDir(tree);
   if (!gd) return { ...found, reason: 'git cannot name its git directory' };
@@ -372,30 +373,39 @@ export function judge(action, tree, ctx) {
   }
   found.checkPassed = mtime(path.join(gd, STAMP));
   try {
-    const missing = missingSteps(action, tree, ctx, found.events, found.checkPassed);
-    return { ...found, state: missing.length ? 'missing' : 'clear', missing };
+    const { asked, missing } = askedSteps(action, tree, ctx, found.events, found.checkPassed);
+    return { ...found, state: missing.length ? 'missing' : 'clear', asked, missing };
   } catch (e) {
     return { ...found, reason: e.message };
   }
 }
 
-// missingSteps(action, tree, ctx, events, stampNow): the steps of the action missing in
-// this tree, by the rules in ADR-0015 (items 5 and 6).
-function missingSteps(action, tree, ctx, events, stampNow) {
+// stepsOf(action): every step steps.json has for the action, in the order to do them: the
+// reviews may change a file, and the check must follow the last edit.
+export const stepsOf = (action) => [...(action.inReviewWindow?.steps ?? []), ...(action.afterLastEdit?.steps ?? [])];
+
+// askedSteps(action, tree, ctx, events, stampNow): the steps of the action asked for in this
+// tree, and those of them that are missing, by the rules in ADR-0015 (items 5 and 6).
+function askedSteps(action, tree, ctx, events, stampNow) {
   // done(step, i): the step came after event i.
   const done = (step, i) => step === 'check'
     ? stampNow !== null && stampNow > (events[i].stamp ?? -Infinity)
     : findLast(events, i + 1, events.length, (e) => e.event === 'review' && e.skill === step) >= 0;
   const edit = (e) => e.event === 'edit';
   const code = (e) => edit(e) && !e.doc;
+  const asked = [];
   const missing = [];
+  const ask = (steps, i) => {
+    asked.push(...steps);
+    missing.push(...steps.filter((s) => !done(s, i)));
+  };
 
   const ale = action.afterLastEdit;
   if (ale) {
     const counts = ale.edits === 'any' ? edit : code;
     const last = findLast(events, 0, events.length, (e) => counts(e) &&
       (!ale.sameSession || e.session === ctx.session) && (!ale.mainOnly || !e.agent));
-    if (last >= 0) for (const s of ale.steps) if (!done(s, last)) missing.push(s);
+    if (last >= 0) ask(ale.steps, last);
   }
 
   // The review window starts at the later of the last commit (windowStart) and the last
@@ -407,11 +417,9 @@ function missingSteps(action, tree, ctx, events, stampNow) {
     const prompt = findLast(events, 0, lastCode, (e) => e.event === 'prompt');
     const start = windowStart(events, prompt + 1, tree, rw.sameWindow);
     const first = events.findIndex((e, k) => k >= start && code(e));
-    if (first >= 0 && !(rw.skipWhen?.includes('docs-only') && docsOnly(tree))) {
-      for (const s of rw.steps) if (!done(s, first)) missing.push(s);
-    }
+    if (first >= 0 && !(rw.skipWhen?.includes('docs-only') && docsOnly(tree))) ask(rw.steps, first);
   }
-  return missing;
+  return { asked, missing };
 }
 
 // windowStart(events, from, tree, reason): the index of the event the last commit's window
@@ -446,8 +454,8 @@ function sameWindow(tree, a, b, reason) {
 // checkpoint and then start a new window, and the squash would need no review.
 const skipReasons = (message) => [...message.matchAll(/^Review-skipped:[ \t]*(\S.*)/gm)].map((m) => m[1].toLowerCase());
 
-function docsOnly(tree) {
-  const files = branchFiles(tree);
+// docsOnly(tree, files): every file the branch changes is docs. Throws without a merge base.
+export function docsOnly(tree, files = branchFiles(tree)) {
   if (files === null) throw new Error('no merge base');
   const globs = docGlobs(tree);
   return files.every((f) => isDoc(f, globs));

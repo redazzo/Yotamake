@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Tests the status command and the model behind it (plugin/status/, ADR-0017) in throwaway
 # repositories, with a fake `claude` on the PATH. Prints failures only; exit 1 if any.
-# fixtures/status/ is cut down from the plan and decisions of a real effort (01ff485^).
+# fixtures/status/ is cut down from the plan and decisions of a real effort (01ff485^);
+# fixtures/status/effort/ is a made-up effort with all that the view reads.
 set -uo pipefail
-unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX CLAUDE_PROJECT_DIR
+unset CLAUDE_CODE_SESSION_ID GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX CLAUDE_PROJECT_DIR
 here="$(cd "$(dirname "$0")" && pwd)"
 cli=$here/../plugin/status/cli.mjs
 steps=$here/../plugin/hooks/steps.mjs
@@ -72,10 +73,27 @@ cp "$here/fixtures/status/"*.md "$r/.scratchpad/loop/"
 sessions='m.efforts[0].sessions.map((s) => s.id + ":" + s.status).join() === "S0:done,S1:done,S2:done,S3:done,S3b:todo,S4:done,S5:done,S6:done"'
 want "the real plan" "$r/sub" "m.efforts.length === 1 && $sessions && m.efforts[0].next === 'S3b'"
 want "a status with text after it" "$r" 'm.efforts[0].sessions[3].note === "split: S3a done, S3b below" && m.efforts[0].sessions[3].title === "The spike (F21–F24; A3, A4, A5)"'
-text_has "lists a session" "$r" '^  S3b  todo +The live spike run'
+text_has "lists a session" "$r" 'sessions done · 1 ready: S3b$'
 want "from a linked worktree" "$w" "m.efforts.length === 1 && $sessions && m.efforts[0].path === '$r/.scratchpad/loop'"
 want "each worktree's branch" "$w" "m.worktrees.map((t) => [t.path, t.branch, t.current].join()).join(' ') === '$r,main,false $w,feat/y,true'"
 want "decisions by column name" "$r" 'm.efforts[0].decisions.map((d) => d.id + ":" + d.state).join() === "P1:answered,P12:answered,D1:answered,D2:assumed,D8:answered"'
+
+# An effort's details, from files made as the templates say. The real plan above is from an
+# older effort: it has only a plan and decisions, so what is missing is null or empty, and no
+# problem.
+d=$tmp/details
+git init -q -b main "$d"; mkdir -p "$d/.scratchpad/new" "$d/.scratchpad/old"
+cp "$here/fixtures/status/effort/"*.md "$d/.scratchpad/new/"
+cp "$here/fixtures/status/plan.md" "$d/.scratchpad/old/"
+effort() { want "$1" "$d" "((e, same) => $2)(m.efforts[0], (a, b) => JSON.stringify(a) === JSON.stringify(b))"; }
+effort "an effort's title and goal" 'e.title === "Sign-in rework" && e.goal === "Users stay signed in safely, and can log out on every device."'
+effort "an effort's criteria" 'same(e.criteria, [{ id: "A1", text: "When a user signs in, they stay signed in for 30 days." }, { id: "A2", text: "When a refresh fails, the user is logged out." }])'
+effort "a session's branch, estimate and needs" 'same(e.sessions.map((s) => [s.branch, s.estimate, s.needs]), [[null, null, []], ["feat/log-in-form", "6 files, about 180 changed lines", []], ["the mother branch", "5 files, about 220 changed lines", ["S1"]], [null, null, ["S1", "S2"]]])'
+effort "a session's tasks" 'same(e.sessions.map((s) => s.tasks), [[], ["Build the form, with an error for a wrong password. - Keep the error texts in one file.", "Update the guide."], ["Add the store.", "Delete expired tokens."], []])'
+effort "a session's log entries" 'same(e.sessions.map((s) => s.log), [[{ heading: "2026-01-01 — S0: analysis, and the plan for S1 to S3", items: ["Wrote the plan.", "Next: S1."] }], [{ heading: "2026-01-02 — S1: log-in form", items: ["The form is merged; its error texts moved to one file.", "Left over: nothing."] }, { heading: "2026-01-03 — S1 and S2: a fix", items: ["Both use the new error texts."] }], [{ heading: "2026-01-03 — S1 and S2: a fix", items: ["Both use the new error texts."] }], []])'
+effort "the last log headings" 'same(e.log.map((h) => h.slice(0, 10)), ["2026-01-02", "2026-01-03", "2026-01-04"]) && !e.problems.length'
+want "an older effort without the details" "$d" '((e) => e.title === null && e.goal === null && !e.criteria.length && !e.problems.length && e.sessions.length === 8 && e.sessions.every((s) => s.branch === null && s.estimate === null && !s.tasks.length && !s.log.length))(m.efforts[1])'
+text_lacks "no problem line for missing details" "$d" 'problem:'
 
 # The same committed effort in two worktrees is one; the plan that changed last is shown.
 mkdir -p "$r/.sessions/both" "$w/.sessions/both"
@@ -115,7 +133,7 @@ fake_claude "echo '[{\"sessionId\":\"s1\",\"cwd\":\"$r/sub\",\"name\":\"one\",\"
 want "odd statuses" "$r" 'm.efforts[1].sessions.map((s) => [s.id, s.status, s.note].join("|")).join() === "S1|waiting for review|https://example.invalid/pr/1,S2|in progress|worktree ../x,S3|todo|,S4||"'
 want "what waits" "$r" 'm.waiting.map((x) => [x.kind, x.session, x.id, x.text].join("|")).join(" ; ") === "decision|S2|D1|Use a | b? ; review|S1||https://example.invalid/pr/1 ; session|s1||one: input needed"'
 want "sessions of this repository only" "$r" 'm.sessions.available && m.sessions.list.map((s) => s.id).join() === "s1,s2"'
-[[ $(status "$r" | head -2 | tail -1) == *"D1 (.scratchpad/odd, S2)"* ]] || fail "what waits is not listed first"
+[[ $(status "$r" | sed -n '1p;4,5p') == $'! 3 things wait on you\nWaiting on you\n  ! D1 (.scratchpad/odd, S2): Use a | b?' ]] || fail "what waits is not listed first"
 text_has "names a session with no status" "$r" 'problem: S4 has no status'
 
 # A parked session waits on the user, and so does its open decision; one for a session that
@@ -124,7 +142,7 @@ mkdir "$r/.scratchpad/parked"
 printf '## S1 — A — `parked: a yes to `paid` runs`\n## S2 — B — `todo`\nNeeds: S1\n' > "$r/.scratchpad/parked/plan.md"
 printf '| ID | Session | Question | Answer |\n|---|---|---|---|\n| D1 | S1 | Pay? | — |\n| D2 | S2 | Later? | — |\n| D3 | Close-out | End? | — |\n' > "$r/.scratchpad/parked/decisions.md"
 want "what a parked session waits for" "$r" 'm.waiting.filter((x) => x.effort === ".scratchpad/parked").map((x) => [x.kind, x.session, x.id, x.text].join("|")).join(" ; ") === "decision|S1|D1|Pay? ; parked|S1||a yes to paid runs"'
-text_has "a parked session waits on the user" "$r" '^  parked S1 \(\.scratchpad/parked\): a yes to paid runs$'
+text_has "a parked session waits on the user" "$r" '^  ! parked S1 \(\.scratchpad/parked\): a yes to paid runs$'
 rm -r "$r/.scratchpad/parked"
 
 # With no session left, every open decision waits, one for no numbered session too.
@@ -135,8 +153,8 @@ over='m.waiting.filter((x) => x.effort === ".scratchpad/over").map((x) => [x.ses
 want "a decision for later does not wait yet" "$r" "$over === ''"
 sed -i.bak 's/`todo`/`skipped`/' "$r/.scratchpad/over/plan.md"
 want "open decisions with no session left" "$r" "$over === 'S1|D1|Left open? ; |D2|Go on? ; |D3|Merge?'"
-text_has "an open decision of a session that is over" "$r" '^  D1 \(\.scratchpad/over, S1\): Left open\?$'
-text_has "an open decision of no numbered session" "$r" '^  D2 \(\.scratchpad/over\): Go on\?$'
+text_has "an open decision of a session that is over" "$r" '^  ! D1 \(\.scratchpad/over, S1\): Left open\?$'
+text_has "an open decision of no numbered session" "$r" '^  ! D2 \(\.scratchpad/over\): Go on\?$'
 
 # Without a temp folder there is no index copy, and git must not touch the real index: the
 # gate and the count are not known, and the rest still shows (A9).
@@ -175,9 +193,10 @@ same_next "next in the real plan" S3b < "$here/fixtures/status/plan.md"
 # The templates multi-session copies, as they are: a change of format shows here.
 templates=$here/../plugin/skills/multi-session/templates
 same_next "next in the plan template" S0 < "$templates/plan.md"
-cp "$templates/decisions.md" "$n/.scratchpad/p/"
+cp "$templates/"{decisions,spec,log}.md "$n/.scratchpad/p/"
 sed 's/.*"\(Autopilot: on (\)<yyyy-mm-dd>\(), mother branch\).*/\12026-01-01\2/' "$templates/README.md" > "$n/.scratchpad/p/README.md"
-want "the templates" "$n" 'm.efforts[0].problems.length === 0 && m.efforts[0].sessions.map((s) => s.id + ":" + s.status).join() === "S0:in progress,S1:todo" && m.efforts[0].decisions.map((d) => d.id + ":" + d.state).join() === "D1:open" && m.efforts[0].autopilot === "on"'
+want "the templates" "$n" 'm.efforts[0].problems.length === 0 && m.efforts[0].sessions.map((s) => s.id + ":" + s.status).join() === "S0:in progress,S1:todo" && m.efforts[0].decisions.map((d) => d.id + ":" + d.state).join() === "D1:open" && m.efforts[0].autopilot === "on" && [m.efforts[0].title, m.efforts[0].goal, m.efforts[0].sessions[1].branch, m.efforts[0].sessions[1].estimate].every((x) => x === null)'
+want "the spec and log templates" "$n" '((e) => e.criteria.map((c) => c.id).join() === "A1,A2" && !e.criteria.some((c) => /_Check:_|<!--/.test(c.text)) && e.sessions.map((s) => s.log.length).join() === "1,0")(m.efforts[0])'
 run_file=$(git -C "$n" rev-parse --absolute-git-dir)/yotamake-autopilot
 stopped() { printf '{"folder":"%s","owner":"s1","stopped":%s}' "$n/.scratchpad/p" "$1" > "$run_file"; }
 stopped '"finished"'
@@ -185,9 +204,10 @@ want "a stopped run" "$n" 'm.efforts[0].stopped === "finished" && m.waiting.some
 for why in null '"landed"'; do
     stopped "$why"; want "a run that is not waiting ($why)" "$n" 'm.efforts[0].stopped === null && !m.waiting.some((w) => w.kind === "stopped")'
 done
+want "a run that has landed" "$n" 'm.efforts[0].landed && m.efforts[0].autopilot === "on"'
 echo '{' > "$run_file"; want "an unreadable run file" "$n" 'm.efforts[0].stopped === null'
 rm "$run_file"
-rm "$n/.scratchpad/p/decisions.md" "$n/.scratchpad/p/README.md"
+rm "$n/.scratchpad/p/"{decisions,spec,log,README}.md
 printf '```\n## S0 — An example — `todo`\n```\n## S1 — A — `done: early`\n## S2 - B - `done` (note)\n## S3 — C — `todo`\n' | same_next "next past odd forms" S3
 printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_answer "next when all is over" "$all_done"
 printf '## S1 — The `done` flag — `in progress`\n' | same_next "next with a status word in the title" S1
@@ -280,6 +300,10 @@ rm -r "$r/.scratchpad/esc"
 gate() { want "$1" "$r" "((g) => $2)(m.worktrees[0].gate)"; }
 shell_note='edits made through the shell are not logged'
 gate "no events" 'g.state === "no-events" && !g.missing.length'
+# steps <name> <step:state,...>: each step, in the order to do them (A4).
+steps_are() { gate "$1" "g.steps.map((s) => s.step + ':' + s.state).join() === '$2'"; }
+steps_are "steps with no events" simplify:unknown,code-review:unknown,check:unknown
+want "no gate, no steps" "$e" 'm.worktrees[0].gate.state === "off" && !m.worktrees[0].gate.steps.length'
 text_has "says there are no events" "$r" 'no events logged, so the missing steps are not known'
 text_lacks "no events, nothing uncommitted" "$r" "$shell_note"
 printf 'y\n' > "$r/new file.js"
@@ -287,20 +311,43 @@ text_has "no events, but an uncommitted file" "$r" "$shell_note"
 event() { printf '{"session_id":"s1","cwd":"%s","tool_input":{"file_path":"%s","skill":"%s"}}' "$r" "$r/a.js" "${2:-}" | node "$steps" record "$1"; }
 event edit
 gate "after an edit" 'g.state === "missing" && g.missing.join() === "check,simplify,code-review"'
+steps_are "steps after an edit" simplify:missing,code-review:missing,check:missing
+event review simplify
+steps_are "steps after a review" simplify:done,code-review:missing,check:missing
 decided=$(printf '{"cwd":"%s"}' "$r" | node "$steps" decide commit)
 text_has "names the steps the commit gate does" "$r" "missing before a commit: $(cut -f2 <<<"$decided" | sed 's/,/, /g')\$"
 text_lacks "steps missing need no note" "$r" "$shell_note"
-event review simplify; event review code-review
+event review code-review
 touch -t 203001010000 "$r/.git/yotamake-check-passed"
 gate "after every step" 'g.state === "clear" && !g.missing.length'
+steps_are "steps after every step" simplify:done,code-review:done,check:done
 # A clear gate beside files the hooks may not have seen does not read as ready.
 printf 'z\n' >> "$r/a.js"; mkdir "$r/dir"; touch "$r/dir/1" "$r/dir/2"
 want "counts uncommitted files, untracked ones too" "$r" 'm.worktrees[0].uncommitted === 4 && m.worktrees[1].uncommitted === 0 && m.worktrees[0].gate.state === "clear"'
 text_has "a clear gate with uncommitted files" "$r" "but there are 4 uncommitted files, and $shell_note"
+want "names the uncommitted files" "$r" 'm.worktrees[0].files.join() === "a.js,dir/1,dir/2,new file.js" && !m.worktrees[1].files.length'
+git -C "$r" mv scripts/check scripts/check2
+want "a renamed file is one file" "$r" 'm.worktrees[0].uncommitted === 5 && m.worktrees[0].files.includes("scripts/check2") && !m.worktrees[0].files.some((f) => /check$/.test(f))'
+git -C "$r" mv scripts/check2 scripts/check
+for i in {1..30}; do : > "$r/dir/many$i"; done
+want "many uncommitted files" "$r" 'm.worktrees[0].uncommitted === 34 && m.worktrees[0].files.length === 20'
 rm -r "$r/dir" "$r/new file.js"; git -C "$r" checkout -q a.js
 text_lacks "a clear gate with nothing uncommitted" "$r" "$shell_note"
 text_has "a clear gate" "$r" 'no step missing before a commit, by the logged events'
-cp "$r/.git/yotamake-events" "$tmp/events"
+# A docs-only branch needs no review, so the log does not say that one was done.
+mkdir "$r/docs"; : > "$r/docs/a.md"; cp "$r/.git/yotamake-events" "$tmp/events"
+printf '{"event":"edit","path":"docs/a.md","doc":true,"head":"%s","stamp":null}\n' "$(git -C "$r" rev-parse HEAD)" > "$r/.git/yotamake-events"
+steps_are "steps after a doc edit" simplify:unknown,code-review:unknown,check:done
+rm -r "$r/docs"; cp "$tmp/events" "$r/.git/yotamake-events"
+# Commits the main branch lacks, by the name in project.conf, and the last commit.
+want "no commits ahead" "$r" 'm.worktrees.every((t) => t.ahead === 0 && t.lastCommit.subject === "init")'
+a=$tmp/ahead
+git init -q -b trunk "$a"; mkdir -p "$a/.claude/yotamake"; commit "$a" init
+want "no main branch to compare with" "$a" 'm.worktrees[0].ahead === null'
+printf 'main-branch trunk\n' > "$a/.claude/yotamake/project.conf"
+git -C "$a" switch -q -c feat/z; commit "$a" one; commit "$a" "two | three"
+want "commits ahead" "$a" '((t) => t.ahead === 2 && t.lastCommit.subject === "two | three" && t.lastCommit.hash === t.head && !Number.isNaN(Date.parse(t.lastCommit.t)))(m.worktrees[0])'
+want "no commit at all" "$tmp/unborn" 'm.worktrees[0].ahead === null && m.worktrees[0].lastCommit === null'
 echo '{"event":' >> "$r/.git/yotamake-events"
 gate "a broken line in the events log" 'g.state === "unknown" && !g.missing.length'
 text_has "says the log cannot be read" "$r" 'not known: yotamake-events has a line that cannot be read'
@@ -342,6 +389,202 @@ fake_claude 'exec sleep 30'; SECONDS=0
 runs "claude hangs" "d:running:false"
 [[ $SECONDS -lt 15 ]] || fail "a claude that hangs held the command for $SECONDS s"
 fake_claude "echo '[]'";                        runs "no sessions at all" "d:lost:true"
+
+# --- The words of both views (view.mjs) ----------------------------------------------
+# view <name> <dir> <JavaScript>: the expression holds for v, which is what /data answers.
+view() {
+    local out
+    out=$(PATH=$tmp/bin TMPDIR=$tmp/tmp node --input-type=module -e '
+const [collect, view, dir, code] = process.argv.slice(1);
+const v = (await import(view)).view(await (await import(collect)).collect(dir));
+if (!eval(code)) console.log(JSON.stringify(v).slice(0, 1500));' \
+        "$here/../plugin/status/collect.mjs" "$here/../plugin/status/view.mjs" "$2" "$3" 2>&1) && [[ -z $out ]] || fail "$1: not true: $3: $out"
+}
+v=$tmp/view vlog=$tmp/view/.git/yotamake-runs
+git init -q -b main "$v"; commit "$v" init
+sessions_of() { fake_claude "echo '[{\"sessionId\":\"s1\",\"cwd\":\"$v\",\"name\":\"one\",\"status\":\"$1\"}]'"; }
+headline() { view "$1" "$v" "((h) => $2)(v.headline)"; }
+
+# The headline says one of three things, and never more than is known (A5).
+sessions_of idle
+headline "a quiet headline" 'h.kind === "quiet" && h.title === "All quiet" && h.text === "Nothing needs you. No agent is running."'
+view "an empty repository in words" "$v" '!v.waiting.length && !v.efforts.length && !v.runs.timeline.rows.length && !v.worktrees[0].active && v.claude[0].kind === "idle"'
+mkdir -p "$v/.scratchpad/e"; printf '.scratchpad/\n' > "$v/.git/info/exclude"
+printf '## S1 — One (F1; A1–A3) — `in progress`\n' > "$v/.scratchpad/e/plan.md"
+headline "a plan in progress is not Claude at work" 'h.kind === "quiet" && h.text.endsWith("In progress in the plan: S1, One.")'
+sessions_of busy
+headline "a busy session" 'h.kind === "working" && h.title === "Claude is working" && h.text.startsWith("1 Claude session is busy.")'
+# The session that runs the command is busy with it; that is not work to report.
+for id in s1 s2; do
+    out=$(CLAUDE_CODE_SESSION_ID=$id status "$v" | head -1)
+    [[ $id:$out == "s1:✓ All quiet" || $id:$out == "s2:● Claude is working" ]] || fail "asked by session $id: '$out'"
+done
+sessions_of idle; run_line start a s1 > "$vlog"
+headline "a running agent" 'h.title === "Claude is working" && h.text.startsWith("1 agent is running.")'
+view "a run older than the timeline" "$v" '((t) => t.since === "4 h 0 min ago, or earlier" && t.rows[0].from === 0 && t.rows[0].to === 100)(v.runs.timeline)'
+no_claude
+headline "a run that is not confirmed" 'h.kind === "working" && h.title === "Claude may be working" && h.text.includes("not confirmed: claude is not on the PATH")'
+rm "$vlog"
+headline "without a list of sessions, not quiet" 'h.kind === "unsure" && h.title === "Nothing waits on you" && h.text.includes("is not known: claude is not on the PATH") && v.runs.noList.startsWith("note: claude is not")'
+sessions_of waiting
+headline "a session that waits" 'h.kind === "waiting" && h.title === "One thing waits on you" && v.claude[0].kind === "waits"'
+sessions_of idle; mkdir "$vlog"
+headline "a run log that cannot be read is not quiet" 'h.kind === "unsure" && h.title === "Nothing waits on you" && h.text.startsWith("Whether an agent is running is not known") && v.runs.problems.length === 1'
+rmdir "$vlog"
+# README.md still says autopilot is on once the run has landed; the view does not (A6).
+printf 'Autopilot: on (2026-01-01), mother branch `x`.\n' > "$v/.scratchpad/e/README.md"
+printf '## S1 — One — `done`\n' > "$v/.scratchpad/e/plan.md"
+for why in null landed; do
+    [[ $why == null ]] && active=true || active=false
+    printf '{"folder":"%s","owner":"s1","stopped":%s}' "$v/.scratchpad/e" "$([[ $why == null ]] && echo null || echo '"landed"')" > "$v/.git/yotamake-autopilot"
+    view "autopilot, stopped: $why" "$v" "v.efforts[0].active === $active && Boolean(v.efforts[0].autopilot) === $active"
+done
+rm "$v/.git/yotamake-autopilot" "$v/.scratchpad/e/README.md"
+
+# Every session is of one kind, with its state in words, and the counts add up (A6).
+cat > "$v/.scratchpad/e/plan.md" <<'P'
+## S0 — Zero — `done` (early)
+## S1 — One (F1, F2; A1–A3) — `in progress`
+Branch: feat/one
+Needs: S0, S0
+Estimate: 2 files
+
+1. Build it.
+2. Test it.
+## S2 — Two (of three) — `parked: a yes`
+## S3 — Three — `todo`
+Needs: S1, S9
+## S4 — Four — `todo`
+## S5 — Five — `waiting for review: x`
+## S6 — Six — `skipped`
+## S7 — Seven
+## S8 — Eight — `in progress`
+Needs: S4
+P
+printf '| ID | Session | Question | Answer |\n|---|---|---|---|\n| D1 | S1 | Now? | — |\n| D2 | S3 | Later? | — |\n| D3 | S1 | Which? | assumed (2026-01-01): this one. If wrong, a day |\n| D4 | S1 | Old? | yes |\n' > "$v/.scratchpad/e/decisions.md"
+mkdir "$v/.scratchpad/a"; printf '## S1 — A — `todo`\n' > "$v/.scratchpad/a/plan.md"
+sessions_of idle
+ve() { view "$1" "$v" "((e, same) => $2)(v.efforts[0], (a, b) => JSON.stringify(a) === JSON.stringify(b))"; }
+view "the active effort first" "$v" 'v.efforts.map((e) => e.folder + e.active).join() === ".scratchpad/etrue,.scratchpad/afalse" && v.efforts[1].line === "Next: S1, A"'
+ve "the counts" 'same(e.counts, { done: 1, progress: 2, review: 1, parked: 1, ready: 1, blocked: 1, skipped: 1, unknown: 1, total: 9 })'
+ve "the progress in words" 'e.progress.join(" · ") === "1 of 9 sessions done · 2 in progress · 1 waiting for review · 1 parked · 1 ready · 1 blocked · 1 skipped · 1 with no known status"'
+ve "each state in words" 'same(e.sessions.map((s) => s.state), ["Done (early)", "In progress", "Parked: a yes", "Blocked: needs S1, S9 (not in the plan)", "Ready to start", "Waits for review: x", "Skipped", "No status in the plan", "In progress, but it needs S4"])'
+ve "IDs apart from the title" 'same(e.sessions.slice(1, 3).map((s) => [s.name, s.facts.find((f) => f.key === "refs")?.text ?? null]), [["One", "F1, F2; A1–A3"], ["Two (of three)", null]])'
+ve "what a session needs" 'same([1, 3, 0].map((i) => e.sessions[i].facts.find((f) => f.key === "needs")?.text ?? null), ["S0 (done)", "S1 (in progress), S9 (not in the plan)", null])'
+ve "the decisions" 'same(e.decisions.map((d) => [d.id, d.state, d.text, d.cost]), [["D1", "open", "Waits for your answer", null], ["D2", "open", "Open, not asked yet", null], ["D3", "assumed", "Claude assumed (2026-01-01): this one.", "If wrong, a day"], ["D4", "answered", "Answered: yes", null]]) && e.sessions[1].decisions.length === 3'
+headline "several things wait" 'h.title === "3 things wait on you"'
+view "the session whose details show" "$v" 'v.efforts.map((e) => e.current).join() === "S1,S1"'
+
+# The text has the page's order, a mark and the state in words for each session, and what an
+# inactive effort has in two lines (A9).
+printf '# Rework — working memory\n\nStarted 2026-01-01. Make it **work**.\n' > "$v/.scratchpad/e/README.md"
+printf '# Log\n\n## 2026-01-01 — S0: zero\n\n- Done.\n' > "$v/.scratchpad/e/log.md"
+printf 'x\n' > "$v/new.js"
+{ run_line start a s1; run_line start b gone; run_line start c s1; run_line stop c s1 2; } > "$vlog"
+shown() { # <name> <text>: the text has these lines, one below the other.
+    [[ $'\n'$(status "$v")$'\n' == *$'\n'"$2"$'\n'* ]] || fail "the text, $1: $(status "$v")"
+}
+order=$(status "$v" | grep -E '^[^ ]' | tr '\n' '|')
+[[ $order == '! 3 things wait on you|Waiting on you|Effort .scratchpad/e: next is S1|Effort .scratchpad/a: next is S1|On the way to a commit|Agents|Claude sessions|Worktrees|Recent activity|' ]] || fail "the order of the text: $order"
+shown "an active effort" 'Effort .scratchpad/e: next is S1
+  Rework
+  Make it **work**.
+  ████▓▓▓▓▓░░░░░░░░░░░ 1 of 9 sessions done · 2 in progress · 1 waiting for review · 1 parked · 1 ready · 1 blocked · 1 skipped · 1 with no known status
+
+  ✓ S0 Zero            Done (early)
+  ● S1 One             In progress
+  ! S2 Two (of three)  Parked: a yes
+  · S3 Three           Blocked: needs S1, S9 (not in the plan)
+  ○ S4 Four            Ready to start
+  ! S5 Five            Waits for review: x
+  – S6 Six             Skipped
+  ! S7 Seven           No status in the plan
+  ● S8 Eight           In progress, but it needs S4
+
+  Details of S1
+    Branch: feat/one
+    Needs: S0 (done)
+    Estimate: 2 files
+    IDs: F1, F2; A1–A3
+    Tasks in the plan:
+      1. Build it.
+      2. Test it.
+
+  All decisions: 2 open, 1 assumed, 1 answered
+    ! D1 Now?
+      Waits for your answer
+    ~ D3 Which?
+      Claude assumed (2026-01-01): this one. If wrong, a day
+
+  Latest from the log
+    2026-01-01 — S0: zero
+
+  problem: S7 has no status in plan.md'
+shown "an inactive effort" 'Effort .scratchpad/a: next is S1
+  ░░░░░░░░░░░░░░░░░░░░ 0 of 1 session done · 1 ready: S1
+'
+text_has "the way to a commit" "$v" '^  main \(here\)  1 file changed$'
+text_has "the names of the files" "$v" '^    Files: new\.js$'
+text_has "a running agent" "$v" '^  ● running  Explore  a  started '
+text_has "a lost agent" "$v" '^  ! lost     Explore  b  started '
+text_has "the finished agents in one line" "$v" '^  1 finished; the newest, Explore, ran 2 min, ended '
+text_has "a Claude session" "$v" "^  ○ one  Idle  $v\$"
+# A long text is cut, but a state is not.
+long=$(printf 'word %.0s' {1..99})
+printf '# %s\n' "$long" > "$v/.scratchpad/e/README.md"
+printf '## S1 — One — `parked: %send`\n' "$long" > "$v/.scratchpad/e/plan.md"
+text_has "a long title is cut" "$v" '^  (word ){39}word…$'
+text_has "a long state is not" "$v" '^  ! S1 One  Parked: (word ){99}end$'
+
+# Colour and line breaks are for a terminal only (A9). A pipe stands in for one: the command
+# sees what a terminal would give it.
+as_terminal() { # <options of the command>; NO_COLOR is the caller's
+    PATH=$tmp/bin TMPDIR=$tmp/tmp node --input-type=module -e '
+Object.assign(process.stdout, { isTTY: true, columns: 60 });
+const [cli, ...args] = process.argv.slice(1);
+process.argv = [process.execPath, cli, ...args];
+await import(cli);' "$cli" "$@"
+}
+# codes <name> <yes|no> <JavaScript>: stdin has colour codes or not, no other control character,
+# and the expression holds for it without them.
+codes() {
+    node -e '
+const t = require("fs").readFileSync(0, "utf8"), text = t.replace(/\x1b\[\d+m/g, "");
+process.exit((t !== text) === (process.argv[1] === "yes") && !/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(text) && eval(process.argv[2]) ? 0 : 1)' "$2" "$3" || fail "$1"
+}
+printf '## S1 — a\033[31mb — `in progress`\n' > "$v/.scratchpad/e/plan.md"
+narrow='text.split("\n").every((l) => [...l].length <= 60 || !l.trim().includes(" ")) && text.includes("a[31mb")'
+(unset NO_COLOR; as_terminal "$v") | codes "colour on a terminal" yes "$narrow"
+NO_COLOR='' as_terminal "$v" | codes "an empty NO_COLOR" yes "$narrow"
+NO_COLOR=1 as_terminal "$v" | codes "no colour with NO_COLOR" no "$narrow"
+(unset NO_COLOR; status "$v") | codes "no colour in a pipe" no 'text.includes("a[31mb")'
+(unset NO_COLOR; as_terminal "$v" --json) | codes "no colour in the JSON" no 'JSON.parse(text)'
+rm "$vlog" "$v/new.js" "$v/.scratchpad/e/README.md" "$v/.scratchpad/e/log.md"
+rm -r "$v/.scratchpad/a"; printf '## S1 — One — `todo`\n' > "$v/.scratchpad/e/plan.md"
+headline "only questions wait" 'h.title === "One question for you"'
+
+# The way to a commit. A review says "started", never "done"; a step the gate does
+# not ask for says so, with the reason only where it is known.
+way() { view "$1" "$2" "v.worktrees[0].steps.map((s) => s.name + ':' + s.kind + ':' + s.state).join() === '$3'"; }
+way "nothing to commit" "$r" ''
+mv "$r/.git/yotamake-events" "$tmp/events"; printf 'new\n' >> "$r/a.js"
+rm "$r/.git/yotamake-check-passed"; event edit; event review simplify
+way "a review and no check" "$r" 'Edit:done:1 file,Simplify:started:started,Code review:now:next,Check:todo:to do,Commit:todo:to do'
+event review code-review; touch -t 203001010000 "$r/.git/yotamake-check-passed"
+way "every step" "$r" 'Edit:done:1 file,Simplify:started:started,Code review:started:started,Check:done:passed,Commit:now:next'
+rm "$r/.git/yotamake-events"
+way "steps that are not known" "$r" 'Edit:done:1 file,Simplify:off:not known,Code review:off:not known,Check:off:not known,Commit:todo:to do'
+git -C "$r" checkout -q a.js; mkdir "$r/docs"; : > "$r/docs/a.md"
+printf '{"event":"edit","path":"docs/a.md","doc":true,"head":"%s","stamp":null}\n' "$(git -C "$r" rev-parse HEAD)" > "$r/.git/yotamake-events"
+way "reviews of docs only" "$r" 'Edit:done:1 file,Simplify:off:not required (docs only),Code review:off:not required (docs only),Check:done:passed,Commit:now:next'
+printf 'new\n' >> "$r/a.js" # code that no edit event tells of, as from a shell command
+way "reviews not required, reason not known" "$r" 'Edit:done:2 files,Simplify:off:not required,Code review:off:not required,Check:done:passed,Commit:now:next'
+git -C "$r" checkout -q a.js
+git -C "$r" branch -m main odd # no main branch to compare with
+way "reviews without a merge base" "$r" 'Edit:done:1 file,Simplify:off:not required,Code review:off:not required,Check:done:passed,Commit:now:next'
+git -C "$r" branch -m odd main
+rm -r "$r/docs"; mv "$tmp/events" "$r/.git/yotamake-events"
+fake_claude "echo '[]'"
 
 # --- collect.mjs in a server: silent, and one listing for many calls ---------------
 rm -f "$tmp/calls"
@@ -454,7 +697,7 @@ const hostile = "<img src=x onerror=alert(1)></script><script>alert(2)</script>"
 const titles = async () => {
     const res = await ask("/data" + query);
     assert.equal(res.headers["content-type"], "application/json; charset=utf-8");
-    return JSON.parse(res.body).efforts[0].sessions.map((s) => s.title);
+    return JSON.parse(res.body).efforts.find((e) => e.folder.endsWith("/loop")).sessions.map((s) => s.name);
 };
 assert.ok(!(await titles()).includes(hostile));
 fs.appendFileSync(plan, `\n## S99 — ${hostile} — \`todo\`\n`);
@@ -466,11 +709,11 @@ assert.equal(res.headers["content-type"], "text/html; charset=utf-8");
 assert.equal(res.body, fs.readFileSync(page, "utf8"));' "$r/.scratchpad/loop/plan.md" "$page"
 in_node "the page gets a decision of no numbered session" '
 const { waiting } = JSON.parse((await ask("/data" + query)).body);
-assert.deepEqual(waiting.filter((w) => w.what === "D2"), [{ what: "D2", where: ".scratchpad/over", text: "Go on?" }]);'
+assert.deepEqual(waiting.filter((w) => w.what === "D2"), [{ what: "D2", where: ".scratchpad/over", text: "Go on?", from: "Decision D2 · .scratchpad/over" }]);'
 rm -r "$r/.scratchpad/over"
 grep -q '^const EVERY_MS = 2000;' "$page" || fail "the page does not ask every 2 seconds"
-grep -nE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|setHTML|srcdoc|eval\(|new Function|https?://|@import|url\(' "$page" &&
-    fail "the page has markup from strings, or an outside address"
+grep -nE 'style=|\.style\b|cssText|[{ ,]style:|onclick|innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|createContextualFragment|setHTML|srcdoc|eval\(|new Function|https?://|@import|url\(' "$page" &&
+    fail "the page has markup from strings, an inline style or handler, or an outside address"
 sed -n '/^<script>$/,/^<\/script>$/p' "$page" | sed '1d;$d' > "$tmp/page.js"
 [[ -s $tmp/page.js ]] && node --check "$tmp/page.js" || fail "the page's script does not parse"
 

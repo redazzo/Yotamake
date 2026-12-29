@@ -172,7 +172,8 @@ plugin/
   status/
     collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
     view.mjs                       puts the model into words, for the text and the page
-    cli.mjs                        prints them as text, or the model as JSON; --serve starts the page
+    text.mjs                       lays the words out as text, with symbols and colours
+    cli.mjs                        prints that text, or the model as JSON; --serve starts the page
     serve.mjs                      the page's server: 127.0.0.1 only, a token, GET only, stops when idle
     page.html                      the live page; asks for the view every 2 seconds
   output-styles/plain-english.md   short sentences, plain words (pick it with /output-style)
@@ -378,9 +379,10 @@ own commit, a push and a merge each wait for another; at `pr`, only the merge do
 [`autopilot.md`](./plugin/reference/autopilot.md)).
 
 **Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`
-([`status`](./plugin/skills/status/SKILL.md)). It shows what waits on you, each effort's
-sessions, the agents that ran, and the steps missing before a commit in each worktree. Ask for
-the live page to get the same in your browser, on your machine only. While autopilot is busy,
+([`status`](./plugin/skills/status/SKILL.md)). It starts with one headline: something
+waits on you, Claude is working, or all is quiet. Then it shows each effort's goal, progress and
+sessions, the steps left before a commit, and the agents. Ask for the live page to get the same in
+your browser, on your machine only. While autopilot is busy,
 run it from a second terminal; the skill gives you the command. It only reads
 ([status-view.md](./docs/reference/status-view.md)).
 
