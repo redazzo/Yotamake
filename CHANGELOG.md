@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.54.0 — 2026-12-29
 
 - **Two kinds of decision record in your projects.** Next to an ADR, for the system's structure, there is
   now a DDR (design decision record), for a choice within it. `write-doc` has one bar for both and a test
