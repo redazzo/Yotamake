@@ -7,9 +7,9 @@ owns: [design]
 
 # Design
 
-What the parts of the harness are, what each one hides from the others, and how they work together
-now. It stays high level: each part links to the doc that owns its detail. The rules a change must
-follow are in [CLAUDE.md](../../CLAUDE.md), **Architecture**. The reasons are in the
+How the harness takes one change from request to merge, which parts do that, and what each part hides
+from the others. It stays high level: each part links to the doc that owns its detail. The rules a change
+must follow are in [CLAUDE.md](../../CLAUDE.md), **Architecture**. The reasons are in the
 [decision records](../decisions/README.md). What must stay true whatever the design is in
 [requirements.md](./requirements.md), and the words used here are in the [glossary](./glossary.md).
 
@@ -21,6 +21,112 @@ skills and most hooks come in a plugin, installed once per machine. An **install
 each repository: the project's facts, its gate, and the few scripts that must work without the plugin.
 What happened in a session is kept in small files in the git directory, so that a hook judges what
 Claude did, not what it says.
+
+## The main flow: one change, from request to merge
+
+Everything in the harness serves this flow. One loop holds it together: **Claude acts, a hook or
+`scripts/check` records it, and a gate judges the record.** When a step is missing, the gate names it and
+Claude goes back to do it.
+
+```mermaid
+flowchart TD
+  ask(["You ask for a change"]) --> size{"Step 1: Fits one session?"}
+  size -->|no, and you agree| multi["multi-session<br/>splits it into sessions"]
+  multi -->|each session| branch
+  size -->|yes| branch["Step 2: Cut a branch"]
+  branch --> design["Step 3: Design:<br/>reuse code, fit the rules"]
+  design -->|conflict| you(["You decide"])
+  you --> design
+  design --> edit["Step 4: Edit the code<br/>and the doc that owns it"]
+  edit --> check["Step 5: Run scripts/check"]
+  check -->|fails| edit
+  check -->|passes| review["Step 6: Review the whole diff once,<br/>fix, and check again"]
+  review --> gate{"Step 7: Commit gate:<br/>checked and reviewed?"}
+  gate -->|a step is missing| check
+  gate -->|yes| pr["Step 8: Push and<br/>open a pull request"]
+  pr --> merge(["Step 9: You merge"])
+
+  log[("The record:<br/>check stamp, event log")]
+  edit -.->|recorded| log
+  check -.->|recorded| log
+  review -.->|recorded| log
+  log -.->|judged| gate
+
+  classDef user fill:#fde68a,stroke:#b45309,color:#000
+  classDef judge fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  class ask,you,merge user
+  class gate judge
+```
+
+Yellow is you, and blue is the gate. The diagram shows `Autonomy: pr`. At `Autonomy: ask`, you also say yes
+before the commit and before the push. In a project without pull requests, step 8 is left out and the merge
+is a local one.
+
+Each session starts with hooks that tell Claude the branch and the active efforts. They also set git's hooks
+path, if nothing else uses it, and say when the harness is out of date or toki is installed.
+
+| Step | What happens | What backs it up |
+|---|---|---|
+| 1. Size | `simple-session` estimates the change. For work too big for one session it stops and offers `multi-session` | Only the skill |
+| 2. Branch | Claude cuts a branch from main | `pre-edit-main-branch.sh` refuses an edit on main |
+| **3. Design** | Before any edit, Claude looks for code to reuse. It stops and asks you when the change would break the **Architecture** section, a requirement or a decision. For a major choice it compares two designs ([module-design.md](../../plugin/reference/module-design.md)) | The skill, and the design read in step 6 |
+| 4. Edit | Claude changes the code and the doc that owns it | Hooks log the edit, run the project's check for that file, and show Claude a failure |
+| **5. Check** | `scripts/check` runs the checks that match the change, and stamps a pass | `stop-check-ran.sh` sends Claude back once when it ends a turn with unchecked code |
+| **6. Review** | `/simplify`, `/code-review` and a design read by a fresh agent. Claude fixes what they find and runs the check again, without a second review | `record-event.sh` logs the two commands, for the commit gate. No gate checks that the design read ran |
+| **7. Commit** | Claude commits. The commit is refused on main, or when the check has not passed since the last edit or a review is missing. A branch of docs only needs no review, nor does a commit whose message says why it was skipped. A version bump, where the project has one, is a commit of its own after this | `pre-bash-git.sh` with the step evaluator, then git's own pre-commit hook, which runs the fast checks |
+| 8. Push | Claude pushes the branch and opens the pull request | An `ask` rule or the push guard, then CI, which runs every check |
+| **9. Merge** | You merge. For a pull request, Claude never does | An `ask` rule on `git merge`; at `Autonomy: pr`, the push guard asks about `gh pr merge` |
+
+The numbers are this document's own. [`simple-session`](../../plugin/skills/simple-session/SKILL.md) owns the
+steps and numbers them differently from step 7 on.
+
+**Where it stops for you.** A session stops when the work is too big, at a design conflict, and at the merge.
+What lies between depends on the `Autonomy` line. At `ask`, Claude reports after step 6, and waits for your
+yes to commit and to push. At `pr`, your first approval already covers the commits, the push and the pull
+request. Claude still stops before the push when something is wrong, such as a check it cannot get to pass
+([DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md),
+[autonomy-pr.md](../../plugin/reference/autonomy-pr.md)).
+
+**Guards that hold at every step.** `pre-edit-protect.sh` refuses to read or edit a file on the protected
+list. `ask` rules make Claude Code ask you before a rebase, a hard reset or a tag.
+
+**When a hook cannot decide,** the work goes on. There are two exceptions: the push guard asks, and the
+main-branch rule holds when a hook cannot tell whether a change is a small one. [hooks.md](./hooks.md) says
+how each hook decides, and what gets past it.
+
+## Variations on the main flow
+
+| Variation | What is different |
+|---|---|
+| [Small change](../decisions/ddr/0005-small-changes-without-the-harness.md) | No branch, design step or review is required. The check still is |
+| Only docs changed | No design step. The review is one read of the changed sections |
+| Only comments or typos changed in code | No design step and no review |
+| Several sessions | A first session, S0, writes a plan in a working folder. Each later session is steps 2 to 9 for one part of it. On a branch the environment assigns, all sessions share that branch and one merge |
+| Autopilot | You approve the plan once. Steps 3 to 5 repeat for each session, which ends in a checkpoint commit or is parked when it needs you. Steps 6 to 9 come once, at the end. An effort with a committed folder differs (below) |
+| Paid runs | Two optional steps: an evaluator before the review, and a review of the pull request before the merge |
+
+### Autopilot
+
+The main conversation drives the run and does not do the sessions itself. It takes the next ready
+session from `plan.md`, starts a fresh agent for it, runs `scripts/check` on the result and saves it as
+a checkpoint commit. A session that needs the user is parked. The Stop hook sends the conversation back
+while a session is ready. At the end the evaluator tries the work, if the project has it on. The
+checkpoints then become one change again, which gets one review and one commit. An effort with a committed
+folder has no checkpoints: each session is reviewed, committed and pushed.
+[ADR-0020](../decisions/adr/0020-autopilot-run-with-an-owner.md) and
+[DDR-0008](../decisions/ddr/0008-autopilot-parks-and-checkpoints.md) say why;
+[autopilot.md](../../plugin/reference/autopilot.md) has the steps.
+
+### Paid runs
+
+`pr-review.sh` reviews a pull request, and `evaluate.sh` tries each criterion of a spec in a throwaway
+clone. Both are off until the project names a model. Claude or a person starts them, never a hook or CI.
+Both go through `model-run.sh`, which sets the model and the spend cap, and fails when a run did not do
+what was asked. So a failed run never looks like a clean one
+([ADR-0022](../decisions/adr/0022-paid-runs-as-capped-project-scripts.md),
+[pr-review.md](../../plugin/reference/pr-review.md), [evaluate.md](../../plugin/reference/evaluate.md)).
+
+## The parts
 
 ```mermaid
 flowchart LR
@@ -57,20 +163,18 @@ flowchart LR
   steps <-->|log and judge| state
 ```
 
-## The parts
-
-| Part | What it is for | What it hides from the others |
-|---|---|---|
-| Skills, `plugin/skills/` | The method, one folder per skill | How a kind of work is done. Others name a skill's step by its heading |
-| Reference texts, `plugin/reference/` | Text that several skills share, or that few sessions need | Paths most sessions never take, so the skills stay short |
-| Bash hooks, `plugin/hooks/*.sh` | Meet each event of Claude Code, and block or let through | The form of the hook input, and how to find the git command in a shell line |
-| Step evaluator, `steps.mjs` with `steps.json` | Logs what happened, and says which steps are missing | The log's format, the review window, and what counts as a doc. A hook only gets the missing steps |
-| Autopilot run, `run-file.mjs` and `autopilot.mjs` | Knows which conversation owns a run, and when to send it back | The run file. Claude changes it only through the command |
-| Plan parser, `plan.mjs` | Reads the sessions in a `plan.md`, and which are ready | The plan's Markdown |
-| Status view, `plugin/status/` | Shows where the work stands | Where all the state is. One collector reads it, and the text and the page show its model |
-| Installer, `install.sh` with `template/` | Sets up or refreshes a repository | Which files belong to the harness, and how settings are merged |
-| Project scripts, `.claude/yotamake/*.sh` | What must work without the plugin | Each its own job. `model-run.sh` hides how a paid run is started, capped and checked |
-| The gate, `scripts/check` | All the project's checks behind one command | The project's stack. Callers see only `PASS`, `FAIL` and the stamp |
+| Part | Step in the flow | What it is for | What it hides from the others |
+|---|---|---|---|
+| Skills, `plugin/skills/` | All | The method, one folder per skill | How a kind of work is done. Others name a skill's step by its heading |
+| Reference texts, `plugin/reference/` | All, when a step needs more than its skill says | Text that several skills share, or that few sessions need | Paths most sessions never take, so the skills stay short |
+| Bash hooks, `plugin/hooks/*.sh` | Session start, 2, 4 to 7 | Meet each event of Claude Code, and block or let through | The form of the hook input, and how to find the git command in a shell line |
+| Step evaluator, `steps.mjs` with `steps.json` | 2, 4 to 7, autopilot | Logs what happened, and says which steps are missing | The log's format, the review window, and what counts as a doc. A hook only gets the missing steps |
+| Autopilot run, `run-file.mjs` and `autopilot.mjs` | Autopilot | Knows which conversation owns a run, and when to send it back | The run file. Claude changes it only through the command |
+| Plan parser, `plan.mjs` | Autopilot, and the status view | Reads the sessions in a `plan.md`, and which are ready | The plan's Markdown |
+| Status view, `plugin/status/` | None: it only watches | Shows where the work stands | Where all the state is. One collector reads it, and the text and the page show its model |
+| Installer, `install.sh` with `template/` | Before the first change | Sets up or refreshes a repository | Which files belong to the harness, and how settings are merged |
+| Project scripts, `.claude/yotamake/*.sh` | Session start, 8, 9, paid runs | What must work without the plugin | Each its own job. `model-run.sh` hides how a paid run is started, capped and checked |
+| The gate, `scripts/check` | 5, 7, 8 | All the project's checks behind one command | The project's stack. Callers see only `PASS`, `FAIL` and the stamp |
 
 `CLAUDE.md` is the interface between the method and a project: skills read facts only from its named
 sections ([ADR-0002](../decisions/adr/0002-project-facts-in-named-claude-md-sections.md)). Hooks and scripts
@@ -80,65 +184,7 @@ read a copy of a few of them from `project.conf`
 Two parts serve only this repository: `plugin/evals/`, paid tests of the skills, and `site/`, the landing
 site. No other part needs them.
 
-## The main flows
-
-### A session, from request to merge
-
-1. At the start, project hooks set git's hooks path, if nothing else uses it, and tell Claude the branch and the
-   active efforts. Plugin hooks add a line when the harness is out of date or toki is installed.
-2. `simple-session` sizes the change and cuts a branch. Work too big for one session goes to
-   `multi-session`, which splits it and keeps a working folder.
-3. **Design comes before code.** The skill looks for code to reuse, and stops to ask when the change
-   would break the **Architecture** section, a requirement or a decision. For a major choice it compares two
-   designs first ([module-design.md](../../plugin/reference/module-design.md)).
-4. Claude edits code and the doc that owns it, then runs `scripts/check` and the review.
-5. At `Autonomy: ask` it reports and waits for a yes to commit. At `pr` the first approval already covers
-   the commits, the push and the pull request
-   ([DDR-0009](../decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)). The merge always waits for
-   the user.
-
-A [small change](../decisions/ddr/0005-small-changes-without-the-harness.md) skips the branch and the review,
-but not the check.
-
-### The gates on the way
-
-| Moment | What decides | What it wants |
-|---|---|---|
-| Read or edit a file | `pre-edit-protect.sh` | A file that is not on the protected list |
-| Edit a file | `pre-edit-main-branch.sh` | A branch other than main, or a small change |
-| After an edit | `post-edit-check.sh`, `post-edit-mark.sh` | Nothing: one runs the project's check for that file and shows Claude a failure, the other logs the edit |
-| `git commit` | `pre-bash-git.sh`, which asks the step evaluator; then git's own pre-commit hook | A branch other than main, a passing check after the last edit, and both reviews, unless only docs changed or the message states a waiver; then the fast checks |
-| `git push` | An `ask` rule, or at `Autonomy: pr` the push guard | The user's yes, given now or for this branch |
-| Merge, rebase, hard reset, tag | `ask` rules | The user's yes |
-| End of a turn | `stop-check-ran.sh`, which asks the step evaluator | A passing check after this session's last code edit, and no ready session in this conversation's own autopilot run |
-| A push to the server | The CI workflow | Every check |
-
-[hooks.md](./hooks.md) says how each one decides, and what gets past it. A hook that cannot decide lets
-the work go on. There are two exceptions: the push guard asks, and the main-branch rule holds when a hook
-cannot tell whether a change is a small one.
-
-### An autopilot run
-
-The main conversation drives the run and does not do the sessions itself. It takes the next ready
-session from `plan.md`, starts a fresh agent for it, runs `scripts/check` on the result and saves it as
-a checkpoint commit. A session that needs the user is parked. The Stop hook sends the conversation back
-while a session is ready. At the end the evaluator tries the work, if the project has it on. The
-checkpoints then become one change again, which gets one review and one commit. An effort with a committed
-folder has no checkpoints: each session is reviewed, committed and pushed.
-[ADR-0020](../decisions/adr/0020-autopilot-run-with-an-owner.md) and
-[DDR-0008](../decisions/ddr/0008-autopilot-parks-and-checkpoints.md) say why;
-[autopilot.md](../../plugin/reference/autopilot.md) has the steps.
-
-### The paid runs
-
-`pr-review.sh` reviews a pull request, and `evaluate.sh` tries each criterion of a spec in a throwaway
-clone. Both are off until the project names a model. Claude or a person starts them, never a hook or CI.
-Both go through `model-run.sh`, which sets the model and the spend cap, and fails when a run did not do
-what was asked. So a failed run never looks like a clean one
-([ADR-0022](../decisions/adr/0022-paid-runs-as-capped-project-scripts.md),
-[pr-review.md](../../plugin/reference/pr-review.md), [evaluate.md](../../plugin/reference/evaluate.md)).
-
-### Install and refresh
+## Before the first change: install and refresh
 
 `install.sh` does both, and can be run again at any time. It refreshes harness-owned files, which it knows
 by a header line, and copies project-owned files only when they are missing. It merges its entries into
@@ -147,7 +193,11 @@ by a header line, and copies project-owned files only when they are missing. It 
 change in a project-owned file, the installer does not make it. A session-start hook sees that the
 recorded version is older, and Claude offers the [upgrade](../../plugin/reference/upgrades.md).
 
-## Where state is kept
+## Look things up
+
+You do not need these tables to understand the design. Use them when you change the harness.
+
+### Where state is kept
 
 **In the git directory.** Nothing here is committed, so a new clone starts with none of it: the Stop
 and commit gates have nothing to judge before the first edit, no push is approved, and the counts are at
@@ -180,7 +230,7 @@ status view, and `chore/yotamake-harness` and `chore/yotamake-upgrade` are branc
 | A `Review-skipped:` line in a commit message | Claude | The commit gate; the push guard, for checkpoints |
 | A hidden marker in a pull request comment | `pr-review.sh` | `pr-review.sh`, to know which reviews were done |
 
-## With and without the plugin
+### With and without the plugin
 
 A clone can be opened by someone without the plugin, or in a cloud session. This decides where a guard
 sits.
@@ -197,7 +247,7 @@ sits.
 So without the plugin nothing refuses an unreviewed commit or an edit on main. `CLAUDE.md` then tells
 Claude which steps to follow by hand.
 
-## What it relies on in Claude Code
+### What it relies on in Claude Code
 
 The harness has no control over these. The probes behind them, with dates and versions, are in
 [hooks.md](./hooks.md#what-claude-code-tells-the-hooks).
@@ -217,7 +267,7 @@ The harness has no control over these. The probes behind them, with dates and ve
 CI runs the checks each week on the newest Claude Code. That finds a plugin that is no longer valid. It
 does not find a changed hook event, since the hook tests use made-up input.
 
-## Knowledge held in two places on purpose
+### Knowledge held in two places on purpose
 
 Mostly, one side must work without the plugin, so it cannot share code with the other. Change both sides
 together ([the rule](../guides/changing-the-harness.md#knowledge-held-in-two-places)).
