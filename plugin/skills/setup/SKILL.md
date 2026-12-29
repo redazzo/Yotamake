@@ -97,8 +97,8 @@ from guesses:
   them today), **Shared code** (where the reused helpers live), **Patterns** (how the code
   already handles errors, config, logging and data access) and **Constraints** (limits the repository
   states, such as the runtime version in `package.json` `engines` or the build file, the CI
-  matrix, or the licence). Use the style's entry in the catalogue to check the Boundaries and Patterns lines
-  for rules the style implies that the code keeps but the lines leave out. Show the proposal
+  matrix, or the licence). Use the style's entry in the catalogue to check the Boundaries and
+  Patterns lines for rules the style implies that the code keeps but the lines leave out. Show the proposal
   and ask the user to confirm it: these lines become rules the sessions stop on, so a wrong
   boundary blocks real work. A boundary the code already breaks goes in the report, not in the
   line. For **Domain language**, follow "Where the glossary lives" in

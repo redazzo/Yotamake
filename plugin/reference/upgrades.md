@@ -32,7 +32,8 @@ an older copy can stay as it is.
   line with a command in it, or no tool creates the project's migration files.
 - **Apply:** add a `**Create with:**` line after `Filename pattern`, from the plugin's
   `template/CLAUDE.md`, with the command that creates a migration and leaves every database alone.
-  Confirm the command with the user. Check too that `Filename pattern` is the one the existing migrations follow.
+  Confirm the command with the user. Check too that `Filename pattern` is the one the
+  existing migrations follow.
 
 ## 0.54.0 — Design decision records and a design document
 

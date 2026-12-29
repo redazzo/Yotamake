@@ -19,9 +19,12 @@ command.
 
 With one, the migration tool names and writes the file itself. Run the command instead of steps 1 to
 4, and do not rename the file. Fill in `{description}` with a snake_case summary of the invocation
-argument: one word of lowercase letters, digits and underscores, never the argument as typed. **Do not run it if it would change a
-database in any way,** by applying this migration or an earlier one that is still pending, or by
-resetting anything, or if you cannot tell. Say so and ask.
+argument: one word of lowercase letters, digits and underscores, never the argument as typed. **Do not
+run it if it would change a database in any way,** by applying this migration or an earlier one that
+is still pending, or by resetting anything, or if you cannot tell. Say so and ask.
+
+If the command makes no file (some tools write nothing until the schema has changed), show its output
+and stop. Never write the file by hand then: the tool may skip a file it did not make.
 
 ## Steps
 

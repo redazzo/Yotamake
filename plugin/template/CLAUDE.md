@@ -134,7 +134,8 @@ behaviour.
   migration tool's own, e.g. Flyway's `V{N}__{snake_case_description}.sql` -->
 - **Create with:** <!-- Only when the migration tool makes the file itself; else delete this line.
   A command that creates the file and leaves every database alone, e.g.
-  `alembic revision -m "{description}"` or `pnpm drizzle-kit generate --name {description}`. -->
+  `alembic revision -m "{description}"` or
+  `pnpm drizzle-kit generate --custom --name {description}`. -->
 - **Apply locally:** <!-- e.g. `supabase migration up --local` -->
 - **Apply remotely:** <!-- e.g. `supabase db push` --> — **reaches the remote database. Never use it
   for local testing.**
