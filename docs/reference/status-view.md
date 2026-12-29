@@ -84,7 +84,7 @@ the same.
   decisions and log entries. The one in progress or parked shows first, else the next, else the last. A click,
   or Tab and Enter, shows another. An assumed decision says what it costs if it is wrong.
 - **A review says "started"**, never "done": nothing logs its end. A step the gate does not ask
-  for says "not asked for", and one it cannot judge "not known".
+  for says "not required", with "(docs only)" where that is why, and one it cannot judge "not known".
 
 **How it stays live.** It asks for the status again 2 seconds after each answer, never with two requests
 open. It changes only what differs, so the chosen session, open folds, focus, scroll position and
@@ -190,7 +190,8 @@ code, before any commit message is known.
 | `off` | `scripts/check` writes no stamp, so there is no gate |
 
 `gate.steps` lists each step (`step`, `state`) in the order to do them, the reviews before the
-check. It is empty when the state is `off`.
+check. It is empty when the state is `off`. A review that the gate waives because the branch changes only
+docs also has `why`.
 
 | Step state | Meaning |
 |---|---|

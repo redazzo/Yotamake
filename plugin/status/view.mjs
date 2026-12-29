@@ -239,7 +239,7 @@ function viewSteps(w) {
   const gate = steps.map((s) => ({
     name: STEP[s.step] ?? capital(s.step),
     ...(s.state === 'missing' ? { kind: s === first ? 'now' : 'todo', state: s === first ? 'next' : 'to do' }
-      : s.state === 'unknown' ? { kind: 'off', state: judged ? 'not asked for' : 'not known' }
+      : s.state === 'unknown' ? { kind: 'off', state: judged ? `not required${s.why ? ` (${s.why})` : ''}` : 'not known' }
         : s.step === 'check' ? { kind: 'done', state: 'passed' } : { kind: 'started', state: 'started' }),
   }));
   return [

@@ -563,7 +563,8 @@ rm "$vlog" "$v/new.js" "$v/.scratchpad/e/README.md" "$v/.scratchpad/e/log.md"
 rm -r "$v/.scratchpad/a"; printf '## S1 — One — `todo`\n' > "$v/.scratchpad/e/plan.md"
 headline "only questions wait" 'h.title === "One question for you"'
 
-# The way to a commit. A review says "started", never "done"; a step nobody asked for says so.
+# The way to a commit. A review says "started", never "done"; a step the gate does
+# not ask for says so, with the reason only where it is known.
 way() { view "$1" "$2" "v.worktrees[0].steps.map((s) => s.name + ':' + s.kind + ':' + s.state).join() === '$3'"; }
 way "nothing to commit" "$r" ''
 mv "$r/.git/yotamake-events" "$tmp/events"; printf 'new\n' >> "$r/a.js"
@@ -575,7 +576,13 @@ rm "$r/.git/yotamake-events"
 way "steps that are not known" "$r" 'Edit:done:1 file,Simplify:off:not known,Code review:off:not known,Check:off:not known,Commit:todo:to do'
 git -C "$r" checkout -q a.js; mkdir "$r/docs"; : > "$r/docs/a.md"
 printf '{"event":"edit","path":"docs/a.md","doc":true,"head":"%s","stamp":null}\n' "$(git -C "$r" rev-parse HEAD)" > "$r/.git/yotamake-events"
-way "steps nobody asked for" "$r" 'Edit:done:1 file,Simplify:off:not asked for,Code review:off:not asked for,Check:done:passed,Commit:now:next'
+way "reviews of docs only" "$r" 'Edit:done:1 file,Simplify:off:not required (docs only),Code review:off:not required (docs only),Check:done:passed,Commit:now:next'
+printf 'new\n' >> "$r/a.js" # code that no edit event tells of, as from a shell command
+way "reviews not required, reason not known" "$r" 'Edit:done:2 files,Simplify:off:not required,Code review:off:not required,Check:done:passed,Commit:now:next'
+git -C "$r" checkout -q a.js
+git -C "$r" branch -m main odd # no main branch to compare with
+way "reviews without a merge base" "$r" 'Edit:done:1 file,Simplify:off:not required,Code review:off:not required,Check:done:passed,Commit:now:next'
+git -C "$r" branch -m odd main
 rm -r "$r/docs"; mv "$tmp/events" "$r/.git/yotamake-events"
 fake_claude "echo '[]'"
 

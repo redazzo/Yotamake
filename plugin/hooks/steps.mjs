@@ -454,8 +454,8 @@ function sameWindow(tree, a, b, reason) {
 // checkpoint and then start a new window, and the squash would need no review.
 const skipReasons = (message) => [...message.matchAll(/^Review-skipped:[ \t]*(\S.*)/gm)].map((m) => m[1].toLowerCase());
 
-function docsOnly(tree) {
-  const files = branchFiles(tree);
+// docsOnly(tree, files): every file the branch changes is docs. Throws without a merge base.
+export function docsOnly(tree, files = branchFiles(tree)) {
   if (files === null) throw new Error('no merge base');
   const globs = docGlobs(tree);
   return files.every((f) => isDoc(f, globs));

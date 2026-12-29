@@ -11,7 +11,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { autopilotState, blockedSessions, isOver, parsePlan, readySessions } from '../hooks/plan.mjs';
 import { readRun } from '../hooks/run-file.mjs';
-import { git, gitDir, isDir, judge, loadTable, mainBranches, mtime, readRunLog, stepsOf } from '../hooks/steps.mjs';
+import { branchFiles, docsOnly, git, gitDir, isDir, judge, loadTable, mainBranches, mtime, readRunLog, stepsOf } from '../hooks/steps.mjs';
 
 const LIST_TIMEOUT_MS = 2000;
 // How long a session listing is reused: a good one, and a failed one.
@@ -204,16 +204,31 @@ function readUncommitted(tree) {
   return { uncommitted: names.length, files: names.slice(0, MAX_FILES) };
 }
 
-// gateSteps(action, gate): each step before a commit, by the gate's own
-// judgement. One it does not ask for is `unknown`: the log cannot say that it was done.
-function gateSteps(action, { state, asked, missing }) {
-  if (state === 'off') return [];
-  return stepsOf(action).map((step) => ({ step, state: missing.includes(step) ? 'missing' : asked.includes(step) ? 'done' : 'unknown' }));
+// onlyDocs(tree): the branch changes files, and all are docs. False when that cannot be told.
+function onlyDocs(tree) {
+  try {
+    const files = branchFiles(tree);
+    return files?.length > 0 && docsOnly(tree, files);
+  } catch { return false; }
 }
 
-// viewGate(action, judgement): what the model holds of a judgement of the commit gate, and its events.
-function viewGate(action, { events, checkPassed, asked, ...gate }) {
-  const steps = gateSteps(action, { ...gate, asked });
+// gateSteps(action, gate, tree): each step before a commit, by the gate's own judgement. One it
+// does not ask for is `unknown`: the log cannot say that it was done. When the gate judged, and
+// waives the reviews of a branch with only docs, such a review has `why`.
+function gateSteps(action, { state, asked, missing }, tree) {
+  if (state === 'off') return [];
+  const window = action.inReviewWindow;
+  const waived = ['clear', 'missing'].includes(state) && window?.skipWhen?.includes('docs-only') &&
+    window.steps.some((step) => !asked.includes(step)) && onlyDocs(tree);
+  return stepsOf(action).map((step) => {
+    if (asked.includes(step)) return { step, state: missing.includes(step) ? 'missing' : 'done' };
+    return { step, state: 'unknown', ...(waived && window.steps.includes(step) ? { why: 'docs only' } : {}) };
+  });
+}
+
+// viewGate(action, judgement, tree): what the model holds of a judgement of the commit gate, and its events.
+function viewGate(action, { events, checkPassed, asked, ...gate }, tree) {
+  const steps = gateSteps(action, { ...gate, asked }, tree);
   return { gate: { ...gate, steps, checkPassed: checkPassed && new Date(checkPassed).toISOString() }, events };
 }
 
@@ -249,10 +264,10 @@ function readCommits(tree, head, refs) {
 function readTree(tree) {
   const action = loadTable().actions.commit;
   try {
-    return withIndexCopy(tree, () => ({ ...readUncommitted(tree), ...viewGate(action, judge(action, tree, {})) }));
+    return withIndexCopy(tree, () => ({ ...readUncommitted(tree), ...viewGate(action, judge(action, tree, {}), tree) }));
   } catch (e) {
     const reason = `the index cannot be copied (${e.code ?? e.message})`;
-    return { uncommitted: null, files: [], ...viewGate(action, { state: 'unknown', asked: [], missing: [], reason, checkPassed: null, events: [] }) };
+    return { uncommitted: null, files: [], ...viewGate(action, { state: 'unknown', asked: [], missing: [], reason, checkPassed: null, events: [] }, tree) };
   }
 }
 
