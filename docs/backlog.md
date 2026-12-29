@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-25
+updated: 2026-12-27
 owns: [open-work-register]
 ---
 
@@ -839,6 +839,22 @@ A reference file under `plugin/reference/`, like `architecture-styles.md`, with 
 test and boundary-check lines for Node, Python, Go and Rust. `setup` would read it on demand.
 It stays generic: the plugin offers examples, and the project's `scripts/check` holds the
 choice.
+
+## `scripts/check` does not say where it came from
+
+**Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
+**Next review date:** 2027-03-27 · **Added:** 2026-12-27 · **Trigger to act:** the next change to
+`plugin/template/scripts/check`, or another user asks who owns the file.
+
+A user of an installed repository could not tell whether `scripts/check` was the harness's or the
+project's, and asked whether it should sit in a folder such as `.yotamake/`. Its header says that the
+file belongs to the project, but not that the harness put it there. Add that to the header, for example:
+"Started from the Yotamake template; this project owns it."
+
+Moving the file was considered, and the advice was to leave it. It is project-owned (ADR-0001), most of
+its checks are the project's own, it has to run without the plugin, and the pre-commit hook, the CI
+workflow and the skills all name the path. Files that only the harness uses already sit in
+`.claude/yotamake/`.
 
 ## No size cap on `CLAUDE.md`
 
