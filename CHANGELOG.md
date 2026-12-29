@@ -8,7 +8,7 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
-## Unreleased
+## 0.55.0 — 2026-12-29
 
 - **Examples for TypeScript, Python and Java.** The files a new project gets now hold example commands for
   all three, in `scripts/check` and the CI workflow, and a Java linter for the per-edit checks.
