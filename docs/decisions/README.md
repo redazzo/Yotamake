@@ -27,6 +27,10 @@ Ask: **does it change the system's parts, their boundaries, or what they depend 
 Both kinds share one number series and the rules below, and a change must follow both. Cite a record
 by its kind and number, e.g. DDR-0018.
 
+This page owns the bar and the test for this repository. The `write-doc` skill still has an older bar
+and only the name ADR, until the second phase of DDR-0024's work changes it. Where they differ, this page
+wins.
+
 **The user's yes.** Ask the user before writing an ADR. A DDR may be written as Proposed on the
 branch, and the session's report asks for the yes.
 
@@ -61,13 +65,16 @@ successor. An **Amends** line keeps the old name and adds where the change now s
 no decision.
 
 **Two one-off edits.** Records in force were edited in place twice, each time with the user's yes. No
-decision, status, date or item number changed, and Git holds the earlier text. Neither is a precedent:
-the rule above stands.
+decision or item number changed, and Git holds the earlier text. Neither is a precedent: the rule above
+stands.
 
 - **2026-12-24:** to cite requirements ([DDR-0019](./0019-requirements-apart-from-decisions.md), item 5).
 - **2026-12-29:** to rename those that hold a design choice from ADR to DDR: 0005, 0016, 0018, 0019 and
   0023, in their headings and wherever a live file cites them. Superseded records, work records and old
   changelog entries still say ADR.
+
+On 2026-12-29, 0005, 0008 and 0017 also got a section, and a word on their Status line, for an amendment of
+2026-12-25. It stood only in records that were superseded that day.
 
 ## Index
 

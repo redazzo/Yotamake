@@ -118,7 +118,7 @@ reads: `read_fact` in `lib.sh` serves the bash hooks, and `readFact` in `steps.m
 the evaluator; a test keeps the two equal. ADR-0010 was accepted on 2026-11-18. It is superseded:
 [ADR-0025](./0025-one-step-evaluator.md), item 6, now says this.
 
-## Amendment (2026-12-25): more keys, more readers, and a drift check for all of them
+## Amendment (2026-12-25, written here 2026-12-29): more keys, more readers, and a drift check for all of them
 
 `project.conf` also holds `autonomy`, and the model, effort and budget of the pull request review and of
 the evaluator, read by project scripts as well as hooks (items 1 and 4). The drift check covers every key

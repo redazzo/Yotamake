@@ -136,7 +136,7 @@ push, rebase, `reset --hard`, tag and the release keep their full stop. Everythi
 stands. ADR-0013 is superseded: [ADR-0029](./0029-stop-points-and-push-guard.md),
 item 2, now says this.
 
-## Amendment (2026-12-25): a skipped session does not block
+## Amendment (2026-12-25, written here 2026-12-29): a skipped session does not block
 
 A session may also start when one it needs is `skipped`, not only done (rule 3). ADR-0021 made this
 change, and [DDR-0028](./0028-autopilot-parks-and-checkpoints.md),

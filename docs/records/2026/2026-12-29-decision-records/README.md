@@ -62,5 +62,6 @@ assumed, and the user has yet to confirm them.
 
 ## What is left
 
-- The second phase: templates, the skills' design steps, evals and the site.
+- The second phase: templates, the skills' design steps, evals and the site. Until then the `write-doc` skill
+  keeps its older bar and only the name ADR, and the register says that it wins here.
 - [Restate DDR-0005 with its amendments](../../../backlog.md#restate-ddr-0005-with-its-amendments)

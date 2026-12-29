@@ -11,8 +11,6 @@ status: current
 - **Supersedes:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md), together with
   [ADR-0025](./0025-one-step-evaluator.md), and with the changes that ADR-0021, ADR-0022 and DDR-0023
   made to it. No gate decides differently.
-- **Amends:** [ADR-0021](./0021-autopilot-runs-to-the-end.md), item 14: that rule now stands here,
-  unchanged (item 3).
 - **Builds on:** ADR-0025 (the parts that apply these rules);
   [DDR-0031](./0031-one-approval-to-a-reviewed-pull-request.md) (the pull request review).
 

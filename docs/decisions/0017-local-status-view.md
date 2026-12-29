@@ -76,7 +76,7 @@ accepting a new kind of part to maintain.
 - `plugin/status/`, `plugin/skills/status/SKILL.md`
 - [status-view.md](../reference/status-view.md): how it works now
 
-## Amendment (2026-12-25): the viewer uses the hooks' plan parser
+## Amendment (2026-12-25, written here 2026-12-29): the viewer uses the hooks' plan parser
 
 The viewer reads `plan.md` with a parser that the hooks own, and can say that an unfinished effort has
 nothing ready (item 1). ADR-0021 made this change, and [ADR-0027](./0027-autopilot-run-with-an-owner.md), item 2,

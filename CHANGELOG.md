@@ -14,7 +14,8 @@ how a release closes it.
   what it is given and what it may do. `pr-review.md` lists the `git` commands the reviewer gets. Both
   behave as before.
 - **New names for decisions in comments and one message.** Yotamake now keeps two kinds of decision
-  record, and split three long ones. The commit gate's refusal names DDR-0026 instead of ADR-0015. It refuses the same commits.
+  record: an ADR for its structure, and a DDR (design decision record) for a choice within it. It split
+  three long ones. The commit gate's refusal names DDR-0026 instead of ADR-0015. It refuses the same commits.
 
 ## 0.53.0 — 2026-12-29
 
