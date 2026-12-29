@@ -1,6 +1,6 @@
 ---
 name: improve-architecture
-description: Review the design of existing code, read-only — find shallow modules worth deepening (by the deletion test, starting from the parts git history shows change most), places where the code and CLAUDE.md's Architecture section disagree, and code names that clash with the project's glossary — and report rated candidates with a top pick. Then hand the chosen one to a session, the backlog or an ADR. Use when the user runs /yotamake:improve-architecture or asks for an architecture review of the code.
+description: Review the design of existing code, read-only — find shallow modules worth deepening (by the deletion test, starting from the parts git history shows change most), places where the code and CLAUDE.md's Architecture section disagree, and code names that clash with the project's glossary — and report rated candidates with a top pick. Then hand the chosen one to a session, the backlog or a decision record. Use when the user runs /yotamake:improve-architecture or asks for an architecture review of the code.
 disable-model-invocation: true
 ---
 
@@ -20,8 +20,9 @@ candidate needs runs later, as a session.
 
 It reads the **Architecture** section of `CLAUDE.md` (all its lines), the project's
 requirements, if any (`docs/reference/requirements.md`, or a `## Requirements` list in
-`CLAUDE.md`), and the titles of the accepted ADRs in `docs/decisions/`; read an ADR in full only when a candidate touches it
-(step 3). If the section is missing or still holds `FILL IN` placeholders, say so once, judge
+`CLAUDE.md`), and the titles of the accepted decision records (ADRs and DDRs) in
+`docs/decisions/`; read one in full only when a candidate touches it (step 3). Read the design document
+(`docs/reference/design.md`) too, if there is one. If the **Architecture** section is missing or still holds `FILL IN` placeholders, say so once, judge
 the code by the structure it already has, and report no drift: there is nothing to compare
 against. Point out that `/yotamake:setup` can fill it in.
 
@@ -69,8 +70,8 @@ For each candidate:
 - **Rating:** `Strong` (the friction is clear and the change pays back soon), `Worth
   exploring`, or `Speculative`.
 - **Requirements:** if it would break one, drop it.
-- **ADRs:** if it goes against an accepted ADR, drop it, unless the friction is bad enough
-  to reopen that ADR. Then keep it, and say which ADR and why it is worth reopening.
+- **Decisions:** if it goes against an accepted decision record, drop it, unless the friction is
+  bad enough to reopen that record. Then keep it, and say which one and why it is worth reopening.
 - **Fit:** the deepened shape must fit **Style**, **Boundaries** and **Patterns**. If it
   needs a new kind of part or a new pattern, say so: that is a design change the user
   decides first.
@@ -86,7 +87,7 @@ Start with one line: where you looked and why (the hot spots, or the area the us
 Then the candidates, strongest first, each as:
 
 - **Title:** what changes, e.g. "Merge `name.js` into `greet.js`".
-- **Rating**, and the ADR it would reopen, if any.
+- **Rating**, and the decision record it would reopen, if any.
 - **Files:** the paths involved.
 - **Problem:** one or two sentences: what hurts, in the words of `module-design.md`.
 - **Change:** one or two sentences: the deeper shape, or the fix to the code or to
@@ -118,13 +119,15 @@ For each candidate the user decides on:
   terms the user accepts are sessions too.
 - **Explore the shape first.** Talk through the deepened module with the user before any
   session: what it hides, its interface, what sits behind each seam, which tests survive,
-  and what it is called. Use the rules in `module-design.md`, and give your recommendation
+  and what it is called. Use the rules in `module-design.md`, "Design it twice" for a major
+  choice, and give your recommendation
   on each question. Name it with a glossary word; settle a missing one by
   `domain-language.md`, and add it to the proposed terms.
 - **Later.** Offer a `docs/backlog.md` entry with a trigger to act.
-- **Rejected for a reason that will last.** Offer an ADR: "Want me to record this as an ADR
-  so future reviews don't suggest it again?" Offer only when the reason passes the test in
-  `write-doc`, "Write it".
+- **Rejected for a reason that will last.** Offer a decision record: "Want me to record this
+  decision so future reviews don't suggest it again?" Offer only when the reason passes the bar in
+  `write-doc`, "Write it", which also says which kind it is.
 
-A backlog entry or an ADR is written in a session, with the `write-doc` skill. In a repository with no `docs/README.md` (a lite install) there is no backlog or ADR folder:
+A backlog entry or a decision record is written in a session, with the `write-doc` skill. In a
+repository with no `docs/README.md` (a lite install) there is no backlog or decisions folder:
 list what is left over in the report instead.

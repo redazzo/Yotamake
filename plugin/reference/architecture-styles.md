@@ -184,8 +184,8 @@ the Style line with the place they apply.
 Start from what matters most: change rate, team count, deploy independence, scale, latency,
 testability, and the constraints. Name two or three candidate styles, give each one's fit
 and cost against those needs, and recommend one. Prefer the simplest style that meets them;
-a modular monolith can split into services later, but merging services back is costly. A
-choice that is costly to reverse gets an ADR.
+a modular monolith can split into services later, but merging services back is costly. The
+choice shapes every part, so it gets an ADR when it passes the bar in `write-doc`, "Write it".
 
 ## Changing the style
 

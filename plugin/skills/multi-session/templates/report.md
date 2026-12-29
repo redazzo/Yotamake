@@ -19,7 +19,8 @@ up-to-date main branch.
 
 ## Decisions and design
 
-- **ADRs added or changed:** <each with its status; new ones are Proposed> or "none".
+- **Decision records added or changed:** <each ADR and DDR with its status; new ones are Proposed, and
+  the user says yes or no to each> or "none".
 - **Requirements added:** <each one quoted, with its ID. The user confirms
   or refuses each> or "none".
 - **Architecture section of CLAUDE.md:** <what changed> or "unchanged".

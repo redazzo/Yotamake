@@ -140,7 +140,8 @@ above stops the work, do not write the report or ask its question yet:
    stopped, so do not `stop` it again. Fill in `report.md` as that step says, with the pull request's
    link, and notify the user. If the folder is gone, give the report in the chat only. Parked sessions
    and their questions come first. Ask for one thing: to merge the pull request, and to mark it ready first
-   if it is a draft. Proposed ADRs and new requirements stay proposed until the user confirms them.
+   if it is a draft. Proposed decision records and new requirements stay proposed until the user
+   confirms them.
 
 - **No session finished:** there is no pull request. Report what is parked, and ask only for those
   answers.

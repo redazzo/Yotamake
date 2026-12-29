@@ -103,6 +103,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Use `sed -i.bak`, not `sed -i` | Check (`portable sed`) |
 | Look in Shared code before writing new code | Review (`/simplify` and the design read) |
 | A change that crosses a Boundary or goes against an accepted decision stops and asks | Review (the design read), after the change is made |
+| A major choice, one that would earn a decision record, compares two really different designs, and why one lost is written down | Nothing. `module-design.md` says how; the plan, the record or the session's report shows it |
 | A change that would break a requirement stops and asks | Review (the design read), after the change is made. What checks each one is in [requirements.md](./requirements.md) |
 | Only the user's yes adds, changes or drops a requirement | Nothing. `write-doc` and the session's report ask for it |
 
@@ -111,7 +112,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Rule | Enforcer |
 |---|---|
 | A change in behaviour updates the doc that owns it | Review. A docs-only branch gets no review, only the fit read (`simple-session`, "Review"): an instruction, with no hook or check |
-| `README.md` owns the overview: what exists, not how each part works. `design.md` owns how the parts work together | Nothing. The fit read and the review are the only reads of it |
+| `README.md` owns the overview: what exists, not how each part works. `design.md` owns how the parts work together | Nothing. The design read reports a statement in `design.md` that a change makes wrong; else the fit read and the review are the only reads of them |
 | Decision records are never edited, only superseded or amended | Nothing |
 | The user says yes before an ADR is written; a DDR may be Proposed on the branch, and the report asks | Nothing |
 | Knowledge held in two places is changed on both sides ([changing-the-harness.md](../guides/changing-the-harness.md#knowledge-held-in-two-places)) | Tests for some pairs, by the table in [design.md](./design.md#knowledge-held-in-two-places-on-purpose); nothing for the rest |

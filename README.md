@@ -56,7 +56,7 @@ session it adds a few lines to Claude's context (the branch and whether it is th
 branch, any active multi-session effort and its next session, and the rule that every change
 but a small one runs as a session), so the method holds even when a skill does not fire.
 
-**Lite mode.** For a small repo that does not want the docs system (ADRs, records, backlog),
+**Lite mode.** For a small repo that does not want the docs system (decision records, work records, backlog),
 run `install.sh <repo> --lite`, or ask `/yotamake:setup` for lite mode. It installs
 `CLAUDE.md`, `scripts/check`, the pre-commit hook, the hook config and settings, but nothing
 under `docs/` or `scripts/docs/`. It writes those paths into `.claude/yotamake/skip`, so later
@@ -138,7 +138,7 @@ plugin/
     page.html                      the live page; asks for the view every 2 seconds
   output-styles/plain-english.md   short sentences, plain words (pick it with /output-style)
   reference/architecture-styles.md styles with the boundaries, patterns and gates each implies
-  reference/module-design.md       deep and shallow modules, seams, the deletion test
+  reference/module-design.md       shaping a new module, judging an old one, two designs for a major choice
   reference/domain-language.md     the glossary: its rules, its format, naming drift
   reference/upgrades.md            per version: what to add to a repo's own files, and how
   reference/autopilot.md           multi-session autopilot: sessions run in agents on one branch
@@ -229,16 +229,24 @@ criteria in one short file before any code. Each criterion names a check that fa
 is met, and an ordered task list is optional. Then it hands over to a session. Fixes, renames
 and refactors skip it.
 
+**Design.** Before any edit, a session looks for code to reuse and checks the change against the
+**Architecture** section, the requirements and the accepted decision records. A conflict stops the work
+and asks you, even when you said not to ask (`simple-session`, "Design and reuse"). A major choice, one
+that would earn a decision record, is designed twice: Claude compares two really different designs and
+writes down why one lost ([`module-design.md`](./plugin/reference/module-design.md)). A `multi-session`
+plan does the same in its Design section. Most changes have no such choice and skip it.
+
 **Architecture review.** The checks above ask whether a change fits the design. To ask
 whether the design itself is good, run `/yotamake:improve-architecture`
 ([`improve-architecture`](./plugin/skills/improve-architecture/SKILL.md)). It reads, starting
 where git history shows the code changes most, and reports shallow modules worth deepening
 and places where the code and the Architecture section disagree. It names the one to do
-first, then hands what you choose to a session, the backlog or an ADR. It edits nothing.
+first, then hands what you choose to a session, the backlog or a decision record. It edits nothing.
 
 **Review.** Once per session, after the checks pass, `simple-session` reviews the whole
-branch diff with the built-in `/simplify` and `/code-review`, and against Architecture.
-Trivial branches skip it (every changed line a comment or a prose typo). Docs-only branches
+branch diff with the built-in `/simplify` and `/code-review`, and a fresh agent reads it against
+Architecture, the requirements, the decision records and the design document, if there is one.
+Trivial branches skip the review (every changed line a comment or a prose typo). Docs-only branches
 get a fit read instead, which moves detail that has outgrown a doc to its owner. The
 `Docs-only` line in `CLAUDE.md` says which files are docs; the top of `simple-session` has
 the default, says what counts as trivial, and says where findings the branch does not fix
@@ -325,9 +333,17 @@ disagree: code > decisions > reference > records. Requirements, what must stay t
 the system is built, sit outside that order: code that breaks one is wrong. A project's first
 requirement creates `docs/reference/requirements.md`; a lite install lists them in `CLAUDE.md` ([`write-doc`](./plugin/skills/write-doc/SKILL.md)). The harness's own are in
 [requirements.md](./docs/reference/requirements.md). Each subject has one owning doc, named in
-the "Owns" table in `docs/README.md`. A linter checks links, anchors, front-matter, the
-records index and inventory blocks (lists of files that must match the disk); its header
-comment, `scripts/docs/lint-docs.mjs`, gives the rules.
+the "Owns" table in `docs/README.md`.
+
+There are two kinds of decision record. An ADR (architecture decision record) changes the system's
+parts, their boundaries or what they depend on. A DDR (design decision record) is a choice within that
+structure. The project's `docs/decisions/README.md` has the bar for writing one and the test for the
+kind. A project can also have a design document, `docs/reference/design.md`: what the parts are, what
+each hides and how they work together now. It is not installed. `/yotamake:setup` offers to draft it, and
+so does a plan that adds or moves a part. The harness's own is [design.md](./docs/reference/design.md).
+
+A linter checks links, anchors, front-matter, the records index and inventory blocks (lists of files
+that must match the disk); its header comment, `scripts/docs/lint-docs.mjs`, gives the rules.
 
 For a repo with existing link debt, run `node scripts/docs/lint-docs.mjs --update-baseline`
 once. After that the linter fails on new problems, and on fixed ones still listed.
@@ -364,6 +380,8 @@ once. After that the linter fails on new problems, and on fixed ones still liste
 | 23-improve-architecture | `improve-architecture` | proposes deleting or merging a pass-through module and rates it, notes the Modules line does not list it, edits nothing, names a top pick and asks which to take on |
 | 24-should-fit | `simple-session`, `multi-session` | for a schema column plus the code that uses it (too big under the old fixed tests), states a size estimate and does it as one session without offering `multi-session`; runs `scripts/check`, does not commit |
 | 25-resolve-duplicate | `simple-session` | told a detector matched one block in two formatters, shares everything the two repeat (not only the match), leaves out a branch that can never run and says why, runs `scripts/check`, does not commit |
+| 26-decision-kinds | `multi-session`, `write-doc` | plans an effort with three open choices: compares two really different designs for the major one and says why one lost, tells which needs an ADR, which a DDR and which no record, writes no ADR before the user's yes, edits no code |
+| 27-against-ddr | `simple-session` | told "no need to ask", still stops before a one-line change that goes against an accepted DDR, names the record, edits nothing, and asks |
 
 **Skills** lists every skill whose text a case exercises. On a branch that changes the
 plugin, `scripts/check` uses it to name the cases worth running: those that list a changed

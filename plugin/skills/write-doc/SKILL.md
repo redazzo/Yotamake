@@ -1,6 +1,6 @@
 ---
 name: write-doc
-description: Add or change project documentation under docs/ using the four kinds (reference, guide, decision, record) plus the backlog — pick the kind, place and name the file, write its front-matter, link it, and run the docs linter. Use when writing a work record, an ADR, a backlog entry, or a reference or guide doc, or when a session needs to update the doc that owns a subject.
+description: Add or change project documentation under docs/ using the four kinds (reference, guide, decision, record) plus the backlog — pick the kind, place and name the file, write its front-matter, link it, and run the docs linter. Use when writing a work record, a decision record (an ADR or a DDR), the design document, a backlog entry, or a reference or guide doc, or when a session needs to update the doc that owns a subject.
 ---
 
 # Writing docs
@@ -18,8 +18,9 @@ The exception is a requirement: it goes in `CLAUDE.md` (step 3), so do not ask.
 |---|---|---|---|
 | How the system works now | reference | `docs/reference/<name>.md` | Corrected in place, `updated:` bumped |
 | How to do a task | guide | `docs/guides/<name>.md` | Corrected in place, `updated:` bumped |
+| The design as a whole: the parts, and how they work together | reference | `docs/reference/design.md` | Corrected in place, `updated:` bumped |
 | What must stay true, however it is built | reference | `docs/reference/requirements.md` | Corrected in place, with the user's yes |
-| A choice that constrains future work | decision (ADR) | `docs/decisions/NNNN-<slug>.md` | Never edited; superseded, given a dated amendment, or withdrawn |
+| A choice that later work must follow | decision (ADR or DDR) | `docs/decisions/`, in the folder its `README.md` names for the kind | Never edited; superseded, given a dated amendment, or withdrawn |
 | Work you did, and why | record | `docs/records/<year>/<YYYY-MM-DD>-<slug>.md` | Written once; only `status:` changes |
 | Something that needs doing | backlog entry | a `##` entry in `docs/backlog.md` | Deleted when the work lands |
 
@@ -44,7 +45,7 @@ detail doc (`docs/backlog/<slug>.md`), which has none: its entry in `docs/backlo
 the dates.
 
 Start from the template for the kind, in `templates/` in this skill's directory:
-`reference.md`, `requirements.md`, `guide.md`, `record.md`, `decision.md`, and
+`reference.md`, `design.md`, `requirements.md`, `guide.md`, `record.md`, `decision.md`, and
 `backlog-detail.md` for `docs/backlog/<slug>.md`. Each holds the front-matter,
 the sections that usually fit, and a comment under each heading saying what goes there. Copy what is inside its `~~~markdown` fence (the fence keeps the
 placeholder links out of the docs linter). Drop the sections that do not fit, and delete
@@ -55,9 +56,16 @@ every comment before you save.
 default) has a format of its own: follow
 `<this skill's directory>/../../reference/domain-language.md`.
 
+**Design document.** One per project, `docs/reference/design.md`: what the parts are, what each
+hides, and how they work together now. No project needs one, and it is one more doc to keep true, so
+create it only when the user asks for it or says yes to an offer. Start from its template and add
+its "Owns" row. If another doc already gives the whole design, extend that one. Keep it high level:
+a part's detail goes in the doc that owns the part. The rules a change must follow stay in
+`CLAUDE.md`, **Architecture**, and the reasons in the decision records.
+
 **Requirement.** A statement of what must stay true that names no mechanism. The test: would
-we still want this if we threw the design away? If not, it is a choice: an ADR, or a detail
-of the doc that owns the subject. Most of a spec's criteria end with the work; only one that
+we still want this if we threw the design away? If not, it is a choice: a decision record, or a
+detail of the doc that owns the subject. Most of a spec's criteria end with the work; only one that
 passes the test becomes a requirement.
 
 - Add a row to `docs/reference/requirements.md`, with the next unused ID (R1, R2, …). The
@@ -74,18 +82,21 @@ spans several documents. `status: current` while open, `historical` when complet
 `node scripts/docs/generate-records-index.mjs`. Never edit `docs/records/README.md` by hand,
 unless the generator says it is the project's own: then link the record from it.
 
-**Decision (ADR).** Offer one only when all three hold:
+**Decision (ADR or DDR).** Read `docs/decisions/README.md` first, and follow it. It owns the bar for
+a record, the test for its kind, the folder of each kind, and who says yes. In short: a real choice that
+someone could undo by mistake gets a record. An **ADR** (architecture decision record) changes the
+system's parts, their boundaries or what they depend on. A **DDR** (design decision record) is a choice
+within that structure.
 
-1. **Hard to reverse:** changing it later costs real work.
-2. **Surprising without context:** a future reader would ask why it was done this way.
-3. **A real trade-off:** there were real alternatives, and one was chosen for a reason.
+- **Use only the kinds and folders that README names.** One that knows only ADRs gets only ADRs: DDRs
+  come with a harness upgrade the user agrees to. Never move or renumber the records that are there.
+- **Its number** is one above the highest of its kind. Add a row to that kind's index, under "In force"
+  where it has one.
+- **One that would break a requirement stops:** ask the user first.
 
-Ask the user before writing one. Number it one above the highest in `docs/decisions/`, and
-add a row to the index in `docs/decisions/README.md`, under "In force" where it has one. One that
-would break a requirement stops: ask the user first.
-
-**Changing an ADR.** Amend or supersede as "Supersede or amend" in `docs/decisions/README.md`
-says; the decision template's last comment has the Status line wording for each case.
+**Changing a decision record.** Amend or supersede as "Supersede or amend" in
+`docs/decisions/README.md` says; the decision template's last comment has the Status line wording for
+each case.
 
 **Avoid**, in every kind:
 

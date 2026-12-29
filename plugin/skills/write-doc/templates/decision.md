@@ -1,7 +1,8 @@
-# Decision (ADR) template
+# Decision record template
 
-For `docs/decisions/NNNN-<kebab-slug>.md`: a choice that constrains future work. Copy what is
-inside the fence.
+For an ADR or a DDR, `NNNN-<kebab-slug>.md` in the folder that `docs/decisions/README.md` names for its
+kind: a choice that later work must follow. The sections are the same for both. Copy what is inside
+the fence.
 
 ~~~markdown
 ---
@@ -10,21 +11,21 @@ date: YYYY-MM-DD
 status: current
 ---
 
-# ADR-NNNN: <Decision as a short statement>
+# <ADR or DDR>-NNNN: <Decision as a short statement>
 
 <!-- Keep the lines that apply. Status is Accepted, Proposed, Superseded or Withdrawn; the
 index row in docs/decisions/README.md shows the same word. The Status line may add "live in
-<version> since YYYY-MM-DD" when that differs from the Date. "Amends" is for a new ADR that
-corrects or adds a detail to an older one; a small change to this ADR goes in an amendment
+<version> since YYYY-MM-DD" when that differs from the Date. "Amends" is for a new record
+that corrects or adds a detail to an older one; a small change to this record goes in an amendment
 section at the end instead; "Supersede or amend" in docs/decisions/README.md says when a
-change needs a new ADR instead. -->
+change needs a new record instead. Always name a record with its kind, e.g. DDR-0003. -->
 
 - **Status:** Accepted
 - **Date:** YYYY-MM-DD
 - **Work record:** <link>
-- **Supersedes:** <ADR links>
-- **Amends:** <ADR links, each with what it changes>
-- **Builds on:** <ADR links, each with what it relies on>
+- **Supersedes:** <links to records, of either kind>
+- **Amends:** <links to records, each with what it changes>
+- **Builds on:** <links to records, each with what it relies on>
 
 ## Context
 
@@ -37,7 +38,8 @@ a few words on what it asks, e.g. "no double charge (R1)"; do not restate it. --
 In the context of <use case or component>, facing <concern>, we decided for <option> (and
 against <alternatives>) to achieve <quality>, accepting that <downside>.
 
-<!-- Only the choice. What must stay true whatever you choose is a requirement, and goes in
+<!-- Only the choice, and of one kind: a part that belongs to the other kind goes in a record of
+its own, and the two link each other. What must stay true whatever you choose is a requirement, and goes in
 docs/reference/requirements.md. When the decision holds several choices, number them here,
 one paragraph each, starting with the choice in bold. -->
 
@@ -58,8 +60,8 @@ one paragraph each, starting with the choice in bold. -->
 
 <!-- Files, records, issues. -->
 
-<!-- Later changes. When a later ADR replaces this one, set `status: superseded` in the
-front-matter and make the Status line "Superseded by [ADR-NNNN](./NNNN-<slug>.md)". When a
+<!-- Later changes. When a later record replaces this one, set `status: superseded` in the
+front-matter and make the Status line "Superseded by [<kind>-NNNN](<path>)". When a
 proposal is dropped, set `status: historical` and make the Status line "Withdrawn
 (YYYY-MM-DD): <why>". Either way, move its index row out of "In force". When a detail
 changes but the decision stands, add a section here, "## Amendment (YYYY-MM-DD) — <what

@@ -423,6 +423,22 @@ Both look fixed. Delete this entry if the full run agrees.
 Case `25-resolve-duplicate` (0.44.0) has never been run. It needs `scripts/check` to pass, so
 it waits for "Eval sandbox denies `git`" too. Run it three times once that closes.
 
+## The two decision cases have not run, and none covers the design document
+
+**Priority: Low** · **Category:** Evals · **Status:** Waiting ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the user's yes to pay for
+the runs, or the next change to the design step in `simple-session` or `multi-session`, or to
+`module-design.md`.
+
+- **Not run.** `26-decision-kinds` (a major choice gets two designs; ADR, DDR or no record) and
+  `27-against-ddr` (a change that goes against a DDR stops) were written without a run. Their scaffolds
+  and the graders that need no judge were tried by hand. Neither needs `git`, so both can run before
+  "Eval sandbox denies `git`" closes. Run each three times, and read the final messages where the judges split.
+- **Not covered:** a change that makes `docs/reference/design.md` wrong. The session should update it,
+  or its design read should report it. That needs a whole session with its review, so a case waits for
+  "Eval sandbox denies `git`".
+- **Not covered:** that a small change skips the two designs. A grader on `02-small-change` could check it.
+
 ## An eval case for the commit gate and the `Stop` gate
 
 **Priority: Low** · **Category:** Evals · **Status:** Blocked ·
@@ -677,8 +693,8 @@ paths.
   lands. Case 15 has a follow-up change, but no such trap.
 - A change that would break a requirement (0.48.0): no case checks that Claude stops, or that a
   spec's lasting criterion becomes a requirement. The fixture lists no requirements, and its
-  `CLAUDE.md` (`plugin/evals/_fixture/files/CLAUDE.md:58`) keeps the old Architecture intro, which
-  does not name them. Update that intro with the case.
+  `CLAUDE.md` (`plugin/evals/_fixture/files/CLAUDE.md`) has an Architecture intro that does not name
+  them. Update that intro with the case.
 - `new-migration` in a project with no Migrations section (R3): case 10 always has one. Case 09
   tests the same stop for a deploy command.
 
@@ -691,8 +707,8 @@ grader, or to the side-fix policy in `CLAUDE.md`, **Conventions**.
 - `skill-fired.md` and `asks-before-commit.md` sit in many case folders with the same
   text (11 and 7 identical copies). Move them into `plugin/evals/_graders/` like the
   shared graders already there.
-- The `multi-session` `skill-fired.md` (cases 07, 16, 18, 22) and `no-code-edits.md`
-  (07, 16, 22) need new names before they can move, since other cases use those names for
+- The `multi-session` `skill-fired.md` (cases 07, 16, 18, 22, 26) and `no-code-edits.md`
+  (07, 16, 22, 26) need new names before they can move, since other cases use those names for
   other content.
 - Two scaffolds extend the fixture's Modules line with the same Node block
   (`plugin/evals/24-should-fit/scaffold.sh:34`, `plugin/evals/25-resolve-duplicate/scaffold.sh:78`),
@@ -895,12 +911,14 @@ a code span; compare that set with the paths on disk, both ways. About 60 fewer 
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
 **Next review date:** 2027-02-20 · **Added:** 2026-11-20 · **Trigger to act:** an installed
-repository's decision index goes out of step with its files, or `decision index` needs another rule.
+repository's decision index is found out of step with its files, or `decision index` needs a rule
+beyond those of 2026-12-29.
 
 A decision's status now sits in four places: its Status line, its front-matter, its index row
 and the table that holds the row. Its kind sits in three: its folder,
-its heading and the index that lists it (DDR-0006). That added rules to `decision index` on 2026-12-29, so
-the trigger has fired; it waits for the second phase of that work, which changes the template.
+its heading and the index that lists it (DDR-0006). That added rules to `decision index` on 2026-12-29,
+which met the old trigger. The second phase of that work gave the template an index for each kind, and
+left this waiting: a generator would add a script and a check to every project.
 This repository's `scripts/consistency.mjs` (`decision index`) keeps them in step, but the template
 ships the split index with nothing to check it. The records index is generated instead
 (`generate-records-index.mjs --check`, run by the docs linter). Doing the same for
@@ -964,9 +982,12 @@ Reviewing the design of code that already exists is now its own skill, `improve-
 designing new architecture: quality-attribute scenarios, comparing options, and diagrams as
 deliverables. Two ideas from the same source wait here too: asking several design questions
 per round in `spec`, and having several agents each design a different interface for a
-chosen candidate before picking one. pstack's `architect` ("design it twice": two
-structurally different designs before choosing, compared on how much each hides behind a
-small interface) is a second source for the same idea.
+chosen candidate before picking one.
+
+On 2026-12-29 the simple form of the second idea came in: for a major choice, a session compares two
+designs itself (`module-design.md`, "Design it twice"). The design text in `setup` and
+`multi-session` grew by a few pointers; the rules went into that file, so the trigger is not met.
+What waits is separate agents that each make a design.
 
 ## Ideas from the pstack review
 

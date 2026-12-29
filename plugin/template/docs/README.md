@@ -7,7 +7,7 @@ Everything is one of four kinds, and the kind decides how it is maintained. Ever
 |---|---|---|---|
 | **Reference** | [`reference/`](#reference) | How the system works **now** | Corrected in place; must be true at HEAD |
 | **Guides** | [`guides/`](#guides) | How to do a thing | Corrected in place |
-| **Decisions** | [`decisions/`](./decisions/README.md) | Why the system is built this way | Never edited — superseded by a later ADR, or given a dated amendment |
+| **Decisions** | [`decisions/`](./decisions/README.md) | Why the system is built this way | Never edited — superseded by a later record, or given a dated amendment |
 | **Records** | [`records/`](./records/README.md) | What was done, and when | Written once, never revised |
 
 Plus [`backlog.md`](./backlog.md) for open work.
@@ -16,8 +16,8 @@ Plus [`backlog.md`](./backlog.md) for open work.
 
 **Code > decisions > reference > records.**
 
-The code is the only thing that cannot be out of date. An ADR beats a reference doc because
-it records a decision that was actually taken. A reference doc beats a record because a
+The code is the only thing that cannot be out of date. A decision record beats a reference
+doc because it records a decision that was actually taken. A reference doc beats a record because a
 record is a snapshot of a day that has passed. Where a record contradicts today's system, the
 record is not wrong, it is history.
 
@@ -29,6 +29,11 @@ breaks a requirement, the code is wrong. Only the user adds, changes or drops on
 Every subject has **one** document that owns it (the table below). Anything else that
 mentions the subject links here rather than restating it. Two documents explaining the same
 thing is a bug in the docs.
+
+The design as a whole has a document of its own once the project wants one:
+`reference/design.md` says what the parts are, what each hides and how they work together now. It
+is a reference doc like the others. The rules a change must follow stay in `CLAUDE.md`,
+**Architecture**.
 
 An overview (the root `README.md`, an index, a landing page) owns what exists and how the
 parts fit, never how a part works. It sums each part up in a line or two and links to the
@@ -54,8 +59,9 @@ _None yet._
 
 ## Decisions
 
-[**decisions/README.md**](./decisions/README.md) — the ADR register: the load-bearing,
-hard-to-reverse choices, with the alternatives rejected and the trade-offs accepted.
+[**decisions/README.md**](./decisions/README.md) — the register of decisions, with the
+alternatives rejected and the trade-offs accepted. An ADR changes the system's structure; a DDR is a
+design choice within it. The register has the test for each.
 
 ## Records
 
@@ -74,7 +80,8 @@ item, each with an **Added** date and a **Trigger to act**. Longer analysis goes
 
 1. **Decide the kind.** How something works → `reference/`. How to do something → `guides/`.
    What must stay true, however it is built → `reference/requirements.md`, with the user's
-   yes. A choice that constrains future work → `decisions/`. Work you did → `records/`. Something
+   yes. How the parts work together, as a whole → `reference/design.md`. A choice that later work
+   must follow → `decisions/`. Work you did → `records/`. Something
    that needs doing → an entry in `backlog.md`.
 2. **Check nothing already owns the subject.** If a reference doc covers it, extend that doc.
 3. **Name it in kebab-case.**
@@ -93,7 +100,7 @@ validates them. The `write-doc` skill has templates.
 |---|---|---|
 | `reference/` | **Corrected in place**, `updated:` bumped | It describes the system now. A stale sentence is a bug. |
 | `guides/` | **Corrected in place**, `updated:` bumped | A procedure that no longer works is simply wrong. |
-| `decisions/` | **Never edited, only superseded or amended** | An ADR records a choice made on a date. Add one that supersedes it, or append a dated amendment. |
+| `decisions/` | **Never edited, only superseded or amended** | A decision record holds a choice made on a date. Add one that supersedes it, or append a dated amendment. |
 | `records/` | **Never revised** | A snapshot of a day that has passed. Promote it with a one-line `status:` edit, never a rewrite or a move. |
 
 The one exception for records: a claim about what the system does *today* that has since

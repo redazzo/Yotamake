@@ -31,7 +31,7 @@ not write. Deal with each one it names:
 - `scripts/docs/generate-records-index.mjs`: do as above, and delete the harness's linter if it
   was added. The project's own linter alone needs nothing.
 
-For a small repository that does not want the docs system (ADRs, records, backlog), offer
+For a small repository that does not want the docs system (decision records, work records, backlog), offer
 lite mode: add `--lite` to the command. It leaves out `docs/` and `scripts/docs/`, and
 records them in `.claude/yotamake/skip` so later runs leave them out too. Ask which the user
 wants when the repository has no `docs/` folder yet and is small; otherwise install the full
@@ -85,7 +85,7 @@ from guesses:
   - At `pr`, suggest a GitHub rule on the main branch that requires a pull request and blocks force
     pushes, because the hook stops mistakes, not bad faith. Do not check for one or set it up.
 - **`CLAUDE.md`, Architecture** — read the layout, the imports between top-level folders and
-  any existing design docs or ADRs. Propose each line: **Style** (the style or styles the code
+  any existing design docs or decision records. Propose each line: **Style** (the style or styles the code
   follows and where, named from the "Signs in code" entries in
   `<this skill's directory>/../../reference/architecture-styles.md`), **Modules** (the main
   parts and what each owns), **Boundaries** (which parts never import which, as the code shows
@@ -105,6 +105,11 @@ from guesses:
   style's entry, using the paths the user plans, and any Constraints they state. Leave Shared
   code as a placeholder until there is code. When the catalogue says the choice gets an ADR
   and the install has a `docs/` folder, offer to write it with the `write-doc` skill.
+- **`docs/reference/design.md`, the design document** — with a `docs/` folder, code to describe and
+  no doc that gives the whole design yet, offer to draft one: "It says what the main parts are, what
+  each hides and how they work together. It helps most when a change often touches several parts, and it
+  is one more doc to keep true." On a yes, write it from the code with the `write-doc` skill, and ask
+  the user to check it. On a no, leave it.
 - **`scripts/check`, design gates** — if the repository already has a boundary or
   duplicate-code tool configured, add it as a `run` line. Otherwise leave the placeholders and
   mention them in the report, with the rules the style's "Gate" entry says a tool would

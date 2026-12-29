@@ -61,6 +61,51 @@ lite_refresh_adds_nothing() {
     [[ "$(git status --porcelain --ignored)" == "$before" ]]
 }
 
+# The files version 0.53.1 installed under docs/, frozen here on purpose: never add one. A template
+# file that is not here would reach older projects on a refresh. Nothing in their docs/README.md
+# would link it, and in a lite one the skip file would not name it.
+docs_of_0_53_1=(docs/README.md docs/backlog.md docs/backlog/.gitkeep docs/decisions/README.md
+    docs/guides/.gitkeep docs/records/README.md docs/reference/.gitkeep)
+was_in_0_53_1() { printf '%s\n' "${docs_of_0_53_1[@]}" | grep -qxF -- "$1"; }
+
+# A project set up with 0.53.1, with an ADR in docs/decisions/ itself.
+older_full_refresh_adds_no_docs() {
+    local r=$tmp/older-full f before out
+    git init -q -b main "$r"
+    "$plugin/install.sh" "$r" >/dev/null
+    cd "$r"
+    while IFS= read -r f; do was_in_0_53_1 "$f" || rm "$f"; done < <(find docs -type f)
+    echo 0.53.1 > .claude/yotamake/version
+    printf '%s\n' '# Documentation' '' '[Decisions](./decisions/README.md), [records](./records/README.md)' \
+        'and the [backlog](./backlog.md).' > docs/README.md
+    printf '%s\n' '# Architecture Decision Records (ADRs)' '' '| ADR | Title | Status |' '|---|---|---|' \
+        '| [0001](./0001-one-store.md) | One store | Accepted |' > docs/decisions/README.md
+    printf '%s\n' '---' 'kind: decision' 'date: 2026-01-05' 'status: current' '---' '' \
+        '# ADR-0001: One store' > docs/decisions/0001-one-store.md
+    before=$(find docs -type f -exec cksum {} + | sort)
+    "$plugin/install.sh" "$r" >/dev/null
+    diff <(echo "$before") <(find docs -type f -exec cksum {} + | sort)
+    out=$(scripts/check --all)
+    grep -q '^PASS  docs' <<<"$out"
+}
+
+older_lite_refresh_adds_no_docs() {
+    local r=$tmp/older-lite f skip=.claude/yotamake/skip
+    git init -q -b main "$r"
+    "$plugin/install.sh" "$r" --lite >/dev/null
+    cd "$r"
+    while IFS= read -r f; do
+        [[ "$f" != docs/* ]] || was_in_0_53_1 "$f" || continue
+        echo "$f"
+    done < "$skip" > "$skip.old"
+    mv "$skip.old" "$skip"
+    grep -qx docs/README.md "$skip"
+    echo 0.53.1 > .claude/yotamake/version
+    "$plugin/install.sh" "$r" >/dev/null
+    test ! -e docs
+    scripts/check --all
+}
+
 eval_fixture() {
     mkdir "$tmp/fixture" && cd "$tmp/fixture"
     bash "$plugin/evals/_fixture/setup.sh"
@@ -1106,6 +1151,10 @@ step "full install passes its own check and writes the stamp" full_install
 step "the installed CLAUDE.md has a filled Session size line" session_size_line
 step "lite install has no docs system, and its empty check leaves no stamp" lite_install
 step "a lite refresh adds no files" lite_refresh_adds_nothing
+step "refreshing an older full install adds no file under docs/, and its check passes" \
+    older_full_refresh_adds_no_docs
+step "refreshing an older lite install adds no docs/, and its check passes" \
+    older_lite_refresh_adds_no_docs
 step "the eval fixture passes its check" eval_fixture
 step "a refresh regenerates a stale records index" refresh_regenerates_stale_index
 step "a quoted status is read the same by the index and the linter" quoted_status_agrees

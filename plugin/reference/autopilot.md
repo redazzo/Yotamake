@@ -238,8 +238,8 @@ When no session is ready:
 1. **Close out.** Run `multi-session`, "Closing out", as one more session, by the same steps and
    brief, unless the plan's own close-out session is `done`. Count it with `attempt close-out`.
    A close-out session that waits for a parked one stays in the plan, for the later run.
-   Any ADR it writes is **Proposed**, for the user to accept. It keeps the folder. With parked
-   sessions, it covers the finished ones only: rows and criteria of the others stay open. If
+   Any decision record it writes, ADR or DDR, is **Proposed**, for the user to accept. It keeps
+   the folder. With parked sessions, it covers the finished ones only: rows and criteria of the others stay open. If
    both attempts fail, set its changes aside as "Set its changes aside" says, go on, and say
    in the report what is not closed out and where its changes are.
 2. **Evaluate.** Follow `evaluate.md`, beside this file, when the project has the evaluator on and

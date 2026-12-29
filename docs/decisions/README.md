@@ -32,10 +32,6 @@ Ask: **does it change the system's parts, their boundaries, or what they depend 
 The rules below are the same for both kinds, and a change must follow both. Each kind counts from 0001, so
 a number alone names two records. Always cite the kind too, e.g. DDR-0003.
 
-This page owns the bar and the test for this repository. The `write-doc` skill still has an older bar,
-one folder and only the name ADR, until the second phase of DDR-0006's work changes it. Where they differ, this page
-wins.
-
 **The user's yes.** Ask the user before writing an ADR. A DDR may be written as Proposed on the
 branch, and the session's report asks for the yes.
 

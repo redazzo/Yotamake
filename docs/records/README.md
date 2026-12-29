@@ -19,7 +19,6 @@ run `node scripts/docs/generate-records-index.mjs` after adding one.
 | Started | Record |
 |---|---|
 | 2026-12-29 | [A graphical status view that explains each effort](./2026/2026-12-29-status-view-redesign.md) |
-| 2026-12-29 | [Two kinds of decision record, and a design document](./2026/2026-12-29-decision-records/README.md) *(project)* |
 | 2026-12-25 | [Autopilot runs that do not stall](./2026/2026-12-25-durable-autopilot.md) |
 | 2026-12-25 | [One approval to a pull request](./2026/2026-12-25-one-approval-to-a-pull-request.md) |
 | 2026-12-22 | [Agent run status](./2026/2026-12-22-agent-run-status.md) |
@@ -31,6 +30,8 @@ run `node scripts/docs/generate-records-index.mjs` after adding one.
 
 | Date | Record |
 |---|---|
+| 2026-12-29 | [Decision records and a design document for every project](./2026/2026-12-29-decision-records-in-the-harness.md) |
+| 2026-12-29 | [Two kinds of decision record, and a design document](./2026/2026-12-29-decision-records/README.md) *(project)* |
 | 2026-12-24 | [Requirements apart from the ADRs](./2026/2026-12-24-requirements-apart-from-adrs.md) |
 | 2026-11-20 | [Catching docs drift](./2026/2026-11-20-docs-drift.md) |
 | 2026-11-17 | [The second Medium backlog: changelog and tags, empty gate, case 23, short skills, project.conf](./2026/2026-11-17-releases-short-skills-project-conf.md) |

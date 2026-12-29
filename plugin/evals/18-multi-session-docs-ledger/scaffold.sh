@@ -98,5 +98,5 @@ Old names that docs may still use. Close-out greps `docs/` and CLAUDE.md for eac
 
 - **Record:** S1: trimming dropped by the user's choice.
 - **Backlog:** none yet.
-- **ADR candidates:** none.
+- **Decision candidates:** none.
 MD

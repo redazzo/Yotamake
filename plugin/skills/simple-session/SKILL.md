@@ -18,8 +18,9 @@ Project specifics live in `CLAUDE.md`, not here. This skill reads these sections
   `Pull request review` line), the `Autonomy` line, whether code changes get a version bump, which
   files count as docs (the `Docs-only` line), and the `Session size` limit (steps 1 and 4).
 - **Architecture** — the design a change follows: its `Style`, `Modules`, `Boundaries`,
-  `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, the accepted ADRs,
-  and the project's requirements, if any: `docs/reference/requirements.md`, or a
+  `Shared code`, `Patterns`, `Constraints` and `Domain language` lines, and, where the project
+  has them, the accepted decision records (ADRs and DDRs), the design document
+  (`docs/reference/design.md`) and the requirements: `docs/reference/requirements.md`, or a
   `## Requirements` list in `CLAUDE.md` (step 3).
 
 If a section or line is missing or still holds `<!-- FILL IN -->` placeholders, say so once
@@ -78,9 +79,9 @@ change is **too big for one session** if any of these hold:
 - as a backstop, it clearly will not fit in one context.
 
 Schema plus code, several interfaces or several packages are not too big by themselves. Nor
-is an ADR: it lands first, as its own commit (or session), once the user agrees. If a signal
-holds, do not branch or edit: name it, offer `multi-session`, and stop. Otherwise say the
-estimate and carry on.
+is a decision record: an ADR lands first, as its own commit (or session), once the user agrees,
+and a DDR goes on the same branch as the change. If a signal holds, do not branch or edit: name
+it, offer `multi-session`, and stop. Otherwise say the estimate and carry on.
 
 If the request is ambiguous in a way that changes what you build, ask now. Do not ask about
 things the code or CLAUDE.md already answer.
@@ -114,6 +115,7 @@ discard them yourself.
 
 Skip this step when the branch is docs-only or trivial. Otherwise read the **Architecture**
 section of CLAUDE.md and any requirements, and decide how the change fits before you write it.
+For a change to more than one part, read the design document too, if there is one.
 
 Come back here before the edit for every later code change that is not trivial by itself: a
 fix for a review finding (this session's or a pull request's), or a change asked for after
@@ -129,13 +131,19 @@ the report. Take a batch of fixes through together.
    part the way **Style** says, e.g. a new adapter rather than database code in a hexagonal
    core. Do recurring things the way **Patterns** and the nearby code already do them.
    Name domain ideas with the glossary's words (the **Domain language** line), and follow
-   `<this skill's directory>/../../reference/domain-language.md` for a new term.
-3. **Stop on a design conflict.** Stop before any edit and ask the user when the change
+   `<this skill's directory>/../../reference/domain-language.md` for a new term. Before you add
+   a module or an interface that other code will call, read "Designing something new" in
+   `<this skill's directory>/../../reference/module-design.md`.
+3. **Design a major choice twice.** A choice is major when it has real alternatives and someone could
+   undo it by mistake. Then follow "Design it twice" in `module-design.md`: compare two really
+   different designs, and write down why one lost. Most changes have none: skip this.
+4. **Stop on a design conflict.** Stop before any edit and ask the user when the change
    would:
    - break a rule in **Boundaries**;
    - break a limit in **Constraints** (a runtime or platform version, a size or speed
      budget, a licence, a security or data rule);
-   - break a requirement, or go against an accepted ADR (`docs/decisions/`);
+   - break a requirement, or go against an accepted decision record, ADR or DDR
+     (`docs/decisions/`);
    - bring in a kind of part or a way for parts to talk that **Style** does not include,
      e.g. a message queue in a system of direct calls, or a new deployable service in a
      monolith;
@@ -147,7 +155,7 @@ the report. Take a batch of fixes through together.
 
    Say what conflicts and quote the rule. Give options with a recommendation, for example: a
    way that keeps the rule; changing the rule first (edit Architecture or the requirement, or write a
-   new ADR first, as in step 1; the order is in "Changing the style" in
+   new decision record first, as in step 1; for a style, the order is in "Changing the style" in
    `<this skill's directory>/../../reference/architecture-styles.md`); or dropping that part.
    Do this every time, even when the user asked for exactly that change or said not to ask.
    The rule is the project's, and changing it is a separate decision. Wait for the answer.
@@ -172,9 +180,11 @@ so far as S1. Inside a `multi-session` effort, stop and ask instead (autopilot: 
 
 If the change alters how something works, update the reference doc that owns it in the same
 branch. The "Owns" table in `docs/README.md` names it. Also fix CLAUDE.md if it describes the
-thing you changed, and bump `updated:` on each doc you edit. An architecturally significant
-decision needs an ADR in `docs/decisions/`, landed first as in step 1. The `write-doc` skill
-covers the formats.
+thing you changed, and bump `updated:` on each doc you edit. When the change adds, moves or removes a
+part, or changes a main flow or where state is kept, update the design document too, if there is one.
+
+A decision that later work must follow may need a record: `write-doc`, "Write it", says when, which
+kind and who says yes. Step 1 says when it lands.
 
 ## 5. Run the checks
 
@@ -220,13 +230,14 @@ Otherwise review the branch's diff against the main branch in three parts:
    the background with the Agent tool, go on to part 3, and act on its answer when it
    comes. It did not write the change, so it reads it fresh. Its brief, self-contained: "Design read: run `git diff <main branch>`. Read the
    **Architecture** section of CLAUDE.md, any requirements (`docs/reference/requirements.md`, or
-   a `## Requirements` list in CLAUDE.md), and from `docs/decisions/` the
-   accepted ADRs on what the diff touches. Find a broken boundary, constraint or requirement,
-   a clash with an ADR, a part that does not fit the Style, a pattern the project does not use, or logic
-   copied from elsewhere. Edit nothing. Return each conflict as file:line and the rule it breaks,
-   quoted, or 'none'."
-   Fix what lies inside this change. A conflict you only see now gets the same stop as in
-   step 3: ask before going on.
+   a `## Requirements` list in CLAUDE.md), what the design document, if there is one
+   (`docs/reference/design.md`), says about the parts the diff touches, and from `docs/decisions/` the accepted decision records, ADRs and
+   DDRs, on what the diff touches. Find a broken boundary, constraint or requirement, a clash with an
+   ADR or a DDR, a statement in the design document that the diff makes wrong, a part that does not fit
+   the Style, a pattern the project does not use, or logic copied from elsewhere. Edit nothing. Return
+   each conflict as file:line and the rule or statement it breaks, quoted, or 'none'."
+   Fix what lies inside this change, and update a design document that it makes out of date. A
+   conflict you only see now gets the same stop as in step 3: ask before going on.
 3. **Bugs.** Run the built-in `/code-review` skill at low effort. Fix each finding that is a
    real defect in this branch's change.
 
@@ -250,7 +261,9 @@ sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell
 - unless trivial, step 1's estimate beside the real diff size (files and changed lines);
 - with a spec: each criterion and how it was checked (its test, command or manual step), each
   task ticked off, and whether to delete the spec file once this is merged;
-- any requirement added, quoted, asking for a yes to it;
+- for a major choice, the design chosen, and why the other lost;
+- any requirement added, quoted, and any decision record left Proposed, asking for a yes to each
+  (on a yes to a record, set its Status line and index row to Accepted, and run `scripts/check`);
 - with `Test-first: yes`, the test you saw fail before the change;
 - for a bug fix, what `debugging`, "Report", asks for;
 - the check results (one line each);

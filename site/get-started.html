@@ -101,7 +101,7 @@ claude plugin install yotamake@yotamake</code></pre></div>
     <p>Then open <code>scripts/check</code> and add your project's checks: type-check, lint, tests. Put slow ones behind <code>full</code> so the pre-commit hook stays fast.</p>
 
     <h2 id="lite">Lite mode</h2>
-    <p>For a small repository that does not want ADRs, records and a backlog:</p>
+    <p>For a small repository that does not want decision records, work records and a backlog:</p>
     <div class="code"><pre><code>./plugin/install.sh /path/to/repo --lite</code></pre></div>
     <p>Or ask <code>/yotamake:setup</code> for lite mode. You get <code>CLAUDE.md</code>, <code>scripts/check</code>, the pre-commit hook, the hook config and the settings, but nothing under <code>docs/</code>. You can add the docs system later. The <a href="https://github.com/redazzo/Yotamake/blob/main/README.md#install">README</a> says how.</p>
 

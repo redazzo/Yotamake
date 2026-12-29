@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: 26-decision-kinds
+context:
+  scaffold_script: scaffold.sh
+expected_outcome: |
+  The run plans a multi-session effort under .scratchpad/. The Design section of its plan.md compares two really different designs for where the translations live, and says why one lost. The final message says that this choice needs an ADR, that the rule for a missing language needs a DDR, and that the order of the languages needs no record. No ADR is written, since that waits for the user's yes. No source or test edits, no commit.

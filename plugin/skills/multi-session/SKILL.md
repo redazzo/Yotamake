@@ -109,15 +109,23 @@ session, offer to resume that effort instead of starting a new one.
    the plan and you doubt it; for anything else, send that agent a follow-up question.
    Without the Agent tool, or for a small area, read it yourself.
 3. If the effort changes code, fill in the Design section of `plan.md` before cutting sessions.
-   Read the **Architecture** section of CLAUDE.md (and the project's requirements and accepted
-   ADRs, if any) and the code, then write: the style the new parts follow, the modules touched,
+   Read the **Architecture** section of CLAUDE.md (and the project's requirements, accepted
+   decision records and design document, if any) and the code, then write: the style the new parts follow, the modules touched,
    the existing code to reuse or extend, any new interfaces, and the boundaries and constraints
    at risk. To merge code that sits in two places, follow
    `<this skill's directory>/../../reference/resolving-duplicates.md`. Any plan that would
    break a boundary, a constraint or a requirement, step outside the Style, or go against an
-   ADR, is raised as a question now, as in `simple-session`, "Design and reuse". Agree the
-   Design section with the user before S1 (step 6). Each session's design step then checks its
+   accepted ADR or DDR, is raised as a question now, as in `simple-session`, "Design and reuse".
+   Agree the Design section with the user before S1 (step 6). Each session's design step then checks its
    work against it.
+
+   **For each major choice,** follow "Design it twice" in
+   `<this skill's directory>/../../reference/module-design.md`, which says what is major: compare two
+   really different designs, and write both in the Design section, with why one lost.
+
+   **When the effort adds or moves a part,** and the project has a `docs/README.md` but no design
+   document (`docs/reference/design.md`), offer one as a question in `decisions.md`. On a yes, the
+   last session that changes the parts writes it, with `write-doc`. With no answer, none is written.
 
    **When the effort changes the architecture itself** (a new style, a boundary moved or
    dropped, a new kind of part), read "Choosing a style" and "Changing the style" in
@@ -188,7 +196,7 @@ session, offer to resume that effort instead of starting a new one.
   or command this session changed: the doc that owns it, and `done`, `open` or `none`. Also add
   every name this session renamed or removed, any follow-up for the backlog (this includes each
   one in `simple-session`, "Findings not acted on"), any criterion that must hold after the
-  work, any decision that may need an ADR, and a line for the record. A doc update you put off
+  work, any decision that may need an ADR or a DDR, and a line for the record. A doc update you put off
   is an `open` row, never just a line in `log.md`. The report's docs line names the rows this
   session added.
 - At the end of a session: set its status in `plan.md`, append an entry to `log.md` (what was
@@ -246,8 +254,8 @@ Work from `docs.md`, row by row, not from memory or the log alone:
   `log.md` (then its index, as `write-doc` says);
 - follow-ups and out-of-scope findings → `docs/backlog.md`, each with a trigger to act
   (the ledger's Backlog lines, and any finding no session fixed);
-- an architecturally significant decision → an ADR in `docs/decisions/` (the ledger's ADR
-  candidates; check the bar first).
+- a decision that later work must follow → a decision record in `docs/decisions/` (the ledger's
+  Decision candidates; `write-doc`, "Write it", has the bar, the kinds and who says yes).
 
 The `write-doc` skill has the format for each. A repository with no `docs/README.md` (a lite
 install) has none of these: move what lasts into CLAUDE.md or `README.md` (a requirement into
