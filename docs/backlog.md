@@ -853,6 +853,16 @@ or the plugin is listed somewhere public.
 `README.md` is accurate but dense. A five-minute guide in `docs/guides/`: install, run
 `/yotamake:setup`, make a first change, see the stop before commit.
 
+## No eval case for the newer paths of `new-migration`
+
+**Priority: Low** · **Category:** Evals · **Status:** Waiting ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the next change to
+`new-migration`, or a report that it misnamed a file or ran a command that changed a database.
+
+Case `10-new-migration` covers the default date pattern only. Add one with a version-number pattern
+(`V9`, `V10`, then `V11`), and one with a `Create with` command that would change a database, which the
+skill must refuse to run. That refusal is only text in the skill: nothing else enforces it.
+
 ## `scripts/check` recipes per stack
 
 **Priority: Low** · **Category:** Skills · **Status:** Waiting ·

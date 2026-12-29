@@ -11,15 +11,17 @@ filename pattern, the header comment, the apply commands and sometimes a `Create
 If the section is missing or still holds `<!-- FILL IN -->` placeholders, stop and ask the user
 for the directory and the apply commands. Do not guess them.
 
-## With a `Create with` command
+## The `Create with` command
 
-The migration tool names and writes the file itself. Run the command, with the description filled
-in, instead of steps 1 to 4, and do not rename the file. **Do not run it if it would change a
+A line with no command in it counts as no line. Without one, write the file by hand (Steps, below),
+unless a tool plainly made the existing migrations: then stop, and ask the user for the tool's
+command.
+
+With one, the migration tool names and writes the file itself. Run the command instead of steps 1 to
+4, and do not rename the file. Fill in `{description}` with a snake_case summary of the invocation
+argument: one word of lowercase letters, digits and underscores, never the argument as typed. **Do not run it if it would change a
 database in any way,** by applying this migration or an earlier one that is still pending, or by
 resetting anything, or if you cannot tell. Say so and ask.
-
-Without that line, write the file by hand, unless a tool plainly made the existing migrations.
-Then ask for its command.
 
 ## Steps
 

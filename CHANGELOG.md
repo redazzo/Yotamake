@@ -16,9 +16,10 @@ how a release closes it.
   keeps slow-starting build tools out of the pre-commit and per-edit checks.
 - **`/yotamake:new-migration` fits more migration tools.** It follows version numbers, such as Flyway's
   `V7__add_index.sql`, not only dates. For a tool that makes the file itself, such as Alembic or Drizzle,
-  name its command on the new `Create with` line in `CLAUDE.md`, **Migrations**.
-- **The per-edit check skips files git ignores,** so build output of any stack is left alone. A source
-  folder named `build` is now checked; before, it was skipped.
+  name its command on the new `Create with` line in `CLAUDE.md`, **Migrations**. Older installs get
+  the line from `upgrades.md`.
+- **The per-edit check skips files git ignores,** so build output of any stack is left alone. Every
+  other folder named `build` is now checked; before, they were all skipped.
 
 ## 0.54.1 — 2026-12-29
 

@@ -75,7 +75,8 @@ from guesses:
   `Test-first` line in **Checks**, ask whether a change in behaviour should start with a
   failing test; `no` unless the user says yes. Fill in Migrations and Deploying only from
   what the repository shows, with the filename pattern its existing migrations follow and, when a
-  tool makes the files, the command that creates one and leaves every database alone. If it shows nothing, ask
+  tool makes the files, the command that creates one and leaves every database alone
+  (`Create with`; delete that line when no tool does). If it shows nothing, ask
   whether to delete those sections.
 - **`CLAUDE.md`, Autonomy** — ask which setting the user wants for the `Autonomy` line; `ask`
   unless they choose `pr`. Explain it like this: "With `ask`, Claude asks again before it commits,

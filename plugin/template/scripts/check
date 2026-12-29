@@ -72,8 +72,10 @@ full() { [[ "$mode" != --staged ]]; }
 
 # --- Fast: every run, including the pre-commit hook ---------------------------
 # Keep these to a few seconds. FILL IN, e.g.:
+# TypeScript:
 # run type-check  pnpm run type-check
 # run lint        pnpm run lint
+# Python:
 # run type-check  uv run mypy src
 # run lint        uv run ruff check .
 
@@ -92,10 +94,10 @@ run docs node scripts/docs/lint-docs.mjs
 
 # --- Full: not in the pre-commit hook -----------------------------------------
 # Slow checks. They still run before Claude proposes a commit, and in CI. FILL IN, e.g.:
-# full && run tests  pnpm run test --run
-# full && run tests  uv run pytest -q
-# full && run verify ./mvnw -q -B verify
-# full && run verify ./gradlew --quiet check
+# full && run tests  pnpm run test --run    # TypeScript
+# full && run tests  uv run pytest -q       # Python
+# full && run verify ./mvnw -q -B verify    # Java, Maven
+# full && run verify ./gradlew --quiet check  # Java, Gradle
 
 # --- When the diff touches ----------------------------------------------------
 # FILL IN, e.g.:

@@ -25,10 +25,11 @@ project-owned template file.
 The other template changes are comments: example commands for TypeScript, Python and Java in
 `scripts/check` and `.github/workflows/check.yml`, and a Java linter in
 `.claude/yotamake/post-edit-checks.conf`. A project whose own commands are filled in needs none of
-them.
+them. The header of `scripts/check` now also says that the file started from the Yotamake template;
+an older copy can stay as it is.
 
 - **Check:** `CLAUDE.md` has no **Migrations** section, or that section has a `**Create with:**`
-  line, or no tool creates the project's migration files.
+  line with a command in it, or no tool creates the project's migration files.
 - **Apply:** add a `**Create with:**` line after `Filename pattern`, from the plugin's
   `template/CLAUDE.md`, with the command that creates a migration and leaves every database alone.
   Confirm the command with the user. Check too that `Filename pattern` is the one the existing migrations follow.
