@@ -4,13 +4,13 @@ date: 2026-12-22
 status: current
 ---
 
-# ADR-0017: A read-only viewer on the user's own machine shows where the work stands
+# ADR-0015: A read-only viewer on the user's own machine shows where the work stands
 
-- **Status:** Accepted (2026-12-22)
+- **Status:** Accepted (2026-12-22), amended 2026-12-25
 - **Date:** 2026-12-22
-- **Work record:** [Agent run status](../records/2026/2026-12-22-agent-run-status.md)
-- **Builds on:** [ADR-0016](./0016-agent-run-log.md) (the run log, where the viewer gets agent
-  runs); [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (the evaluator, whose judgement
+- **Work record:** [Agent run status](../../records/2026/2026-12-22-agent-run-status.md)
+- **Builds on:** [DDR-0002](../ddr/0002-agent-run-log.md) (the run log, where the viewer gets agent
+  runs); [ADR-0019](./0019-one-step-evaluator.md) (the evaluator, whose judgement
   of the missing steps the viewer shows).
 
 ## Context
@@ -24,8 +24,8 @@ The plugin so far is skills, hooks and a template: text Claude reads, and script
 a moment and end. A program the user leaves running, with a page in the browser, is a new
 kind of part that the Architecture's Style did not include, so it needs a decision.
 
-This decision serves [R13](../reference/requirements.md) (watching changes nothing) and
-[R14](../reference/requirements.md) (no repository data leaves the machine).
+This decision serves [R13](../../reference/requirements.md) (watching changes nothing) and
+[R14](../../reference/requirements.md) (no repository data leaves the machine).
 
 ## Decision
 
@@ -74,4 +74,10 @@ accepting a new kind of part to maintain.
 ## References
 
 - `plugin/status/`, `plugin/skills/status/SKILL.md`
-- [status-view.md](../reference/status-view.md): how it works now
+- [status-view.md](../../reference/status-view.md): how it works now
+
+## Amendment (2026-12-25, written here 2026-12-29): the viewer uses the hooks' plan parser
+
+The viewer reads `plan.md` with a parser that the hooks own, and can say that an unfinished effort has
+nothing ready (item 1). ADR-0017 made this change, and [ADR-0020](./0020-autopilot-run-with-an-owner.md), item 2,
+now says it. Nothing depends on the viewer, as before.

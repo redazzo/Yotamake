@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests the status command and the model behind it (plugin/status/, ADR-0017) in throwaway
+# Tests the status command and the model behind it (plugin/status/, ADR-0015) in throwaway
 # repositories, with a fake `claude` on the PATH. Prints failures only; exit 1 if any.
 # fixtures/status/ is cut down from the plan and decisions of a real effort (01ff485^);
 # fixtures/status/effort/ is a made-up effort with all that the view reads.
@@ -175,7 +175,7 @@ text_has "a repository with a submodule" "$sm" '0 uncommitted files'
 cmp -s "$sm/.git/modules/sub/index" "$tmp/index.before" || fail "the view wrote a submodule's index"
 
 # The session-start hook has its own reader of plan.md, since it runs without Node. Both give
-# the same answer: the same next session, or the same words when there is none (ADR-0021).
+# the same answer: the same next session, or the same words when there is none (DDR-0008).
 n=$tmp/next
 git init -q -b main "$n"; mkdir -p "$n/.scratchpad/p"
 same_answer() { # <name> <what both say of the effort>; the plan is on stdin
@@ -212,7 +212,7 @@ printf '```\n## S0 — An example — `todo`\n```\n## S1 — A — `done: early`
 printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_answer "next when all is over" "$all_done"
 printf '## S1 — The `done` flag — `in progress`\n' | same_next "next with a status word in the title" S1
 
-# The ready rule (ADR-0021, item 3).
+# The ready rule (DDR-0008, item 2).
 same_next "past a session whose needs are not met" S3 <<'P'
 ## S1 — A — `parked: a yes`
 ## S2 — B — `todo`

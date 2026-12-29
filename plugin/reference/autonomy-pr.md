@@ -2,7 +2,7 @@
 
 Read this when the `Autonomy` line in CLAUDE.md, **Branching and releases**, says `pr`. The skills
 are written for `ask`, where the user says yes before each commit and push. This file holds all
-that changes at `pr`; everything it does not name stays the same. ADR-0022 has the reasons.
+that changes at `pr`; everything it does not name stays the same. DDR-0009 has the reasons.
 
 In short: the user's one approval carries the work to a pull request that is checked, reviewed and
 answered. Then you ask for one thing, the merge.
@@ -177,9 +177,9 @@ Follow `pr-review.md`, with these changes:
 - **A failed review.** Run the same command once more without asking, at most once for each pull
   request, first and final review together. If it fails again, ask. A message that the first review
   was already done is not a failure.
-- **Three starts.** The script notes each start in the git directory, and refuses a fourth for one
-  pull request: a first review, one repeat and a final one. Then ask, and only after the user's yes
-  add `--again`, which allows one more. A new container starts the count again, so there count the
+- **Three starts.** The script notes each start in `yotamake-pr-reviews`, in the git directory all
+  worktrees share, and refuses a fourth for one pull request: a first review, one repeat and a final one. Then ask, and only after the user's yes
+  add `--again`, which allows one more. A start refused before its first model run does not count. A new container starts the count again, so there count the
   starts in `log.md` or on the pull request first.
 - **Fixes and answers.** Once `scripts/check` passes, commit, push and post the answers without
   asking.

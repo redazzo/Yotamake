@@ -37,7 +37,7 @@ repo_path_of() {
 # hook_root <hook input>: print the project directory the hook runs for: the top level of
 # the first set of the input's cwd, CLAUDE_PROJECT_DIR and the current directory, or that
 # directory itself when it is not in a git repository. The input's cwd comes first because
-# it follows EnterWorktree and CLAUDE_PROJECT_DIR does not (ADR-0005). Hooks that edit a
+# it follows EnterWorktree and CLAUDE_PROJECT_DIR does not (DDR-0001). Hooks that edit a
 # file use that file's repository first (repo_path_of), and this only as the fallback.
 hook_root() {
     local d
@@ -49,8 +49,8 @@ hook_root() {
 # gate_file <repo root> <name>: print the absolute path of <name> in the repository's git
 # directory (per worktree). The gate files:
 #   yotamake-check-passed  touched by the project's scripts/check when it passes
-#   yotamake-events        the step evaluator's events log (steps.mjs, ADR-0015)
-#   yotamake-autopilot     the autopilot run and its owner (run-file.mjs, ADR-0021)
+#   yotamake-events        the step evaluator's events log (steps.mjs, ADR-0019)
+#   yotamake-autopilot     the autopilot run and its owner (run-file.mjs, ADR-0020)
 gate_file() {
     local p
     p=$(git -C "$1" rev-parse --git-path "$2" 2>/dev/null) || return 1
@@ -63,7 +63,7 @@ gate_file() {
 uses_gate_stamp() { grep -qs 'yotamake-check-passed' "$1/scripts/check"; }
 
 # read_fact <repo root> <key>: print each value of <key> in the repository's
-# .claude/yotamake/project.conf (ADR-0008), one per line, and succeed; fail when the file or
+# .claude/yotamake/project.conf (ADR-0007), one per line, and succeed; fail when the file or
 # the key is missing. A line is "key value"; "#" starts a comment; a line with any other
 # number of words is skipped. session-context.sh, scripts/check and model-run.sh read
 # facts with the same awk, since they run without the plugin.
@@ -101,7 +101,7 @@ guarded_main_branch() {
 
 # main_branch_blocks <edit|commit> <repo root> <hook input>: print the main branch when it blocks
 # the action, and succeed. It does not when Claude is making a small change without the harness
-# (ADR-0023). When steps.mjs cannot tell, it blocks. Needs $here, the hooks' directory.
+# (DDR-0005). When steps.mjs cannot tell, it blocks. Needs $here, the hooks' directory.
 main_branch_blocks() {
     local on
     on=$(guarded_main_branch "$2") || return 1

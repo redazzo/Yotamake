@@ -19,7 +19,7 @@ tooling that every repository should run in its latest form (the docs linter, th
 index generator, the pre-commit hook). Others hold facts only the project knows
 (`CLAUDE.md`, `scripts/check`, the docs skeleton, the hook config). Re-running the installer
 has to update the first kind without losing the second
-([R10](../reference/requirements.md)).
+([R10](../../reference/requirements.md)).
 
 This ADR records a choice already in the code and `README.md`. The rationale below is
 inferred from them.
@@ -55,7 +55,7 @@ needs an upgrades entry.
 
 - `plugin/install.sh` (`managed`)
 - `plugin/reference/upgrades.md`
-- [README.md](../../README.md), "How it is split" and "Updating"
+- [README.md](../../../README.md), "How it is split" and "Updating"
 
 ## Amendment (2026-12-24): a file the harness did not write is the project's own
 

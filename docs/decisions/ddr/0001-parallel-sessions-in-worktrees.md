@@ -4,12 +4,12 @@ date: 2026-11-11
 status: current
 ---
 
-# ADR-0005: Independent sessions of one effort may run in parallel worktrees
+# DDR-0001: Independent sessions of one effort may run in parallel worktrees
 
-- **Status:** Accepted (2026-11-11), amended 2026-11-20
+- **Status:** Accepted (2026-11-11), amended 2026-11-12, 2026-11-20 and 2026-12-25
 - **Date:** 2026-11-11
 - **Work record:** none yet (effort "Subagents and worktrees")
-- **Supersedes / amends:** none. Keeps [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md)
+- **Supersedes / amends:** none. Keeps [ADR-0003](../adr/0003-stop-points-enforced-by-ask-rules.md)
   as it is.
 
 ## Context
@@ -42,8 +42,8 @@ Running sessions at once raises questions the method did not answer:
 Claude Code facts are from its documentation (worktrees, hooks, permissions and permission
 modes pages), read on 2026-11-11.
 
-This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard
-to undo or reaches others) and [R2](../reference/requirements.md) (the user's yes for a
+This decision serves [R1](../../reference/requirements.md) (the user's yes for what is hard
+to undo or reaches others) and [R2](../../reference/requirements.md) (the user's yes for a
 commit).
 
 ## Decision
@@ -114,22 +114,30 @@ new worktree may need setup, and that commits in parallel sessions still need a 
 - `plugin/skills/multi-session/SKILL.md` (sessions, working folder, order)
 - `plugin/hooks/lib.sh` (`repo_path_of`, `gate_file`), `plugin/hooks/pre-edit-main-branch.sh`
 - `plugin/template/.claude/yotamake/session-context.sh` (lists efforts at session start)
-- [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md),
-  [ADR-0004](./0004-project-session-start-hook-sets-hooks-path.md)
-- [Backlog](../backlog.md), "Let a hook approve commits in opted-in worktrees"
+- [ADR-0003](../adr/0003-stop-points-enforced-by-ask-rules.md),
+  [ADR-0004](../adr/0004-project-session-start-hook-sets-hooks-path.md)
+- [Backlog](../../backlog.md), "Let a hook approve commits in opted-in worktrees"
 
 ## Amendment (2026-11-12): autopilot may drive session subagents
 
-[ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) allows one option this ADR
+[ADR-0006](../adr/0006-autopilot-runs-sessions-in-subagents.md) allows one option this DDR
 turned down, one conversation driving session subagents, for one case only: an effort the
 user put on autopilot after approving its spec, plan and Design. Those sessions run one at a
-time on one branch, not in parallel worktrees. Everything else here stands.
+time on one branch, not in parallel worktrees. Everything else here stands. ADR-0006 is superseded:
+[ADR-0020](../adr/0020-autopilot-run-with-an-owner.md), item 1, now says this.
 
 ## Amendment (2026-11-20): worktree commits no longer prompt
 
-[ADR-0013](./0013-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`.
+[ADR-0012](../adr/0012-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`.
 Rule 6's safeguard ("The `ask` rule stays, so Claude Code still prompts for each commit") no
 longer holds: the effort's opt-in in `decisions.md` is now the user's yes for its worktree
 commits, and the commit gate still refuses a commit before the check and the review. Merge,
 push, rebase, `reset --hard`, tag and the release keep their full stop. Everything else here
-stands.
+stands. ADR-0012 is superseded: [ADR-0021](../adr/0021-stop-points-and-push-guard.md),
+item 2, now says this.
+
+## Amendment (2026-12-25, written here 2026-12-29): a skipped session does not block
+
+A session may also start when one it needs is `skipped`, not only done (rule 3). ADR-0017 made this
+change, and [DDR-0008](./0008-autopilot-parks-and-checkpoints.md),
+item 2, now says it. Everything else here stands.

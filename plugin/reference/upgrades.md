@@ -20,6 +20,13 @@ Each entry has:
 Newest first; apply pending entries oldest first. Add an entry whenever a version changes a
 project-owned template file.
 
+## 0.53.1 — A harness decision number out of a comment
+
+- **Check:** the comment at the top of `.claude/yotamake/project.conf` does not say
+  `(ADR-0008)`. A missing file passes.
+- **Apply:** in that comment, delete ` (ADR-0008)`. It names a decision of the harness itself,
+  not of this project, and its number has changed. Nothing reads it.
+
 ## 0.51.0 — Small changes without the harness
 
 - **Check:** `CLAUDE.md`, **How to work here**, mentions `without-harness`.

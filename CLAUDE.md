@@ -37,12 +37,13 @@ how it is split.
 - `plugin/template/` is what the installer copies: harness-owned files (listed in
   `install.sh` as `managed`) are refreshed on every run, project-owned ones copied once.
 - Before you change a project-owned template file, a harness-owned file's header line or a
-  working-folder template, rename a `CLAUDE.md` section, or point at another skill's step, read
+  working-folder template, rename a `CLAUDE.md` section, point at another skill's step, or change something held in two
+  places, read
   [docs/guides/changing-the-harness.md](./docs/guides/changing-the-harness.md).
 
 **Docs:** [docs/README.md](./docs/README.md) (index — start here; explains the four kinds of
 doc and which doc owns what) · [README.md](./README.md) (the overview of the harness; each
-skill's `SKILL.md` owns its own rules) · [docs/decisions/](./docs/decisions/README.md) (ADRs — never edited,
+skill's `SKILL.md` owns its own rules) · [docs/decisions/](./docs/decisions/README.md) (decision records, ADRs and DDRs — never edited,
 only superseded or amended) · [docs/records/](./docs/records/README.md) (history) ·
 [docs/backlog.md](./docs/backlog.md) (open work) · [CHANGELOG.md](./CHANGELOG.md) (what each
 release changed)
@@ -132,7 +133,8 @@ must be raised and confirmed first.
 
 **One owner per subject.** Every subject has one doc that owns it (the "Owns" table in
 `docs/README.md`). A change in behaviour updates that doc in the same branch. Other docs link
-to it rather than restate it. `README.md` owns the overview of the harness. Each skill's
+to it rather than restate it. `README.md` owns the overview of the harness, and
+[design.md](./docs/reference/design.md) how its parts work together. Each skill's
 `SKILL.md` owns its own rules, and the README links to it rather than restating them.
 
 **Rules and enforcers.** [docs/reference/rules-and-enforcers.md](./docs/reference/rules-and-enforcers.md)
@@ -150,7 +152,7 @@ report which you updated.
 and `tag` under `ask`, so Claude Code asks before each one. For `push`, a hook asks instead,
 `.claude/yotamake/push-guard.sh`, about every push but a plain one of the approved branch, so
 push in a Bash call of its own. `git commit` is under `allow`: the approval above covers it, and
-the commit gate refuses a commit until `scripts/check` and the review have run (ADR-0022). A
+the commit gate refuses a commit until `scripts/check` and the review have run (ADR-0021). A
 checkpoint commit needs the check but no review, and is never pushed or merged. Do not work
 around the `ask` rules or the guard with other commands that have the same effect.
 
@@ -158,75 +160,56 @@ around the `ask` rules or the guard with other commands that have the same effec
 
 The design every change follows. Before writing code, look in **Shared code** for something
 to reuse or extend. A change that would cross a **Boundary**, break a **Constraint** or a
-listed requirement, go against an accepted ADR, or bring in a way of doing things that **Style** or
+listed requirement, go against an accepted decision, or bring in a way of doing things that **Style** or
 **Patterns** does not list stops before any edit and is raised with the user, whoever asked
 for it.
 
-- **Style:** a Claude Code plugin: declarative Markdown skills (the method), small shell
-  hooks (enforcement, safe one-time setup, context at session start, a log of agent runs,
-  ADR-0016, and a Stop rule that keeps an autopilot run going, ADR-0021), and a copy-in template installed by `install.sh`, whose files are either
-  harness-owned (refreshed) or project-owned (copied once). Besides the plugin's hooks, the template's
-  `.claude/settings.json` has project `SessionStart` hooks, one per harness-owned session
-  script in `.claude/yotamake/` (ADR-0004), so they work without the plugin, and one `PreToolUse`
-  hook, the push guard (`push-guard.sh`), which asks rather than refuses (ADR-0022). The hooks that gate a
-  step ask one dependency-free Node evaluator, `plugin/hooks/steps.mjs`, which reads the
-  step order from `plugin/hooks/steps.json` (ADR-0015). The template's project-owned
-  workflow runs `scripts/check` in CI. The harness-owned `.claude/yotamake/pr-review.sh`
-  reviews a pull request with the model and effort a project pins, off by default; the
-  author session runs it (ADR-0022). `evaluate.sh` beside it, with a pin of its own and also
-  off by default, judges committed work against its spec in a throwaway clone. Both start their
-  paid runs through `model-run.sh`, which caps each one (ADR-0022). A read-only local viewer in dependency-free Node shows
-  where the work stands, in the terminal or on a page served only on 127.0.0.1; the user or a
-  skill starts it, never a hook (ADR-0017). Beside the plugin, a
-  static landing site (hand-written HTML and CSS, no build step) that a GitHub Pages workflow
-  publishes after CI passes.
-- **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/hooks/` edit- and
-  read-time enforcement, the log of agent runs, and the autopilot run file with its command;
-  `plugin/status/` the local viewer: one
-  collector, and the command and page that show its model; `plugin/install.sh` and
-  `plugin/template/` the per-repository files;
-  `plugin/reference/` material skills read on demand (style catalogue, upgrades);
-  `plugin/evals/` the eval suite and its fixture; `scripts/` this repository's own checks;
-  `site/` the landing site (static HTML, published to GitHub Pages; it sums up and links
-  out, and owns no rules).
+These are the rules. [docs/reference/design.md](./docs/reference/design.md) describes the
+parts, flows and state files. Read it before a change to more than one part.
+
+- **Style:** a Claude Code plugin: declarative Markdown skills (the method), small bash hooks
+  (enforcement, safe one-time setup, context at session start, logs), and a copy-in template installed
+  by `install.sh`.
+  - Hooks that gate a step ask one evaluator, `plugin/hooks/steps.mjs` (ADR-0019).
+  - What must work without the plugin is a harness-owned script in `.claude/yotamake/`: the session
+    scripts (ADR-0004), the push guard, which asks rather than refuses (ADR-0021), and the paid runs, off
+    by default (ADR-0022).
+  - The local viewer only reads, on 127.0.0.1 only. The user or a skill starts it, never a hook
+    (ADR-0015).
+  - The landing site is plain HTML and CSS with no build step.
+- **Modules:** `plugin/skills/` the method, one folder per skill; `plugin/reference/` texts read on
+  demand; `plugin/hooks/` enforcement, logs and the autopilot run; `plugin/status/` the local viewer;
+  `plugin/install.sh` and `plugin/template/` the per-repository files; `plugin/evals/` the eval suite;
+  `scripts/` this repository's checks; `site/` the landing site, which owns no rules.
 - **Boundaries:** the plugin stays generic: anything specific to one stack or project goes in
   the target's `CLAUDE.md` or `scripts/check` as a `FILL IN` placeholder, never in a skill or
-  hook (toki is the exception, see **Constraints**: no project has to name it). Skills read project facts only from named `CLAUDE.md` sections. The installer never
-  overwrites a project-owned file, and merges `.claude/settings.json` without removing
-  anything but the retired `git commit` `ask` rule (ADR-0022) and, at `Autonomy: pr`, the
-  `git push` one, which the push guard replaces (ADR-0022). Hooks let the edit through
-  (exit 0) when they cannot decide; the push guard asks. When a hook cannot tell whether a small
-  change goes without the harness, the main-branch rule holds (ADR-0023).
-- **Shared code:** `plugin/hooks/lib.sh` for the bash hooks (reading the tool call, and
-  `read_fact` for `project.conf`); `plugin/hooks/steps.mjs` for step events and decisions,
-  the docs classifier (`isDoc`), its own `readFact` (ADR-0015) and the run log (ADR-0016);
-  `plugin/hooks/plan.mjs` for the sessions of a `plan.md` and which are ready (ADR-0021);
-  `plugin/hooks/run-file.mjs` for the autopilot run file and the run rule, which Claude
-  changes only through `plugin/hooks/autopilot.mjs`;
-  `plugin/status/collect.mjs` for the status model, the only reader of efforts, both logs and
-  `claude agents --json` for a view;
-  `.claude/yotamake/model-run.sh` in the template for every paid run a harness script starts:
-  the pin, the cap and the checks on the result (ADR-0022);
-  `plugin/reference/` for text several skills need;
-  `plugin/skills/multi-session/templates/` for working-folder files (`spec` uses `spec.md`);
-  `generate-records-index.mjs` exports the front-matter reader `lint-docs.mjs` uses;
-  `plugin/evals/_fixture/` builds and installs eval repositories, and
-  `plugin/evals/_graders/` holds the source copy of graders several cases share.
+  hook (toki is the exception, see **Constraints**). Skills read project facts only from named
+  `CLAUDE.md` sections. The installer never overwrites a project-owned file, and removes nothing from
+  `.claude/settings.json` but the retired `git commit` `ask` rule and, at `Autonomy: pr`, the
+  `git push` one, which the push guard replaces (ADR-0021). Hooks let the action through (exit 0) when
+  they cannot decide; the push guard asks. When a hook cannot tell whether a small change goes without
+  the harness, the main-branch rule holds (DDR-0005).
+- **Shared code:** in `plugin/hooks/`: `lib.sh` for the bash hooks (the tool call, `read_fact`);
+  `steps.mjs` for step events and decisions, `isDoc`, `readFact` and the run log; `plan.mjs` for the
+  sessions of a `plan.md`; `run-file.mjs` for the autopilot run file, which Claude changes only through
+  `autopilot.mjs`. `plugin/status/collect.mjs` is the only reader of efforts, logs and
+  `claude agents --json` for a view. `model-run.sh` starts every paid run. Text several skills need is in `plugin/reference/`, and the
+  working-folder files in `plugin/skills/multi-session/templates/`. `generate-records-index.mjs` exports
+  the front-matter reader. `plugin/evals/_fixture/` builds eval repositories; `plugin/evals/_graders/`
+  holds shared graders.
 - **Patterns:** bash hooks get the edited path with `tool_file_path` from `lib.sh`, and block
-  with exit 2 and a message on stderr. Session steps are events in `yotamake-events` in the
-  git dir, recorded and judged by `steps.mjs`; a new step rule goes in `steps.json`. Per-repository hook settings live in `.claude/yotamake/*.conf`;
-  the project facts hooks read are in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0008).
-  Skills name the `CLAUDE.md` sections they read in bold and say what to do when one is
-  missing or unfilled. A change to a project-owned template file gets an `upgrades.md` entry.
-- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Two
-  exceptions, neither required: `pr-review.sh` also needs `gh` and `claude`, and `evaluate.sh`
-  needs `claude`, where a project runs them; and a hook looks for toki, which the skills use when it
-  is installed (`duplicate-check.md`) and do without when it is not.
-  Every paid run a harness script starts has a spend cap. Runs on Linux
-  and macOS (BSD `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict`
-  passes for the plugin and the marketplace.
+  with exit 2 and a message on stderr. Session steps are events that `steps.mjs` records; a new step
+  rule goes in `steps.json`. Per-repository hook settings live in `.claude/yotamake/*.conf`, and
+  the facts hooks read in `project.conf`, a copy of `CLAUDE.md` lines (ADR-0007). Skills name the
+  `CLAUDE.md` sections they read in bold and say what to do when one is missing or unfilled. A change to
+  a project-owned template file gets an `upgrades.md` entry.
+- **Constraints:** needs only `bash`, `git` and Node 18+; no npm dependencies. Optional extras:
+  `pr-review.sh` also needs `gh` and `claude`, `evaluate.sh` needs `claude`, and the skills use toki when
+  it is installed. Every paid run a harness script starts has a spend cap. Runs on Linux and macOS (BSD
+  `sed`: use `sed -i.bak`, not `sed -i`). `claude plugin validate --strict` passes for the plugin and
+  the marketplace.
 - **Domain language:** [docs/reference/glossary.md](./docs/reference/glossary.md).
-- **Decisions:** accepted ADRs in [docs/decisions/](./docs/decisions/README.md) are part of
-  the design. A change that needs a different one gets a new ADR first. What must stay true
-  whatever the design is in [requirements.md](./docs/reference/requirements.md); only the
-  user's yes changes it.
+- **Decisions:** accepted records in [docs/decisions/](./docs/decisions/README.md), ADRs and DDRs, are
+  part of the design. A change that needs a different one gets a new record first. What must stay true
+  whatever the design is in [requirements.md](./docs/reference/requirements.md); only the user's yes
+  changes it.

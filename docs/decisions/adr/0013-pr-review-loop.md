@@ -4,24 +4,24 @@ date: 2026-12-20
 status: superseded
 ---
 
-# ADR-0014: An opt-in script reviews each pull request, the author session answers it, and the user merges
+# ADR-0013: An opt-in script reviews each pull request, the author session answers it, and the user merges
 
-- **Status:** Superseded by [ADR-0020](./0020-optional-final-pr-review.md) (2026-12-24). Was Accepted (2026-12-20).
+- **Status:** Superseded by [ADR-0016](./0016-optional-final-pr-review.md) (2026-12-24). Was Accepted (2026-12-20).
 - **Date:** 2026-12-20
-- **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
+- **Work record:** [PR review loop](../../records/2026/2026-12-19-pr-review-loop.md)
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md) (the script
   is a harness-owned template file, refreshed on every install);
   [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md) (skills learn that the
   loop is on from a named `CLAUDE.md` section);
-  [ADR-0008](./0008-facts-hooks-read-in-project-conf.md) (the script reads the pin from
+  [ADR-0007](./0007-facts-hooks-read-in-project-conf.md) (the script reads the pin from
   `project.conf`, a copy of the `CLAUDE.md` line);
-- **Amends:** [ADR-0008](./0008-facts-hooks-read-in-project-conf.md) items 1 and 4:
+- **Amends:** [ADR-0007](./0007-facts-hooks-read-in-project-conf.md) items 1 and 4:
   `project.conf` also holds `pr-review-model` and `pr-review-effort`, read by a
   harness-owned script rather than a hook, and `pr-review.sh` reads them with its own copy
   of the reader's `awk`, since it runs without the plugin;
-  [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md), item 7 (the commit gate's skips:
+  [ADR-0014](./0014-commit-gate-and-pr-review-fixes.md), item 7 (the commit gate's skips:
   a `Review-skipped: pr-review` trailer waives the review, not the check);
-  [ADR-0013](./0013-commit-gated-not-prompted.md) (`git push` stays under `ask`, and the
+  [ADR-0012](./0012-commit-gated-not-prompted.md) (`git push` stays under `ask`, and the
   `ask` rules are not worked around).
 
 ## Context
@@ -45,18 +45,18 @@ actors. A probe then ran the same review with `claude -p` from a clone: the revi
 posted line comments, and `--output-format json` named every model that ran. So the
 review can run from a script, with nothing between it and the user that hides a failure.
 
-The commit gate (ADR-0010, restated by ADR-0015) refuses a commit until `scripts/check` and
+The commit gate (ADR-0009, restated by ADR-0014) refuses a commit until `scripts/check` and
 both review skills have run in the review window, and each commit starts a new window. So
 every fix commit that answers a pull request review would need the in-session review again,
 unless it carries a `Review-skipped:` trailer. The gate accepts any non-empty reason (`steps.mjs` tests
 `/^Review-skipped:[ \t]*\S/m`); the reasons in use, `trivial` and `release bump`, are named
 only in prose.
 
-This decision serves [R1](../reference/requirements.md) (the user merges),
-[R4](../reference/requirements.md) (no paid run without the project's choice),
-[R6](../reference/requirements.md) (a failed review is seen),
-[R7](../reference/requirements.md) (no outsiders' comments) and
-[R9](../reference/requirements.md) (any stack).
+This decision serves [R1](../../reference/requirements.md) (the user merges),
+[R4](../../reference/requirements.md) (no paid run without the project's choice),
+[R6](../../reference/requirements.md) (a failed review is seen),
+[R7](../../reference/requirements.md) (no outsiders' comments) and
+[R9](../../reference/requirements.md) (any stack).
 
 ## Decision
 
@@ -82,7 +82,7 @@ that runs only when someone runs it.
    `CLAUDE.md`, **Branching and releases**, names them (for example
    `claude-fable-5-2, high`), or says `none`, the default. `project.conf` copies it as
    `pr-review-model` and `pr-review-effort`, the way the hooks' other facts are copied
-   (ADR-0008), and the script reads them there and passes both to every run. No skill, hook
+   (ADR-0007), and the script reads them there and passes both to every run. No skill, hook
    or reference names a model or an effort (R9).
 3. **When it runs: at most two reviews per pull request.** The author session runs it once
    after opening the pull request, and once more with `--final` whenever it pushed a fix
@@ -95,7 +95,7 @@ that runs only when someone runs it.
    runs the script in the background and waits for it to end, so no pull request events
    are needed. It answers every finding with a fix or a reply on the finding's thread saying why
    not. It runs `scripts/check` and pushes the fixes only after the user's yes, since
-   `git push` stays under `ask` (ADR-0013). It does not post or push through another command
+   `git push` stays under `ask` (ADR-0012). It does not post or push through another command
    to avoid the prompt.
 5. **The user merges.** Claude never merges (R1), approves or tags the pull request. After
    the fixes, or after the final review whatever its result, the session asks the user to
@@ -105,8 +105,8 @@ that runs only when someone runs it.
 6. **Fix commits carry `Review-skipped: pr-review`.** A commit that answers a finding of
    the pull request review carries this trailer in place of the in-session review, which
    already ran on the branch before the pull request was opened. It is an exception to the
-   gate's review rule, recorded in [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md),
-   item 7, which supersedes ADR-0010. The gate already accepts any reason, so no gate code
+   gate's review rule, recorded in [ADR-0014](./0014-commit-gate-and-pr-review-fixes.md),
+   item 7, which supersedes ADR-0009. The gate already accepts any reason, so no gate code
    or `steps.json` row changes, and the check is still required. The gate's refusal message
    names the new reason beside the other two.
 7. **It fails loudly (R6).** The script exits non-zero, and says why,

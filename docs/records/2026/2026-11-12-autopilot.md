@@ -16,12 +16,12 @@ sessions run, and review the whole result at the end. It ran as a five-session e
 
 **Decided.**
 
-- [ADR-0007](../../decisions/0007-autopilot-runs-sessions-in-subagents.md): an opt-in
+- [ADR-0006](../../decisions/adr/0006-autopilot-runs-sessions-in-subagents.md): an opt-in
   autopilot. The main conversation runs each session after S0 in a fresh built-in
-  `general-purpose` agent, one after another, on one mother branch. It amends ADR-0005,
+  `general-purpose` agent, one after another, on one mother branch. It amends DDR-0001,
   which had rejected a conversation driving session subagents, for autopilot only.
 - Kept: every `git commit` and `git merge` still prompts (ADR-0003). Removing the prompt
-  waits for ADR-0006. Kept: the user approves the spec, plan and Design at the end of S0
+  waits for ADR-0005. Kept: the user approves the spec, plan and Design at the end of S0
   before autopilot starts.
 - A question with no answer does not stop the run: the recommendation is taken, the row is
   marked `assumed`, and the final report lists it.
@@ -33,7 +33,7 @@ sessions run, and review the whole result at the end. It ran as a five-session e
 - Mother branch: the assigned branch if there is one, else `<prefix>/<effort-slug>`.
 - The end: close-out (keeping the folder), `report.md`, one merge question. On yes, each as
   its own commit: delete the folder, the one version bump, then the merge or pull request.
-  This changed the order in ADR-0007's first draft, so the ADR got a dated amendment.
+  This changed the order in ADR-0006's first draft, so the ADR got a dated amendment.
 - Rejected: one branch per session merged into the mother branch (twice the merge prompts);
   running every session in the main conversation (its context would fill); separate cloud
   sessions (not generic); parallel sessions under autopilot.

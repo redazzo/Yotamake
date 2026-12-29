@@ -208,7 +208,7 @@ session, offer to resume that effort instead of starting a new one.
 ## Running sessions in parallel
 
 Two sessions of one effort may run at the same time, each in its own git worktree with its
-own Claude Code conversation (ADR-0005). When the user wants a session to run beside the
+own Claude Code conversation (DDR-0001). When the user wants a session to run beside the
 current one, or this session runs in a linked worktree (its status in `plan.md` says
 `in progress (worktree …)`), read `<this skill's directory>/../../reference/parallel-sessions.md`
 and follow it: when it is allowed, how to start one, and how to commit and merge.
@@ -217,7 +217,7 @@ and follow it: when it is allowed, how to start one, and how to commit and merge
 
 Autopilot runs every session after S0 without the user, on one mother branch, and parks a session
 that needs them. When none is ready it writes one report and asks one question: commit and merge,
-or open a pull request (ADR-0021). It is on by default from S0's approval (step 6 of "Starting a
+or open a pull request (DDR-0008). It is on by default from S0's approval (step 6 of "Starting a
 new effort"). When it starts on approval, when the user turns it on or resumes it ("run
 autopilot", "continue autopilot"), when a hook sends you back to a run, or the folder's
 `README.md` says `Autopilot: on`, read and follow

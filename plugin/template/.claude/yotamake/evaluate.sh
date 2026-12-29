@@ -7,7 +7,7 @@
 # Harness-owned: the installer refreshes it. It needs `claude` (signed in) and costs money.
 #
 # The pin is evaluator-model and evaluator-effort in .claude/yotamake/project.conf, copies of
-# the CLAUDE.md line "Evaluator" (ADR-0008). A run stops at a spend cap: evaluator-budget
+# the CLAUDE.md line "Evaluator" (ADR-0007). A run stops at a spend cap: evaluator-budget
 # there, in dollars, or 5. A spec gets three runs on one branch, failed ones too, whatever else is
 # evaluated in between; --reset starts the count again. model-run.sh, beside this file, reads the pin and starts the run.
 #
@@ -15,7 +15,7 @@
 # throwaway clone of HEAD, so nothing it does with git reaches this repository.
 #
 # Prints one line for each criterion, and keeps every round, by branch and spec, in
-# yotamake-evaluation.json in the git directory. Exits (ADR-0022, item 14):
+# yotamake-evaluation.json in the git directory. Exits (ADR-0022, item 6):
 #   0  every criterion asked for passed
 #   1  no verdict: the run failed, hit its cap, used another model or gave an incomplete answer,
 #      or it never started: uncommitted changes, no criteria, or something missing

@@ -6,7 +6,7 @@ status: superseded
 
 # ADR-0003: Stop points are enforced by permission ask rules
 
-- **Status:** Superseded by [ADR-0013](./0013-commit-gated-not-prompted.md) (2026-11-20). Was Accepted (in force since 2026-10-28).
+- **Status:** Superseded by [ADR-0012](./0012-commit-gated-not-prompted.md) (2026-11-20). Was Accepted (in force since 2026-10-28).
 - **Date:** 2026-11-09 (written after the fact; in force since 2026-10-28)
 - **Work record:** none
 - **Supersedes / amends:** none
@@ -48,5 +48,5 @@ Conventions, not to work around them.
 ## References
 
 - `plugin/install.sh` (settings merge)
-- [README.md](../../README.md), "Stop points are enforced, not just asked for" and "What the
+- [README.md](../../../README.md), "Stop points are enforced, not just asked for" and "What the
   hooks do not cover"

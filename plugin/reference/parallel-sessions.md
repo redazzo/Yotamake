@@ -4,7 +4,7 @@ The `multi-session` skill sends you here ("Running sessions in parallel") when t
 a session to run beside the current one, or when a session runs in its own worktree.
 
 Two sessions may run at the same time, each in its own git worktree with its own Claude Code
-conversation (the harness's ADR-0005 has the reasons). Only when all of these hold:
+conversation (the harness's DDR-0001 has the reasons). Only when all of these hold:
 
 - the effort uses the local setup, not a committed folder;
 - every session each one needs (its `Needs:` line) is `done` or `skipped`;

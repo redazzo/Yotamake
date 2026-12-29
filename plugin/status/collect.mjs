@@ -1,4 +1,4 @@
-// The status model of a repository (ADR-0017): the efforts and their sessions, agent runs,
+// The status model of a repository (ADR-0015): the efforts and their sessions, agent runs,
 // each worktree's gate steps, and what waits on the user. The command and the web page both
 // show this model. It is described in docs/reference/status-view.md.
 //

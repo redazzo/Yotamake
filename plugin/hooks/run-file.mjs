@@ -1,4 +1,4 @@
-// The run file of an autopilot run (ADR-0021, items 8 to 11): yotamake-autopilot in the
+// The run file of an autopilot run (ADR-0020, items 3 to 6): yotamake-autopilot in the
 // worktree's git directory. autopilot.mjs writes it for Claude; steps.mjs asks sendBack
 // when a turn ends. It holds ids, counts and paths, and the short reason a run was stopped
 // for, never conversation text (R15). docs/reference/hooks.md lists the fields.

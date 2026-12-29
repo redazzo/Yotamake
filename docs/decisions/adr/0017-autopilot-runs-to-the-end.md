@@ -1,36 +1,36 @@
 ---
 kind: decision
 date: 2026-12-25
-status: current
+status: superseded
 ---
 
-# ADR-0021: An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready
+# ADR-0017: An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready
 
-- **Status:** Accepted (2026-12-25)
+- **Status:** Superseded by [ADR-0020](./0020-autopilot-run-with-an-owner.md) and [DDR-0008](../ddr/0008-autopilot-parks-and-checkpoints.md) (2026-12-29). Was Accepted (2026-12-25), amended 2026-12-25 by ADR-0018 and 2026-12-29 by DDR-0007.
 - **Date:** 2026-12-25
-- **Work record:** [Autopilot runs that do not stall](../records/2026/2026-12-25-durable-autopilot.md)
-- **Supersedes:** [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (with its amendment).
+- **Work record:** [Autopilot runs that do not stall](../../records/2026/2026-12-25-durable-autopilot.md)
+- **Supersedes:** [ADR-0011](./0011-autopilot-one-commit-per-effort.md) (with its amendment).
   This ADR restates autopilot as a
   whole. It changes when a run stops, adds checkpoint commits, and adds a hook that keeps the
   run going.
-- **Amends:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md): item 5, a checkpoint commit
+- **Amends:** [ADR-0014](./0014-commit-gate-and-pr-review-fixes.md): item 5, a checkpoint commit
   or a move back to an ancestor starts no new review window; item 7, one more trailer reason,
   `checkpoint`; items 1, 2 and 6, the `stop` action also has the run rule (item 9 below).
-  [ADR-0017](./0017-local-status-view.md), item 1: the viewer reads `plan.md` with a parser that
+  [ADR-0015](./0015-local-status-view.md), item 1: the viewer reads `plan.md` with a parser that
   the hooks own, and can say that an unfinished effort has nothing ready. Nothing depends on the
   viewer, as before.
-  [ADR-0013](./0013-commit-gated-not-prompted.md), item 4: approving the plan is the user's yes
+  [ADR-0012](./0012-commit-gated-not-prompted.md), item 4: approving the plan is the user's yes
   for the checkpoint commits; the effort's own commit still waits for the yes to the report.
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md), rule 3: a session may also start when one
+  [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md), rule 3: a session may also start when one
   it needs is `skipped`, not only `done`.
-- **Builds on:** [ADR-0005](./0005-parallel-sessions-in-worktrees.md) (the `Needs:` line);
-  [ADR-0016](./0016-agent-run-log.md) (an agent's hook calls carry its parent's session id);
-  [ADR-0018](./0018-session-size-principle.md) (how a session is sized; where it names
-  ADR-0012, this one applies).
+- **Builds on:** [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md) (the `Needs:` line);
+  [DDR-0002](../ddr/0002-agent-run-log.md) (an agent's hook calls carry its parent's session id);
+  [DDR-0003](../ddr/0003-session-size-principle.md) (how a session is sized; where it names
+  ADR-0011, this one applies).
 
 ## Context
 
-ADR-0012 lets an approved effort run without the user between sessions. In practice a run
+ADR-0011 lets an approved effort run without the user between sessions. In practice a run
 stalls. Every step that says "ask the user" pauses the whole run, even when later sessions do
 not depend on the answer. Nothing notices when Claude simply ends its turn with sessions left.
 An overnight run in December 2026 stopped after 11 minutes at a question.
@@ -66,10 +66,10 @@ logged every event:
 
 Not probed: an interactive conversation, automatic compaction, and `/clear`.
 
-This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard to undo
-or reaches others), [R2](../reference/requirements.md) (the user's yes for a commit),
-[R5](../reference/requirements.md) (check and review before a commit) and
-[R8](../reference/requirements.md) (work goes on when the harness cannot decide).
+This decision serves [R1](../../reference/requirements.md) (the user's yes for what is hard to undo
+or reaches others), [R2](../../reference/requirements.md) (the user's yes for a commit),
+[R5](../../reference/requirements.md) (check and review before a commit) and
+[R8](../../reference/requirements.md) (work goes on when the harness cannot decide).
 
 ## Decision
 
@@ -149,7 +149,7 @@ that the one review still reads the whole effort at once.
    `background_tasks` is present and empty, and the plan has a ready session. The message says
    which effort this is, names the session, and says how to stop the run properly, so that it
    does not read as a stray instruction. This rule ignores `stop_hook_active`; the check rule of
-   ADR-0015, item 6, still blocks once only.
+   ADR-0014, item 6, still blocks once only.
 10. **The no-progress cap.** The hook sends Claude back at most three times while `plan.md` stays
     the same. After that the turn ends, until the plan changes. Three is under Claude Code's own
     cap of 8, which stays as it is.
@@ -195,8 +195,8 @@ that the one review still reads the whole effort at once.
 
 ### Alternatives considered
 
-- **Pausing the whole run at any question (ADR-0012).** One question at night costs the night.
-- **Leaving the work uncommitted (ADR-0012).** A cut-off session cannot be told from the finished
+- **Pausing the whole run at any question (ADR-0011).** One question at night costs the night.
+- **Leaving the work uncommitted (ADR-0011).** A cut-off session cannot be told from the finished
   ones, and a parked one cannot be set aside.
 - **A review for each checkpoint.** It re-reads little, but costs a full review per session, and
   the user asked for one commit per effort.
@@ -242,7 +242,7 @@ that the one review still reads the whole effort at once.
 
 ## Tested
 
-The probes above. From ADR-0012: a built-in agent can call `/simplify` and `/code-review`, but
+The probes above. From ADR-0011: a built-in agent can call `/simplify` and `/code-review`, but
 `/simplify` ran there without its parallel reviewers, so the main conversation runs the review
 (2026-11-12, Claude Code 2.1.322).
 

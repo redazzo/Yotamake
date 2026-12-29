@@ -7,7 +7,7 @@ status: current
 # A graphical status view that explains each effort
 
 **Date:** 2026-12-29 · **Status:** built on `feat/status-view-redesign`, not yet merged when this
-was written · **Design:** [ADR-0017](../../decisions/0017-local-status-view.md), unchanged ·
+was written · **Design:** [ADR-0015](../../decisions/adr/0015-local-status-view.md), unchanged ·
 **Before it:** [Agent run status](./2026-12-22-agent-run-status.md).
 
 The status view led with old agent runs and said little about an effort beyond each session's title

@@ -9,7 +9,7 @@ owns: [status-view]
 
 The status view shows where a repository's work stands: what waits on you, each multi-session
 effort and its sessions, agent runs, and the gate steps missing in each worktree. It only
-reads ([ADR-0017](../decisions/0017-local-status-view.md)).
+reads ([ADR-0015](../decisions/adr/0015-local-status-view.md)).
 
 ## The skill
 
@@ -139,7 +139,7 @@ It resolves to `null` outside a git working tree, and prints nothing.
 - What an effort's files do not say is null or an empty list, not a problem. A template's
   unfilled `<placeholder>` counts as not said in all of these but tasks, criteria and log entries.
 - `next` is the first session that is ready, by the ready rule of
-  [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), item 3. A session's `needs` are
+  [DDR-0008](../decisions/ddr/0008-autopilot-parks-and-checkpoints.md), item 2. A session's `needs` are
   the names in the `Needs:` lines of its section, without HTML comments and text in round
   brackets. Commas or "and" separate them. Anything else, such as "S1–S3", is taken as one name
   the plan does not have, so the session is not ready.

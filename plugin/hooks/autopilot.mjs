@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The command Claude runs to keep the run file of an autopilot run (ADR-0021, item 8). Run it
+// The command Claude runs to keep the run file of an autopilot run (ADR-0020, item 3). Run it
 // in the worktree the run works in:
 //
 //   node autopilot.mjs start <folder> [<commit>]

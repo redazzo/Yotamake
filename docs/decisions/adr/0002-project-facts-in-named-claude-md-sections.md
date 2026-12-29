@@ -19,8 +19,8 @@ migration tools and deploy steps. The skills need those facts, but one plugin ca
 them. Yotamake started as skills inside one application project that had those
 facts written into them.
 
-This decision serves [R9](../reference/requirements.md) (any stack) and
-[R3](../reference/requirements.md) (no guessed deploy or database command).
+This decision serves [R9](../../reference/requirements.md) (any stack) and
+[R3](../../reference/requirements.md) (no guessed deploy or database command).
 
 This ADR records a choice already in the code and `README.md`. Most of the rationale is
 inferred from them. One alternative was weighed on record: when the first project's
@@ -54,4 +54,4 @@ We accept that section names are an interface: renaming one is a breaking change
 
 - `plugin/template/CLAUDE.md`
 - `scripts/consistency.mjs`
-- [README.md](../../README.md), "The three ideas"
+- [README.md](../../../README.md), "The three ideas"

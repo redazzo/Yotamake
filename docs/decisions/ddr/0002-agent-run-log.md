@@ -4,15 +4,15 @@ date: 2026-12-22
 status: current
 ---
 
-# ADR-0016: Hooks log each agent run in a file of its own, one per repository
+# DDR-0002: Hooks log each agent run in a file of its own, one per repository
 
 - **Status:** Accepted (2026-12-22)
 - **Date:** 2026-12-22
-- **Work record:** [Agent run status](../records/2026/2026-12-22-agent-run-status.md)
-- **Builds on:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (the events log, which
+- **Work record:** [Agent run status](../../records/2026/2026-12-22-agent-run-status.md)
+- **Builds on:** [ADR-0019](../adr/0019-one-step-evaluator.md) (the events log, which
   this leaves alone; the evaluator that writes both; hooks that fail open);
-  [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (autopilot runs an effort's sessions in
-  subagents); [ADR-0005](./0005-parallel-sessions-in-worktrees.md) (sessions in linked
+  [ADR-0020](../adr/0020-autopilot-run-with-an-owner.md), item 1 (autopilot runs an effort's sessions in
+  subagents); [DDR-0001](./0001-parallel-sessions-in-worktrees.md) (sessions in linked
   worktrees).
 
 ## Context
@@ -40,8 +40,8 @@ input) found what hooks can see of an agent:
   also named in the `background_tasks` list of `Stop` and `SubagentStop`. Nothing ties the
   two together while a foreground agent runs.
 
-This decision serves [R15](../reference/requirements.md) (no conversation text in logs)
-and [R8](../reference/requirements.md) (work goes on when the harness cannot decide).
+This decision serves [R15](../../reference/requirements.md) (no conversation text in logs)
+and [R8](../../reference/requirements.md) (work goes on when the harness cannot decide).
 
 ## Decision
 
@@ -93,4 +93,4 @@ which still run, accepting that the log sees only what Claude Code reports to ho
 ## References
 
 - `plugin/hooks/steps.mjs`, `plugin/hooks/record-event.sh`, `plugin/hooks/hooks.json`
-- [hooks.md, "The run log"](../reference/hooks.md#the-run-log): the format and how to read it
+- [hooks.md, "The run log"](../../reference/hooks.md#the-run-log): the format and how to read it

@@ -144,7 +144,7 @@ settings_merge_adds_ask_rules() {
         if (!p.allow.includes("Bash(git branch:*)")) process.exit(1);'
 }
 
-# A refresh moves git commit from ask to allow in an older settings file (ADR-0022), and
+# A refresh moves git commit from ask to allow in an older settings file (ADR-0021), and
 # leaves the other ask rules and the repository's own rules alone.
 settings_merge_drops_commit_ask() {
     cd "$full"
@@ -161,7 +161,7 @@ settings_merge_drops_commit_ask() {
             if (!p.ask.includes(r)) process.exit(1);'
 }
 
-# project.conf is project-owned (ADR-0008): seeded with the defaults, never rewritten, and
+# project.conf is project-owned (ADR-0007): seeded with the defaults, never rewritten, and
 # scripts/check reads its main branch from it.
 project_conf_seeded_and_kept() {
     cd "$full"
@@ -419,7 +419,7 @@ autonomy_repo() {
     printf 'main-branch main\nautonomy %s\n' "$2" > "$r/.claude/yotamake/project.conf"
 }
 
-# The push rule follows Autonomy (ADR-0022, item 10): there by default, gone at pr, back at ask.
+# The push rule follows Autonomy (ADR-0021, item 8): there by default, gone at pr, back at ask.
 push_rule_follows_autonomy() {
     local r out before conf=.claude/yotamake/project.conf
     r=$tmp/autonomy && git init -q -b main "$r"
@@ -663,7 +663,7 @@ pr_review_refuses_bad_cap() {
     done
 }
 
-# The output of a capped run as ADR-0022's probe saw it: exit 1, error_max_budget_usd.
+# The output of a capped run as a probe saw it (ADR-0022): exit 1, error_max_budget_usd.
 pr_review_capped_run_fails() {
     pr_review_repo && pin m-1 high
     claude_says '{"type":"result","subtype":"error_max_budget_usd","is_error":true,"total_cost_usd":15.2,"modelUsage":{"m-1":{}}}' 1
@@ -748,7 +748,7 @@ EOF
     grep -q '^no verdict$' "$stub/out"
 }
 
-# --- evaluate.sh (ADR-0022, items 11 to 14) ---
+# --- evaluate.sh (ADR-0022, items 4 to 7) ---
 
 # A repository for evaluate.sh: a space in its path, work on a branch, the pin set, and a spec
 # with three criteria in the git-ignored working folder. $ev is its git directory.

@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-25
+updated: 2026-12-29
 owns: [domain-language]
 ---
 
@@ -121,11 +121,17 @@ where the thing is that file or folder.
 - **Requirement:** a statement of what must stay true, however the thing is built. The test:
   would we still want this if we threw the design away? It names no mechanism, and only the
   user's yes changes it. "A commit waits for the user's yes" is one. The hook that refuses an
-  unchecked commit is a choice, so an ADR holds it. The programs you must install first are
+  unchecked commit is a choice, so a decision record holds it. The programs you must install first are
   not requirements in this sense.
-- **ADR:** a decision doc, in `docs/decisions/`: a choice between ways to meet the
-  requirements, which may be reopened. It is never edited, only superseded or amended.
-  _Avoid:_ design doc.
+- **Decision record:** a doc that holds one choice between ways to meet the requirements, which
+  may be reopened. It is never edited, only superseded or amended. It is an ADR or a DDR,
+  each with its own numbers; [the register](../decisions/README.md) has the test for each.
+- **ADR (architecture decision record):** a decision that changes the system's parts, their
+  boundaries, or what they depend on.
+- **DDR (design decision record):** a choice within that structure that had real alternatives, and
+  that someone might otherwise undo. _Avoid:_ design doc.
+- **Design document:** the reference doc that says what the parts are, what each hides and how they
+  work together, now: [design.md](./design.md). Not a DDR, which holds one choice and its reasons.
 - **Record:** a dated account of work done and why, written once.
 - **Backlog entry:** an item of open work in `docs/backlog.md`, with the trigger that should
   make someone pick it up. _Avoid:_ ticket, todo.

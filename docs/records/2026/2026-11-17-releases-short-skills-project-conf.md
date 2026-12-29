@@ -18,7 +18,7 @@ mother branch. Session overhead was left out (D1): its trigger needs the cost nu
 Δ run, which waits on the eval sandbox bug.
 
 How it works now: [CHANGELOG.md](../../../CHANGELOG.md), `CLAUDE.md`, "Branching and
-releases", [ADR-0008](../../decisions/0008-facts-hooks-read-in-project-conf.md), and in
+releases", [ADR-0007](../../decisions/adr/0007-facts-hooks-read-in-project-conf.md), and in
 [README.md](../../../README.md) "Claude cannot end a turn with unchecked code" and
 "Developing Yotamake". This record holds what was built, in what order, and what was
 decided on the way.
@@ -32,7 +32,7 @@ decided on the way.
 | S3 | `feat/medium-backlog` | `d7e9636` | Case 23 graders `rating`, `drift` and `asks-which` became regexes on the final message; case 04 `guide-fixed` a regex on the guide file |
 | S4 | `feat/medium-backlog` | `4807915` | `multi-session` "Autopilot" and "Running sessions in parallel" moved to `plugin/reference/autopilot.md` and `parallel-sessions.md` behind stub headings (312 to 193 lines). Also fixed S2's note, which `--staged` printed and which assumed an empty gate |
 | S5 | `feat/medium-backlog` | `2a93551` | `simple-session` "Harness upgrades", "Findings not acted on" and "On yes" detail moved to `plugin/reference/harness-upgrades.md`, `findings-not-acted-on.md` and `integrate.md` (320 to 250 lines); consistency rule "skill length" fails a `SKILL.md` over 250 lines |
-| S6 | `feat/medium-backlog` | `de14508` | ADR-0008, written Proposed and accepted by the user before S7 |
+| S6 | `feat/medium-backlog` | `de14508` | ADR-0007, written Proposed and accepted by the user before S7 |
 | S7 | `feat/medium-backlog` | `28eba10` | `read_fact` in `plugin/hooks/lib.sh`; `guarded_main_branch` and `post-edit-mark.sh` read `.claude/yotamake/project.conf`, falling back to `CLAUDE.md` and the default docs rule; `session-context.sh` and both `scripts/check` copies read `main-branch`; template and this repository's `project.conf`; `setup` fills it, `doctor` check 6 compares it; consistency rule "project conf"; `upgrades.md` entry |
 | S8 | `feat/medium-backlog` | — | Close-out: this record, backlog, glossary |
 
@@ -44,7 +44,7 @@ it, and that the template conf gives the same answers as the built-in default.
 ## Decisions taken along the way
 
 Under autopilot, D1–D9 took the recommended answer (`assumed`). The user answered D11 (one
-paid run) and D12 (accept ADR-0008).
+paid run) and D12 (accept ADR-0007).
 
 - **Changelog backfilled from 0.11.3, tags only from 0.35.0 (D2, D3).** Past tags can be
   added in one go if someone asks to pin an old version. The tag step lives in this
@@ -60,7 +60,7 @@ paid run) and D12 (accept ADR-0008).
   explained.
 - **Stub headings for moved sections (D7)**, so every pointer and the step-refs check stay
   valid; a 250-line limit per `SKILL.md` (D8).
-- **`project.conf` holds a copy, not the source (D9, ADR-0008).** `CLAUDE.md` stays the
+- **`project.conf` holds a copy, not the source (D9, ADR-0007).** `CLAUDE.md` stays the
   source for skills and people; only `main-branch` and `docs` are in the file; hooks fall
   back to today's parsing without it. Rejected: a fork-free reader (saves 1–2 ms per edit)
   and dropping the fallback.

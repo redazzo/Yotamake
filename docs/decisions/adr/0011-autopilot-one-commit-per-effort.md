@@ -4,29 +4,29 @@ date: 2026-11-20
 status: superseded
 ---
 
-# ADR-0012: Autopilot runs an approved effort in subagents, and commits and reviews it once
+# ADR-0011: Autopilot runs an approved effort in subagents, and commits and reviews it once
 
-- **Status:** Superseded by [ADR-0021](./0021-autopilot-runs-to-the-end.md) (2026-12-25). Was Accepted (2026-11-20), amended 2026-11-20
+- **Status:** Superseded by [ADR-0017](./0017-autopilot-runs-to-the-end.md) (2026-12-25). Was Accepted (2026-11-20), amended 2026-11-20
 - **Date:** 2026-11-20
 - **Work record:** none yet
-- **Supersedes:** [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) (with its three
-  amendments) and [ADR-0009](./0009-autopilot-is-the-default.md). This ADR restates both as
+- **Supersedes:** [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md) (with its three
+  amendments) and [ADR-0008](./0008-autopilot-is-the-default.md). This ADR restates both as
   they stand, and changes how commits and the review work.
-- **Amends:** [ADR-0010](./0010-commit-gate-by-step-table.md), item 5: its last sentence
+- **Amends:** [ADR-0009](./0009-commit-gate-by-step-table.md), item 5: its last sentence
   ("each autopilot session … needs its own review") holds only in the committed setup.
-  [ADR-0011](./0011-session-sized-by-review-revert-and-decisions.md): under autopilot in the
+  [ADR-0010](./0010-session-sized-by-review-revert-and-decisions.md): under autopilot in the
   local setup, an effort is reviewed and reverted as one diff.
 - **Builds on:** [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md) (every commit and
-  merge prompts); [ADR-0005](./0005-parallel-sessions-in-worktrees.md), which rejected a
+  merge prompts); [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md), which rejected a
   conversation driving sessions as subagents, for work run by the user.
 
 ## Context
 
 A multi-session effort needs the user between every session: a `/clear`, the resume line
 and a report before each commit. Once S0's spec, plan and Design are approved, most of that
-waiting adds little. ADR-0007 (2026-11-12) added autopilot as an opt-in. ADR-0009
-(2026-11-17) made it the default. ADR-0007 was amended three times: the order of its end
-steps (2026-11-12), the pointer to ADR-0009 (2026-11-17), and a test showing a subagent's
+waiting adds little. ADR-0006 (2026-11-12) added autopilot as an opt-in. ADR-0008
+(2026-11-17) made it the default. ADR-0006 was amended three times: the order of its end
+steps (2026-11-12), the pointer to ADR-0008 (2026-11-17), and a test showing a subagent's
 hook calls carry the parent's `session_id` (2026-11-18).
 
 Under those ADRs each session landed as its own commit, after its own review. Every commit
@@ -35,9 +35,9 @@ for one commit per effort (2026-11-20). Without per-session commits, a per-sessi
 would re-read every earlier session, since both review skills read the whole
 `git diff HEAD`.
 
-This decision serves [R1](../reference/requirements.md) (the user's yes for what is hard
-to undo or reaches others), [R2](../reference/requirements.md) (the user's yes for a
-commit) and [R5](../reference/requirements.md) (check and review before a commit).
+This decision serves [R1](../../reference/requirements.md) (the user's yes for what is hard
+to undo or reaches others), [R2](../../reference/requirements.md) (the user's yes for a
+commit) and [R5](../../reference/requirements.md) (check and review before a commit).
 
 ## Decision
 
@@ -79,17 +79,17 @@ effort is reverted as a whole.
 
 ### Alternatives considered
 
-- **Opt-in autopilot (ADR-0007).** Rejected: the common case should not need a phrase.
+- **Opt-in autopilot (ADR-0006).** Rejected: the common case should not need a phrase.
 - **Default only when S0 leaves no open decision.** Safer on `assumed` answers; rejected for
   one simple rule.
-- **A commit and a review per session (ADR-0007).** One prompt per session; rejected by the
+- **A commit and a review per session (ADR-0006).** One prompt per session; rejected by the
   user.
 - **One commit, with a review per session on the growing diff.** Re-reads earlier sessions
   each time and repeats findings.
-- **Removing the commit prompt.** Needs [ADR-0006](./0006-commit-stop-by-project-hook.md),
+- **Removing the commit prompt.** Needs [ADR-0005](./0005-commit-stop-by-project-hook.md),
   still Proposed.
 - **One branch per session merged into the mother branch.** Twice the merge prompts.
-- **Parallel sessions under autopilot.** More moving parts; ADR-0005 still covers parallel
+- **Parallel sessions under autopilot.** More moving parts; DDR-0001 still covers parallel
   work run by the user.
 
 ## Consequences
@@ -97,16 +97,16 @@ effort is reverted as a whole.
 - **Positive:** an approved local effort costs three prompts: the effort commit, the bump
   and the merge. Review runs once instead of once per session.
 - **Negative / accepted trade-offs:** the review reads a diff over the session limit by
-  construction, so it is weaker than a per-session one (ADR-0011, "Review"). Findings arrive
+  construction, so it is weaker than a per-session one (ADR-0010, "Review"). Findings arrive
   at the end. One session cannot be reverted alone. Open decisions are more often
   `assumed`.
 - **Invariants this protects:** each session is still sized by `simple-session`, "Check the
-  size", runs in one agent and passes `scripts/check`. The commit gate (ADR-0010) needs no
+  size", runs in one agent and passes `scripts/check`. The commit gate (ADR-0009) needs no
   code change: in the local setup the one review comes after every edit in its window.
 
 ## Tested
 
-From ADR-0007, 2026-11-12 (Claude Code 2.1.322): a built-in subagent can call `/simplify`
+From ADR-0006, 2026-11-12 (Claude Code 2.1.322): a built-in subagent can call `/simplify`
 and `/code-review`, but `/simplify` ran without its parallel reviewers, so the main
 conversation runs the review. 2026-11-18 (2.1.327): a subagent's hook calls carry the
 parent's `session_id`, plus `agent_id`; the `Stop` gate leaves such edits out.
@@ -120,6 +120,6 @@ parent's `session_id`, plus `agent_id`; the `Stop` gate leaves such edits out.
 
 ## Amendment (2026-11-20): the commit no longer prompts
 
-[ADR-0013](./0013-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`. In
+[ADR-0012](./0012-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`. In
 rule 5, `git merge` still prompts; `git commit` no longer does, and waits for the user's yes
 to the final report instead. The rest of this decision stands.

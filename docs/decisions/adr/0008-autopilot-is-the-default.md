@@ -4,21 +4,21 @@ date: 2026-11-17
 status: superseded
 ---
 
-# ADR-0009: Autopilot is the default for a multi-session effort once S0 is approved
+# ADR-0008: Autopilot is the default for a multi-session effort once S0 is approved
 
-- **Status:** Superseded by [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (2026-11-20). Was Accepted (2026-11-17), when `multi-session`, `plugin/reference/autopilot.md`
+- **Status:** Superseded by [ADR-0011](./0011-autopilot-one-commit-per-effort.md) (2026-11-20). Was Accepted (2026-11-17), when `multi-session`, `plugin/reference/autopilot.md`
   and eval case 22 changed to match.
 - **Date:** 2026-11-17
 - **Work record:** none yet
-- **Amends:** [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md), decision 1
-  ("Opt-in"): autopilot is now on unless the user turns it off. The rest of ADR-0007 stands.
+- **Amends:** [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md), decision 1
+  ("Opt-in"): autopilot is now on unless the user turns it off. The rest of ADR-0006 stands.
 - **Builds on:** [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md) (every commit and
-  merge still prompts); [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) (how
+  merge still prompts); [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md) (how
   autopilot runs: one mother branch, one subagent per session, pauses, one report at the end).
 
 ## Context
 
-Under ADR-0007, S0 ends with a request to approve the spec and plan, and an offer: say "run
+Under ADR-0006, S0 ends with a request to approve the spec and plan, and an offer: say "run
 autopilot" and the remaining sessions run without the user. Without those words, each
 session stops for a report, a commit and a `/clear`, and the user resumes the next one by
 hand.
@@ -39,7 +39,7 @@ The risks were reviewed before deciding (2026-11-17, in conversation, not measur
 - **One review at the end.** The user reads the effort once, as one mother branch, not
   session by session. A problem found then costs more rework.
 - **Little evidence.** Autopilot dates from 2026-11-12. Whether the `Stop` gate works in a
-  subagent is untested (ADR-0007, "Tested"). Eval case 22 checks only the offer, and no case
+  subagent is untested (ADR-0006, "Tested"). Eval case 22 checks only the offer, and no case
   runs a whole autopilot effort. The eval cases that need git are blocked (backlog, "Eval
   sandbox denies `git`"). The cost of a run is unmeasured.
 
@@ -67,19 +67,19 @@ as `assumed` and that the user reviews the work once, at the end.
    `decisions.md` with the recommendation autopilot will take for it, so approving the plan
    is a visible choice to accept them. The user can answer any of them there. Questions
    still stay open in `decisions.md` until their session, as now.
-4. **Everything else in ADR-0007 stands:** the stops kept (every commit and merge prompts;
+4. **Everything else in ADR-0006 stands:** the stops kept (every commit and merge prompts;
    no push, merge into the main branch, tag or deploy without a yes), the pauses, the one
    mother branch, the review of each session's diff in the main conversation, and the one
    report and merge question at the end.
 
 ### Alternatives considered
 
-- **Keep autopilot opt-in (ADR-0007).** Rejected by the user: the common case should not
+- **Keep autopilot opt-in (ADR-0006).** Rejected by the user: the common case should not
   need a phrase to remember.
 - **Default only when S0 leaves no open decisions.** Safer on the `assumed` risk, but rejected
   by the user in favour of one simple rule.
 - **Remove the commit prompt so autopilot runs unattended.** Out of scope: that needs
-  [ADR-0006](./0006-commit-stop-by-project-hook.md), which is Proposed and untested.
+  [ADR-0005](./0005-commit-stop-by-project-hook.md), which is Proposed and untested.
 
 ## Consequences
 
@@ -103,6 +103,6 @@ autopilot or the session flow; `CHANGELOG.md`. Then set this ADR to Accepted.
 - `plugin/skills/multi-session/SKILL.md`, `plugin/reference/autopilot.md`
 - `plugin/evals/22-multi-session-autopilot-offer/`
 - [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md),
-  [ADR-0006](./0006-commit-stop-by-project-hook.md),
-  [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md)
-- [Backlog](../backlog.md), "Eval sandbox denies `git`" and "Show that the harness helps"
+  [ADR-0005](./0005-commit-stop-by-project-hook.md),
+  [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md)
+- [Backlog](../../backlog.md), "Eval sandbox denies `git`" and "Show that the harness helps"

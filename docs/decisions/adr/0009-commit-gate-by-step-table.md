@@ -4,17 +4,17 @@ date: 2026-11-18
 status: superseded
 ---
 
-# ADR-0010: A plugin hook refuses `git commit` until the check and the review are done, by one step table
+# ADR-0009: A plugin hook refuses `git commit` until the check and the review are done, by one step table
 
-- **Status:** Superseded by [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (2026-12-20). Was Accepted (2026-11-18), amended 2026-11-20 three times.
+- **Status:** Superseded by [ADR-0014](./0014-commit-gate-and-pr-review-fixes.md) (2026-12-20). Was Accepted (2026-11-18), amended 2026-11-20 three times.
 - **Date:** 2026-11-18
-- **Work record:** [Commit gate on session steps](../records/2026/2026-11-18-commit-gate.md)
-- **Amends:** [ADR-0008](./0008-facts-hooks-read-in-project-conf.md), item 4 ("Readers"):
+- **Work record:** [Commit gate on session steps](../../records/2026/2026-11-18-commit-gate.md)
+- **Amends:** [ADR-0007](./0007-facts-hooks-read-in-project-conf.md), item 4 ("Readers"):
   `plugin/hooks/steps.mjs` is a second reader of `project.conf` inside the plugin, in Node.
   It also reads the edited path itself, not with `tool_file_path`. See "Readers" below.
 - **Builds on:** [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md) (the `ask` rule
   on `git commit` stays; this adds a refusal in front of it);
-  [ADR-0008](./0008-facts-hooks-read-in-project-conf.md) (the gate reads `main-branch` and
+  [ADR-0007](./0007-facts-hooks-read-in-project-conf.md) (the gate reads `main-branch` and
   `docs` from `project.conf`).
 
 ## Context
@@ -111,7 +111,7 @@ Claude Code reports to it.
 **The Boundary holds.** `CLAUDE.md` says hooks let the edit through when they cannot decide.
 The gate refuses only when it can decide: it read its input, the events log and git, and
 sees a step missing. A parse error, a missing or unreadable log, a git error or a missing
-Node lets the commit through. ADR-0006 needed an exception to the Boundary because it
+Node lets the commit through. ADR-0005 needed an exception to the Boundary because it
 replaced the `ask` rule and had to fail closed. This gate does not replace anything, so it
 needs no exception.
 
@@ -119,12 +119,12 @@ needs no exception.
 
 - [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md): the `ask` rule on `git commit`
   stays. A commit that passes the gate still asks the user.
-- [ADR-0006](./0006-commit-stop-by-project-hook.md) stays Proposed and separate. Its
+- [ADR-0005](./0005-commit-stop-by-project-hook.md) stays Proposed and separate. Its
   project-side, fail-closed hook would replace the `ask` rule in opted-in worktrees. This
   gate does not need it and does not build on it.
-- [ADR-0008](./0008-facts-hooks-read-in-project-conf.md): events are runtime state in the
+- [ADR-0007](./0007-facts-hooks-read-in-project-conf.md): events are runtime state in the
   git dir, not facts. They do not go in `project.conf`.
-- **Readers (amends ADR-0008 item 4).** The evaluator reads `project.conf` (`docs`,
+- **Readers (amends ADR-0007 item 4).** The evaluator reads `project.conf` (`docs`,
   `main-branch`), the main branch and the edited path in Node, rather than having the bash
   hooks resolve them with `lib.sh` and pass them in. That would cost one more Node start per
   hook call, since `lib.sh`'s reader starts Node too, and more plumbing. So the plugin has
@@ -134,7 +134,7 @@ needs no exception.
   reads `cwd` with a text match and drops events that cannot count (no events log yet, a
   Skill that names neither review skill, a `<task-notification>` prompt) before starting
   Node. Anything it does not drop goes to `steps.mjs`, which decides exactly.
-- [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md): its "Tested" section left
+- [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md): its "Tested" section left
   open whether a subagent's hook calls carry the parent's `session_id`. The probe shows they
   do. The events log is keyed by worktree anyway, so the gate does not depend on it.
 
@@ -199,15 +199,15 @@ fires, and would mean reading a file on every prompt.
 
 ## Amendment (2026-11-20): autopilot reviews once per effort
 
-[ADR-0012](./0012-autopilot-one-commit-per-effort.md) amends item 5's last sentence. In the
+[ADR-0011](./0011-autopilot-one-commit-per-effort.md) amends item 5's last sentence. In the
 local setup, autopilot sessions do not commit, and one review after close-out covers the
 whole effort; the review rule accepts it unchanged. In the committed setup each session
 still needs its own review. The rest of this decision stands.
 
 ## Amendment (2026-11-20): the `ask` rule on `git commit` is gone
 
-[ADR-0013](./0013-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`. The
+[ADR-0012](./0012-commit-gated-not-prompted.md) moves `git commit` from `ask` to `allow`. The
 statements here that the `ask` rule stays and that a commit which passes the gate still
 asks no longer hold. Nor does the reason this gate needed no Boundary exception: with no
 `ask` rule behind it, the gate is the only hook check on a commit, and it still lets the
-commit through when it cannot decide. ADR-0013 accepts that. The gate itself is unchanged.
+commit through when it cannot decide. ADR-0012 accepts that. The gate itself is unchanged.

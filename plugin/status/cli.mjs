@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The status command (ADR-0017): where a repository's efforts, agent runs and gate steps
+// The status command (ADR-0015): where a repository's efforts, agent runs and gate steps
 // stand. It only reads.
 //
 //   node cli.mjs [dir] [--json]                dir: any folder of the repository (default: this one)

@@ -7,14 +7,14 @@ status: current
 # Agent run status
 
 **Date:** 2026-12-22 · **Status:** built on `feat/agent-run-status`, not yet merged when this
-was written · **Design:** [ADR-0016](../../decisions/0016-agent-run-log.md) (the run log)
-and [ADR-0017](../../decisions/0017-local-status-view.md) (the status view).
+was written · **Design:** [DDR-0002](../../decisions/ddr/0002-agent-run-log.md) (the run log)
+and [ADR-0015](../../decisions/adr/0015-local-status-view.md) (the status view).
 
 Autopilot runs an effort's sessions in agents, without the user. To see where it stood, the user
 had to open `plan.md`, `log.md` and `decisions.md`, and nothing recorded which agents ran. The
 user asked for a status command and a live web view of it. It ran as a multi-session effort (S0
 to S6) on autopilot, on one branch and for one commit
-([ADR-0012](../../decisions/0012-autopilot-one-commit-per-effort.md)).
+([ADR-0011](../../decisions/adr/0011-autopilot-one-commit-per-effort.md)).
 
 How it works now: [status-view.md](../../reference/status-view.md) and
 [hooks.md, "The run log"](../../reference/hooks.md#the-run-log). This record holds what was
@@ -25,7 +25,7 @@ built, in what order, and what was decided on the way.
 | Session | What |
 |---|---|
 | S0 | Analysis (F1–F11), spec (A1–A13) and plan |
-| S1 | A paid probe of the agent hooks, the decision (one ADR then, now ADR-0016 and ADR-0017), and the Architecture lines in `CLAUDE.md` |
+| S1 | A paid probe of the agent hooks, the decision (one ADR then, now DDR-0002 and ADR-0015), and the Architecture lines in `CLAUDE.md` |
 | S2 | The run log: three entries in `hooks.json`, `record-event.sh run`, `steps.mjs record run` |
 | S3 | The status model and command: `plugin/status/collect.mjs` and `cli.mjs`; `scripts/test-status.sh`; `session-context.sh` reads a status with text after it |
 | S4 | The live page: `serve.mjs`, `page.html`, and `view.mjs`, the wording both views share |
@@ -109,7 +109,7 @@ agent the user interrupts.
 
 ## What is left
 
-- The size pause under local autopilot — done 2026-12-24, see [ADR-0018](../../decisions/0018-session-size-principle.md)
+- The size pause under local autopilot — done 2026-12-24, see [DDR-0003](../../decisions/ddr/0003-session-size-principle.md)
 - Trimming the events log can lose an event — [backlog entry](../../backlog.md#trimming-the-events-log-can-lose-an-event)
 - No check runs the page's script — [backlog entry](../../backlog.md#no-check-runs-the-status-pages-script)
 - No eval case for the `status` skill — [backlog entry](../../backlog.md#untested-paths)

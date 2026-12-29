@@ -4,28 +4,28 @@ date: 2026-12-24
 status: current
 ---
 
-# ADR-0018: A session is sized by review, revert and decisions; the limits are details of the skills
+# DDR-0003: A session is sized by review, revert and decisions; the limits are details of the skills
 
 - **Status:** Accepted (2026-12-24)
 - **Date:** 2026-12-24
 - **Work record:** none; the context is below.
-- **Supersedes:** [ADR-0011](./0011-session-sized-by-review-revert-and-decisions.md) (with its
-  two amendments). This ADR restates the parts that last, and leaves the rest to the skills.
-- **Builds on:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md), for the limit
+- **Supersedes:** [ADR-0010](../adr/0010-session-sized-by-review-revert-and-decisions.md) (with its
+  two amendments). This DDR restates the parts that last, and leaves the rest to the skills.
+- **Builds on:** [ADR-0002](../adr/0002-project-facts-in-named-claude-md-sections.md), for the limit
   as a fact in a named `CLAUDE.md` line;
-  [ADR-0012](./0012-autopilot-one-commit-per-effort.md), which reviews and reverts a local
-  autopilot effort as one diff. Where ADR-0012 names ADR-0011, this one
-  now holds the rule; ADR-0011's Context still gives the reasons.
+  [DDR-0008](./0008-autopilot-parks-and-checkpoints.md), item 8, which reviews and reverts a local
+  autopilot effort as one diff. Where ADR-0011 names ADR-0010, this one
+  now holds the rule; ADR-0010's Context still gives the reasons.
 
 ## Context
 
-ADR-0011 replaced "fits in one context" and a list of fixed tests with a judgment on review,
+ADR-0010 replaced "fits in one context" and a list of fixed tests with a judgment on review,
 revert and decisions. That basis has held. But the ADR also fixed details: the list of
 signals, the estimate line, and a stop whenever the diff passes the limit, under autopilot too.
 
 One of those details did not fit. Under local autopilot, sessions are not reviewed, committed
 or reverted alone, so a stop on size protects little. In the
-[agent run status effort](../records/2026/2026-12-22-agent-run-status.md), S3 (about 900
+[agent run status effort](../../records/2026/2026-12-22-agent-run-status.md), S3 (about 900
 changed lines) and S4 (about 630) both paused at the 400-line limit. Each time the only split
 on offer was code from its own tests and docs, and the user said to finish as one session.
 
@@ -36,13 +36,13 @@ limits are design details, below the bar for an ADR.
 
 In the context of deciding how much work one session takes, facing limits that need tuning as
 cases come in, we decided to record here only what a session is sized by, and to leave the
-limits and what happens at them to the skills (and against restating ADR-0011 in full with a
+limits and what happens at them to the skills (and against restating ADR-0010 in full with a
 new number, or keeping its stop under local autopilot) to achieve a stable basis with limits
 that are cheap to change, accepting that a reader must open the skills to see the limits.
 
 1. **The basis.** A session is one change that can be reviewed as one diff and reverted on its
    own, with its decisions settled before it starts. It runs on one branch with one merge.
-   Under autopilot in the local setup, the effort is what is reviewed and reverted (ADR-0012).
+   Under autopilot in the local setup, the effort is what is reviewed and reverted (DDR-0008).
 2. **Context is a backstop.** Work that clearly will not fit in one context is too big, but
    fitting does not make it small enough.
 3. **A judgment on signals, not fixed tests.** What a change touches (a schema, several
@@ -54,12 +54,12 @@ that are cheap to change, accepting that a reader must open the skills to see th
 
 ### Alternatives considered
 
-- **Restate all of ADR-0011 with the new autopilot rule.** The next change to a limit would
+- **Restate all of ADR-0010 with the new autopilot rule.** The next change to a limit would
   need another ADR.
-- **Amend ADR-0011.** It would replace a numbered decision, and be the third amendment.
+- **Amend ADR-0010.** It would replace a numbered decision, and be the third amendment.
 - **Keep the stop at the limit under local autopilot.** It interrupts the user for a split
   that gains nothing.
-- **Fixed tests, a token budget, or a hook that blocks on size.** Rejected in ADR-0011 for
+- **Fixed tests, a token budget, or a hook that blocks on size.** Rejected in ADR-0010 for
   reasons that still hold.
 
 ## Consequences
@@ -68,10 +68,10 @@ that are cheap to change, accepting that a reader must open the skills to see th
 - **Negative / accepted trade-offs:** a change to a limit leaves no ADR, only its commit and
   changelog line. The limits are still judgments, not measurements.
 - **Invariants this protects:** a session is one branch and one merge, except that autopilot's
-  sessions share a branch (ADR-0012). Every change runs as a session. The skills stay generic.
+  sessions share a branch (ADR-0020). Every change runs as a session. The skills stay generic.
 
 ## References
 
 - `plugin/skills/simple-session/SKILL.md`, "Check the size" and "Do the work"
 - `plugin/skills/multi-session/SKILL.md`, `plugin/reference/autopilot.md`
-- [Backlog](../backlog.md), "The size check can misjudge a change"
+- [Backlog](../../backlog.md), "The size check can misjudge a change"

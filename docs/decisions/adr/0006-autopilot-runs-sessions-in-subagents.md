@@ -4,12 +4,12 @@ date: 2026-11-12
 status: superseded
 ---
 
-# ADR-0007: Autopilot runs an approved effort's sessions in subagents on one branch
+# ADR-0006: Autopilot runs an approved effort's sessions in subagents on one branch
 
-- **Status:** Superseded by [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (2026-11-20). Was Accepted (2026-11-12), amended 2026-11-17 and 2026-11-18, with the effort's spec and plan. The tests are below.
+- **Status:** Superseded by [ADR-0011](./0011-autopilot-one-commit-per-effort.md) (2026-11-20). Was Accepted (2026-11-12), amended 2026-11-17 and 2026-11-18, with the effort's spec and plan. The tests are below.
 - **Date:** 2026-11-12
-- **Work record:** [Autopilot for multi-session efforts](../records/2026/2026-11-12-autopilot.md)
-- **Supersedes / amends:** amends [ADR-0005](./0005-parallel-sessions-in-worktrees.md),
+- **Work record:** [Autopilot for multi-session efforts](../../records/2026/2026-11-12-autopilot.md)
+- **Supersedes / amends:** amends [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md),
   which rejected "one conversation driving worktree subagents", for autopilot only. Keeps
   [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md) as it is.
 
@@ -20,7 +20,7 @@ and a report to read before each commit. When the spec, the plan and its Design 
 already approved in S0, most of that waiting adds little. Users want to approve once, let
 the sessions run, and review the whole result at the end.
 
-ADR-0005 rejected a main conversation that drives sessions as subagents, because each
+DDR-0001 rejected a main conversation that drives sessions as subagents, because each
 session would lose its own stop before commit. Autopilot gives up that stop on purpose and
 puts one review of the whole effort at the end instead.
 
@@ -67,14 +67,14 @@ instead of after each session.
 
 We decided against:
 
-- **Removing the commit prompt for autopilot now.** That needs ADR-0006, which is Proposed
+- **Removing the commit prompt for autopilot now.** That needs ADR-0005, which is Proposed
   and untested.
 - **One branch per session merged into the mother branch.** Twice the merge prompts for no
   gain over commits tagged `(S<N>)`.
 - **Running every session in the main conversation and relying on compaction.** Each
   session's reading would crowd out the plan and the later sessions.
 - **Spawning separate cloud sessions.** Not generic: only some environments have it.
-- **Parallel sessions under autopilot.** More moving parts; ADR-0005 still covers parallel
+- **Parallel sessions under autopilot.** More moving parts; DDR-0001 still covers parallel
   work run by the user.
 
 ## Tested
@@ -113,9 +113,9 @@ throwaway branch with a one-line diff.
 - `plugin/skills/multi-session/SKILL.md`, `plugin/skills/simple-session/SKILL.md`
 - `plugin/hooks/stop-check-ran.sh`
 - [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md),
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md),
-  [ADR-0006](./0006-commit-stop-by-project-hook.md)
-- [Backlog](../backlog.md), "Spawn worktree sessions from the main conversation"
+  [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md),
+  [ADR-0005](./0005-commit-stop-by-project-hook.md)
+- [Backlog](../../backlog.md), "Spawn worktree sessions from the main conversation"
 
 ## Amendment (2026-11-12): the order of the end
 
@@ -128,7 +128,7 @@ bumped. The rest of the decision stands.
 
 ## Amendment (2026-11-17): autopilot becomes the default
 
-[ADR-0009](./0009-autopilot-is-the-default.md) (Accepted) changes decision 1: autopilot
+[ADR-0008](./0008-autopilot-is-the-default.md) (Accepted) changes decision 1: autopilot
 starts when the user approves S0, unless they turn it off. Everything else here stands.
 
 ## Amendment (2026-11-18): the `Stop` gate in a subagent, tested
@@ -136,7 +136,7 @@ starts when the user approves S0, unless they turn it off. Everything else here 
 "Tested" left open whether a subagent's hook calls carry the parent's `session_id`. A probe
 on 2026-11-18 (Claude Code 2.1.327, headless runs with a hook that logged every event) shows
 they do, and add `agent_id` and `agent_type`. This holds for Agent-tool subagents and for the
-fork `/code-review` starts. [ADR-0010](./0010-commit-gate-by-step-table.md) builds on it: the
+fork `/code-review` starts. [ADR-0009](./0009-commit-gate-by-step-table.md) builds on it: the
 `Stop` gate now leaves out edits that carry an `agent_id`, so a background agent's edits do
 not block the main conversation's turns, and the commit gate counts them for the worktree
 they touched. The rest of this decision stands.

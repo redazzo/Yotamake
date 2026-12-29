@@ -15,6 +15,7 @@
  *                                           (a note: always exit 0)
  *   node scripts/consistency.mjs project-conf <CLAUDE.md> <project.conf>
  *                                           the "project conf" rule, for these two files
+ *   node scripts/consistency.mjs decisions  the two "decision" rules alone
  *   node scripts/consistency.mjs evals-for  reads changed paths on stdin; prints the eval
  *                                           cases that cover them (a note: always exit 0)
  *   node scripts/consistency.mjs pages-for  reads changed paths on stdin; prints the site
@@ -45,26 +46,37 @@
  *   - harness copies: this repository's own harness-owned files (it installs its own
  *     harness) match plugin/template/. Re-run ./plugin/install.sh . to refresh them.
  *   - project conf: every key in .claude/yotamake/project.conf says what its CLAUDE.md line
- *     does, here and in the template (ADR-0008: CLAUDE.md is the source; fix the conf). The
+ *     does, here and in the template (ADR-0007: CLAUDE.md is the source; fix the conf). The
  *     doctor skill compares them by the table in its step "Project facts": keep that in step.
- *   - adr index: docs/decisions/README.md lists every ADR file once. A row's status (its
- *     first word) is the one on the file's `**Status:**` line, and the front-matter agrees
- *     (Accepted, Proposed: current; Superseded: superseded; Withdrawn: historical).
- *     Accepted and Proposed rows sit under "In force", the others under "Superseded and
- *     withdrawn". A Superseded ADR links the ADR that replaces it, in its row and on its
- *     Status line, and that ADR exists.
+ *   - decision index: docs/decisions/README.md lists every decision file once. ADRs are in adr/
+ *     and DDRs in ddr/, each numbered from 0001. A record's heading starts "# ADR-NNNN: " or
+ *     "# DDR-NNNN: ", with the kind of its folder and the number of its file name, and its row
+ *     has that number and is in that kind's index. No two files of a kind share a number. A
+ *     row's status (its first word) is the one on the file's `**Status:**` line, and the
+ *     front-matter agrees (Accepted, Proposed: current; Superseded: superseded; Withdrawn:
+ *     historical). Accepted and Proposed rows sit under "In force", the others under
+ *     "Superseded and withdrawn". A Superseded record links the one that replaces it, in its
+ *     row and on its Status line, and that record exists.
+ *   - decision citations: a decision that a file cites (ADR-NNNN, DDR-NNNN) exists, and a link
+ *     with such a name goes to that record (DDR-0006). A number alone could be either kind, so
+ *     a link's text never is one.
  *
+ * "--root <dir>", last, reads another repository than this one (the tests use it).
  * Exit 0 when every rule holds, 1 otherwise.
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFrontMatter } from './docs/generate-records-index.mjs';
 import { DEFAULT_DOCS } from '../plugin/hooks/steps.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// This repository, or the one "--root <dir>" names.
+const rootAt = process.argv.indexOf('--root');
+const ROOT = rootAt > 0
+  ? path.resolve(process.argv.splice(rootAt, 2)[1])
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 const problems = [];
 const fail = (rule, message) => problems.push(`${rule}: ${message}`);
@@ -76,11 +88,14 @@ function managedFiles() {
   return m[1].split(/\s+/).filter(Boolean);
 }
 
-/** Tracked and untracked (not ignored) files matching the git pathspecs, deleted ones left out. */
+/**
+ * Tracked and untracked (not ignored) files matching the git pathspecs. Leaves out deleted ones, and
+ * folders: git lists a repository inside this one, such as a linked worktree, as a folder.
+ */
 function listedFiles(...pathspecs) {
   return execFileSync('git', ['ls-files', '-co', '--exclude-standard', ...pathspecs], { cwd: ROOT, encoding: 'utf8' })
     .split('\n')
-    .filter((f) => f && existsSync(path.join(ROOT, f)));
+    .filter((f) => f && statSync(path.join(ROOT, f), { throwIfNoEntry: false })?.isFile());
 }
 
 /** The eval case folders in plugin/evals/, e.g. "02-small-change". */
@@ -460,51 +475,110 @@ function checkProjectConf() {
   }
 }
 
-/** ADR status (first word of the Status line) -> the front-matter status it goes with. */
-const ADR_STATUSES = { Accepted: 'current', Proposed: 'current', Superseded: 'superseded', Withdrawn: 'historical' };
-/** The index table each status belongs under: in force while its front-matter is current. */
-const adrTable = (status) => (ADR_STATUSES[status] === 'current' ? 'In force' : 'Superseded and withdrawn');
-/** A link to an ADR file: "(./0012-x.md)", capturing "0012-x.md". */
-const ADR_LINK = String.raw`\(\.\/(\d{4}-[\w-]+\.md)\)`;
-const adrLinks = (text) => [...text.matchAll(new RegExp(`\\]${ADR_LINK}`, 'g'))].map((m) => m[1]);
+/** A decision's status (first word of the Status line) -> the front-matter status it goes with. */
+const DECISION_STATUSES = { Accepted: 'current', Proposed: 'current', Superseded: 'superseded', Withdrawn: 'historical' };
+/** A decision is in force while its front-matter is current; the index has a table for each case. */
+const decisionTable = (status) => (DECISION_STATUSES[status] === 'current' ? 'In force' : 'Superseded and withdrawn');
+const DECISIONS = 'docs/decisions';
+const DECISION_KINDS = { adr: 'ADR', ddr: 'DDR' }; // folder -> kind
+/** The decision files that a text in docs/decisions/<from> links, each as "adr/0012-x.md". */
+const decisionLinks = (text, from = '') => [...text.matchAll(/\]\(([^)#\s]+\.md)/g)]
+  .map((m) => path.posix.join(from, m[1]))
+  .filter((f) => /^(adr|ddr)\/\d{4}-/.test(f));
+/** An index row: number, file, status cell. */
+const DECISION_ROW = /^\| \[([^\]]+)\]\(\.\/((?:adr|ddr)\/\d{4}-[\w-]+\.md)\) \|[^|\n]*\| ([^|\n]*?) \|$/gm;
 
-function checkAdrIndex() {
-  const dir = 'docs/decisions';
-  if (!existsSync(path.join(ROOT, dir, 'README.md'))) return;
-  const files = new Set(readdirSync(path.join(ROOT, dir)).filter((f) => /^\d{4}-.*\.md$/.test(f)));
-  const index = read(`${dir}/README.md`);
-  const rows = new Map(); // file -> { table, status cell }
-  for (const part of index.split(/^### /m).slice(1)) {
-    const table = part.split('\n')[0].trim();
-    for (const m of part.matchAll(new RegExp(`^\\| \\[\\d{4}\\]${ADR_LINK} \\|[^|]*\\| ([^\\n]*?) \\|$`, 'gm'))) {
-      if (rows.has(m[1])) fail('adr index', `${dir}/README.md lists ${m[1]} twice`);
-      rows.set(m[1], { table, cell: m[2] });
+/** Each decision file ("adr/0012-x.md"): its name ("ADR-0012") by folder and
+ * file name, the kind and number in its heading, and its Status line. */
+function decisionFiles() {
+  return Object.keys(DECISION_KINDS).flatMap((folder) => {
+    const dir = path.join(ROOT, DECISIONS, folder);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir).filter((f) => /^\d{4}-.*\.md$/.test(f)).map((name) => {
+      const file = `${folder}/${name}`;
+      const source = read(`${DECISIONS}/${file}`);
+      const [, kind, number] = source.match(/^# (ADR|DDR)-(\d{4}): /m) ?? [];
+      const line = source.match(/^- \*\*Status:\*\*(.*)$/m)?.[1] ?? '';
+      const id = name.slice(0, 4);
+      return { file, folder, id, want: DECISION_KINDS[folder], name: `${DECISION_KINDS[folder]}-${id}`, source, kind, number, line, status: line.match(/[A-Za-z]+/)?.[0] };
+    });
+  });
+}
+
+function checkDecisionIndex() {
+  const rule = 'decision index';
+  const list = `${DECISIONS}/README.md`;
+  if (!existsSync(path.join(ROOT, list))) return;
+  const files = new Map(decisionFiles().map((d) => [d.file, d]));
+  for (const f of readdirSync(path.join(ROOT, DECISIONS))) {
+    if (/^\d{4}-.*\.md$/.test(f)) fail(rule, `${DECISIONS}/${f} is in neither adr/ nor ddr/`);
+  }
+  const numbers = new Map(); // "ADR-0012" -> file
+  for (const { file, name } of files.values()) {
+    if (numbers.has(name)) fail(rule, `${numbers.get(name)} and ${file} are both ${name}`);
+    numbers.set(name, file);
+  }
+  const rows = new Map(); // file -> { kind, table, number, status cell }
+  for (const section of read(list).split(/^## /m).slice(1)) {
+    const kind = section.split('\n')[0].match(/\((ADR|DDR)\)/)?.[1];
+    for (const part of section.split(/^### /m).slice(1)) {
+      const table = part.split('\n')[0].trim();
+      for (const [, number, f, cell] of part.matchAll(DECISION_ROW)) {
+        if (rows.has(f)) fail(rule, `${list} lists ${f} twice`);
+        rows.set(f, { kind, table, number, cell });
+      }
     }
   }
-  for (const f of files) if (!rows.has(f)) fail('adr index', `${dir}/README.md has no row for ${f}`);
-  for (const [f, { table, cell }] of rows) {
-    if (!files.has(f)) { fail('adr index', `${dir}/README.md lists ${f}, not in ${dir}/`); continue; }
-    const where = `${dir}/${f}`;
-    const source = read(where);
-    const line = source.match(/^- \*\*Status:\*\*(.*)$/m)?.[1] ?? '';
-    const status = line.match(/[A-Za-z]+/)?.[0];
+  for (const f of files.keys()) if (!rows.has(f)) fail(rule, `${list} has no row for ${f}`);
+  for (const [f, row] of rows) {
+    if (!files.has(f)) { fail(rule, `${list} lists ${f}, not in ${DECISIONS}/`); continue; }
+    const { table, cell } = row;
+    const { folder, id, want, source, kind, number, line, status } = files.get(f);
+    const where = `${DECISIONS}/${f}`;
+    if (kind !== want) fail(rule, `${where} has no heading starting "# ${want}-${id}: "`);
+    else if (number !== id) fail(rule, `${where} has the number ${number} in its heading, not ${id}`);
+    if (row.kind !== want) fail(rule, `${list} lists ${f} in the index of ${row.kind ?? 'no kind'}, not ${want}`);
+    if (row.number !== id) fail(rule, `${list} gives ${f} the number ${row.number}`);
     const listed = cell.match(/[A-Za-z]+/)?.[0];
-    if (!(status in ADR_STATUSES)) {
-      fail('adr index', `${where} has no Status line starting ${Object.keys(ADR_STATUSES).join(', ')}`);
+    if (!(status in DECISION_STATUSES)) {
+      fail(rule, `${where} has no Status line starting ${Object.keys(DECISION_STATUSES).join(', ')}`);
       continue;
     }
-    if (listed !== status) fail('adr index', `${dir}/README.md says ${f} is ${listed}, its Status line says ${status}`);
-    if (table !== adrTable(status)) fail('adr index', `${f} is ${status}; list it under "${adrTable(status)}", not "${table}"`);
+    if (listed !== status) fail(rule, `${list} says ${f} is ${listed}, its Status line says ${status}`);
+    if (table !== decisionTable(status)) fail(rule, `${f} is ${status}; list it under "${decisionTable(status)}", not "${table}"`);
     const front = readFrontMatter(source).data.status;
-    if (front !== ADR_STATUSES[status]) {
-      fail('adr index', `${where} is ${status} but its front-matter says status: ${front}; make it ${ADR_STATUSES[status]}`);
+    if (front !== DECISION_STATUSES[status]) {
+      fail(rule, `${where} is ${status} but its front-matter says status: ${front}; make it ${DECISION_STATUSES[status]}`);
     }
     if (status === 'Superseded') {
-      for (const [what, text] of [['its Status line', line], ['its index row', cell]]) {
-        const by = adrLinks(text).filter((l) => l !== f);
-        if (!by.length) fail('adr index', `${where} is Superseded, but ${what} links no ADR that replaces it`);
-        for (const l of by) if (!files.has(l)) fail('adr index', `${where} is superseded by ${l}, not in ${dir}/`);
+      for (const [what, text, from] of [['its Status line', line, folder], ['its index row', cell, '']]) {
+        const by = decisionLinks(text, from).filter((l) => l !== f);
+        if (!by.length) fail(rule, `${where} is Superseded, but ${what} links no decision that replaces it`);
+        for (const l of by) if (!files.has(l)) fail(rule, `${where} is superseded by ${l}, not in ${DECISIONS}/`);
       }
+    }
+  }
+}
+
+function checkDecisionCitations() {
+  const rule = 'decision citations';
+  const decisions = decisionFiles();
+  const names = new Set(decisions.map((d) => d.name));
+  const byPath = new Map(decisions.map((d) => [`${DECISIONS}/${d.file}`, d]));
+  if (!names.size) return;
+  const lineOf = (text, index) => text.slice(0, index).split('\n').length;
+  for (const file of listedFiles()) {
+    const text = read(file);
+    for (const m of text.matchAll(/\b(?:ADR|DDR)-\d{4}\b/g)) {
+      if (!names.has(m[0])) fail(rule, `${file}:${lineOf(text, m.index)} cites ${m[0]}, which does not exist`);
+    }
+    if (!file.endsWith('.md')) continue;
+    for (const m of text.matchAll(/\[([^\][]*)\]\(([^)#\s]+\.md)/g)) {
+      const target = byPath.get(path.posix.join(path.posix.dirname(file), m[2]));
+      // The register's rows name a record by its number alone, under the heading of its kind.
+      if (!target || (file === `${DECISIONS}/README.md` && m[1] === target.id)) continue;
+      const other = m[1].match(/\b(?:(?:ADR|DDR)-)?\d{4}\b(?!-)/g)?.find((label) => label !== target.name);
+      if (other) fail(rule, `${file}:${lineOf(text, m.index)} has a link named ${other} that goes to ${target.name}`);
     }
   }
 }
@@ -532,6 +606,9 @@ if (process.argv[2] === 'upgrades') {
 } else if (process.argv[2] === 'project-conf') {
   const [claude, conf] = process.argv.slice(3);
   checkConfPair(readFileSync(claude, 'utf8'), 'CLAUDE.md', readFileSync(conf, 'utf8'), 'project.conf');
+} else if (process.argv[2] === 'decisions') {
+  checkDecisionIndex();
+  checkDecisionCitations();
 } else if (process.argv[2] === 'evals-for') {
   evalsFor(readFileSync(0, 'utf8').split('\n').filter(Boolean));
 } else if (process.argv[2] === 'pages-for') {
@@ -548,7 +625,8 @@ if (process.argv[2] === 'upgrades') {
   checkPortableSed();
   checkHarnessCopies();
   checkProjectConf();
-  checkAdrIndex();
+  checkDecisionIndex();
+  checkDecisionCitations();
 }
 
 for (const p of problems) console.error(p);

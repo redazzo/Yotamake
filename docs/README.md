@@ -7,7 +7,7 @@ Everything is one of four kinds, and the kind decides how it is maintained. Ever
 |---|---|---|---|
 | **Reference** | [`reference/`](#reference) | How the system works **now** | Corrected in place; must be true at HEAD |
 | **Guides** | [`guides/`](#guides) | How to do a thing | Corrected in place |
-| **Decisions** | [`decisions/`](./decisions/README.md) | Why the system is built this way | Never edited — superseded by a later ADR, or given a dated amendment |
+| **Decisions** | [`decisions/`](./decisions/README.md) | Why the system is built this way | Never edited — superseded by a later record, or given a dated amendment |
 | **Records** | [`records/`](./records/README.md) | What was done, and when | Written once, never revised |
 
 Plus [`backlog.md`](./backlog.md) for open work.
@@ -16,7 +16,7 @@ Plus [`backlog.md`](./backlog.md) for open work.
 
 **Code > decisions > reference > records.**
 
-The code is the only thing that cannot be out of date. An ADR beats a reference doc because
+The code is the only thing that cannot be out of date. A decision record beats a reference doc because
 it records a decision that was actually taken. A reference doc beats a record because a
 record is a snapshot of a day that has passed. Where a record contradicts today's system, the
 record is not wrong, it is history.
@@ -42,8 +42,8 @@ How the system works today. If one of these disagrees with the code, the doc is 
 exception is the requirements doc (see above).
 
 The root [README.md](../README.md), which every user reads first, owns the overview of the
-harness: install, how it is split, how it holds, the docs system and the evals. It sums up
-each hook in a line; how the hooks work is in [reference/hooks.md](./reference/hooks.md).
+harness: install, what is in each folder, how sessions run, the docs system and the evals. How the
+parts work together is in [reference/design.md](./reference/design.md).
 Each skill's rules are owned by its own `plugin/skills/<name>/SKILL.md`. The README sums up a
 skill and links to it, rather than restating its rules.
 
@@ -54,9 +54,11 @@ Yotamake" section says how it is published and kept in step.
 | Document | Owns |
 |---|---|
 | [reference/glossary.md](./reference/glossary.md) | Domain language: the harness's own words and what each means |
-| [reference/requirements.md](./reference/requirements.md) | What must stay true of the harness, however it is built: each requirement, the ADRs that serve it and what checks it |
+| [reference/design.md](./reference/design.md) | The design as a whole: the parts and what each hides, the main flows, every state file, what works without the plugin, what the harness relies on in Claude Code, and what is held in two places |
+| [reference/requirements.md](./reference/requirements.md) | What must stay true of the harness, however it is built: each requirement, the decisions that serve it and what checks it |
 | [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates and the autopilot run rule decide, the push guard, and what gets past them; the run log of agent starts and stops |
-| [evaluate.md](../plugin/reference/evaluate.md) | The evaluator: when it runs, its exit codes, the rounds, and what a result means |
+| [evaluate.md](../plugin/reference/evaluate.md) | The evaluator: when it runs, its clone and what it may do, its exit codes, the rounds, and what a result means |
+| [pr-review.md](../plugin/reference/pr-review.md) | The pull request review: how it is run and answered, what its runs may do, and the final review |
 | [duplicate-check.md](../plugin/reference/duplicate-check.md) | The duplicate check with toki: when it runs, when to ask first, and what the harness adds to toki's own rules |
 | [reference/status-view.md](./reference/status-view.md) | The status view: the command, the live page, the status model, what each state means, and its gaps |
 | [reference/rules-and-enforcers.md](./reference/rules-and-enforcers.md) | Each rule in `CLAUDE.md` and what enforces it |
@@ -72,8 +74,9 @@ Task recipes. Read the one that matches what you are doing.
 
 ## Decisions
 
-[**decisions/README.md**](./decisions/README.md) — the ADR register: the load-bearing,
-hard-to-reverse choices, with the alternatives rejected and the trade-offs accepted.
+[**decisions/README.md**](./decisions/README.md) — the register of decisions, with
+the alternatives rejected and the trade-offs accepted. An ADR changes the system's structure; a DDR is
+a design choice within it. The register has the test for each.
 
 ## Records
 
@@ -111,7 +114,7 @@ validates them. The `write-doc` skill has templates.
 |---|---|---|
 | `reference/` | **Corrected in place**, `updated:` bumped | It describes the system now. A stale sentence is a bug. |
 | `guides/` | **Corrected in place**, `updated:` bumped | A procedure that no longer works is simply wrong. |
-| `decisions/` | **Never edited, only superseded or amended** | An ADR records a choice made on a date. Add one that supersedes it, or append a dated amendment. |
+| `decisions/` | **Never edited, only superseded or amended** | A decision record holds a choice made on a date. Add one that supersedes it, or append a dated amendment. |
 | `records/` | **Never revised** | A snapshot of a day that has passed. Promote it with a one-line `status:` edit, never a rewrite or a move. |
 
 The one exception for records: a claim about what the system does *today* that has since

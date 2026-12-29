@@ -7,7 +7,7 @@ status: current
 # One approval to a pull request
 
 **Date:** 2026-12-25 · **Status:** built on `feat/autonomy-pr`, and run live once · **Design:**
-[ADR-0022](../../decisions/0022-one-approval-to-a-pull-request.md), accepted 2026-12-25.
+[ADR-0018](../../decisions/adr/0018-one-approval-to-a-pull-request.md), accepted 2026-12-25.
 
 The user wants to be asked twice in a build: to approve the plan, and to merge the pull request. This
 is the second of two phases. The first,
@@ -23,7 +23,7 @@ How it works now: [hooks.md, "The push guard"](../../reference/hooks.md#the-push
 
 | Session | What | Estimate | Real size |
 |---|---|---|---|
-| S6 | Permission probes, ADR-0022, and R1, R2 and R10 reworded | 8 files, 280 lines | 4 files, 460 |
+| S6 | Permission probes, ADR-0018, and R1, R2 and R10 reworded | 8 files, 280 lines | 4 files, 460 |
 | S7 | `model-run.sh`: every paid run has the pin and a spend cap; the reviewer only reads | 6 files, 260 | 20 files, 480 |
 | S8 | `evaluate.sh`: a fresh run tries each acceptance criterion in a throwaway clone | 8 files, 380 | 13 files, 870 |
 | S9 | `Autonomy`, the push guard and its hook, the installer's push rule, the drift check | 13 files, 400 | 1,070 lines |
@@ -40,7 +40,7 @@ and its tests belong together. S9 stopped with the code finished.
 - **What Claude Code does with a hook's answer** (S6: 18 headless runs on Haiku, about $0.02). A
   hook's "ask" prompts even with a broad allow rule. Its "allow" never beats an `ask` rule. When the
   hook's script is missing or fails, the push goes through, so the hook's command holds a fallback
-  that asks. In auto mode with no rule, a push of main runs without a question. ADR-0022, "What the
+  that asks. In auto mode with no rule, a push of main runs without a question. ADR-0018, "What the
   probes showed", has the table.
 - **A linked worktree shares the stash** with the user's checkout (S6), so the evaluator works in a
   clone.
@@ -163,4 +163,4 @@ After the first run, this repository switched to `Autonomy: pr`, pull requests, 
 the evaluator and the review. A GitHub rule on `main` now requires a pull request, with no approvals
 needed, and refuses force pushes.
 
-The user accepted ADR-0021 and ADR-0022 on 2026-12-25. They replace ADR-0012, ADR-0013 and ADR-0020.
+The user accepted ADR-0017 and ADR-0018 on 2026-12-25. They replace ADR-0011, ADR-0012 and ADR-0016.

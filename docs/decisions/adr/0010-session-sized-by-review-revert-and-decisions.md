@@ -4,19 +4,19 @@ date: 2026-11-19
 status: superseded
 ---
 
-# ADR-0011: A session is sized by review, revert and decisions, with context as a backstop
+# ADR-0010: A session is sized by review, revert and decisions, with context as a backstop
 
-- **Status:** Superseded by [ADR-0018](./0018-session-size-principle.md) (2026-12-24). Was Accepted (2026-11-19), at the end of effort "Session sizing"; amended 2026-11-19 and 2026-11-20.
+- **Status:** Superseded by [DDR-0003](../ddr/0003-session-size-principle.md) (2026-12-24). Was Accepted (2026-11-19), at the end of effort "Session sizing"; amended 2026-11-19 and 2026-11-20.
 - **Date:** 2026-11-19
-- **Work record:** [Session sizing by review, revert and decisions](../records/2026/2026-11-19-session-sizing.md)
+- **Work record:** [Session sizing by review, revert and decisions](../../records/2026/2026-11-19-session-sizing.md)
 - **Builds on:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md), for the
   limit as a fact in a named `CLAUDE.md` line;
-  [ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md), whose pause on "a session that
+  [ADR-0006](./0006-autopilot-runs-sessions-in-subagents.md), whose pause on "a session that
   cannot finish within its plan" now has named triggers;
-  [ADR-0010](./0010-commit-gate-by-step-table.md), which this leaves as it is (no new step
+  [ADR-0009](./0009-commit-gate-by-step-table.md), which this leaves as it is (no new step
   rule). Keeps "one branch, one merge" and the `/clear` between sessions, which
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md) and
-  [ADR-0009](./0009-autopilot-is-the-default.md) rely on.
+  [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md) and
+  [ADR-0008](./0008-autopilot-is-the-default.md) rely on.
 
 ## Context
 
@@ -97,7 +97,7 @@ judgment against a rough estimate, not a measurement.
 - **A token or context budget.** It measures the backstop, not the limits that matter, and a
   model cannot judge it well up front. It would also go stale as context windows grow.
 - **A hook that measures the diff and warns or blocks.** No hook deals with size today, and a
-  threshold would be a new kind of rule under ADR-0010. Skill text comes first; a
+  threshold would be a new kind of rule under ADR-0009. Skill text comes first; a
   non-blocking warning may follow if the text is not enough.
 - **A middle tier between `simple-session` and `multi-session`** (one branch, a step list, a
   commit per step, no working folder). Rejected for now to keep two tiers; kept as a backlog
@@ -122,7 +122,7 @@ judgment against a rough estimate, not a measurement.
 - `plugin/skills/simple-session/SKILL.md`, "Check the size" and "Do the work"
 - `plugin/skills/multi-session/SKILL.md`, `plugin/reference/autopilot.md`
 - `docs/reference/glossary.md`, "Session"
-- [Backlog](../backlog.md), "The size check can misjudge a change"
+- [Backlog](../../backlog.md), "The size check can misjudge a change"
 
 ## Amendment (2026-11-19): two signals narrowed, and the estimate for docs-only changes
 
@@ -138,7 +138,7 @@ Raised in review, before release. Decisions 2 and 3 change as below; the rest st
 
 ## Amendment (2026-11-20): sessions under autopilot
 
-[ADR-0012](./0012-autopilot-one-commit-per-effort.md) amends this decision for autopilot in
+[ADR-0011](./0011-autopilot-one-commit-per-effort.md) amends this decision for autopilot in
 the local setup: the effort is reviewed and reverted as one diff, a trade-off against this
 decision's basis that the user accepted. Each session is still sized by "Check the size".
 The rest of this decision stands.

@@ -1,4 +1,4 @@
-// What the status view says (ADR-0017): the model of collect.mjs put into words. The command
+// What the status view says (ADR-0015): the model of collect.mjs put into words. The command
 // lays these words out as text and the page draws them, so both say the same. It decides
 // nothing about layout, and it only reads the model.
 

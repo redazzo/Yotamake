@@ -4,17 +4,18 @@ date: 2026-12-25
 status: current
 ---
 
-# ADR-0023: Claude may make a small change without the harness, and says so
+# DDR-0005: Claude may make a small change without the harness, and says so
 
 - **Status:** Accepted (2026-12-25)
 - **Date:** 2026-12-25
-- **Amends:** [ADR-0004](./0004-project-session-start-hook-sets-hooks-path.md), amendment, item 3:
-  the fixed line now names the exception. [ADR-0018](./0018-session-size-principle.md): its
+- **Amends:** [ADR-0004](../adr/0004-project-session-start-hook-sets-hooks-path.md), amendment, item 3:
+  the fixed line now names the exception. [DDR-0003](./0003-session-size-principle.md): its
   invariant "every change runs as a session" gets this one exception; what a session is stays.
-  [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md): item 4, one more event, which the gates do
-  not read; item 7, one more trailer reason, `no harness`.
+  [ADR-0014](../adr/0014-commit-gate-and-pr-review-fixes.md): item 4, one more event, which the gates do
+  not read; item 7, one more trailer reason, `no harness`. ADR-0014 is superseded:
+  [ADR-0019](../adr/0019-one-step-evaluator.md), item 4, and [DDR-0007](./0007-what-a-commit-needs.md), item 4, now say this.
 - **Builds on:**
-  [ADR-0021](./0021-autopilot-runs-to-the-end.md) (the run file).
+  [ADR-0020](../adr/0020-autopilot-run-with-an-owner.md) (the run file).
 
 ## Context
 
@@ -72,10 +73,11 @@ cheap, accepting that a wrong judgment reaches a commit without a review.
   - Claude judges the size, and nothing checks that judgment. Nor does the gate see whether the
     commit holds other, unreviewed work: the skill says not to start over it, and to stage by name.
   - A project's `CLAUDE.md` is its own file, so an older install gets the option by an upgrade.
-  - This is ADR-0015's third amendment, after ADR-0021 and ADR-0022, where the
-    [rule](./README.md#supersede-or-amend) asks for a new ADR that restates it. The two details do not
-    change what the gates decide, so the restatement waits
-    ([backlog](../backlog.md#restate-adr-0015-with-its-amendments)).
+  - This is ADR-0014's third amendment, after ADR-0017 and ADR-0018, where the
+    [rule](../README.md#supersede-or-amend) asks for a new ADR that restates it. The two details do not
+    change what the gates decide, so the restatement waited until
+    2026-12-29 ([ADR-0019](../adr/0019-one-step-evaluator.md) and
+    [DDR-0007](./0007-what-a-commit-needs.md)).
   - A prompt is logged in the worktree the conversation is in. One sent after Claude moved to
     another worktree does not end the exception in the first.
 - **Invariants this protects:** the check before a commit, and a reason for each skipped review

@@ -36,9 +36,9 @@ a decision before it is built. It gets an ADR because it widens the **Style** li
 `CLAUDE.md`, not because it would be costly to reverse: today the harness's hooks only enforce
 (they check or block an edit), and this one would set something up on a person's machine.
 
-This decision serves [R12](../reference/requirements.md) (every clone gets the checks
-and the session rule), [R11](../reference/requirements.md) (a person's own settings) and
-[R8](../reference/requirements.md) (work goes on when the harness cannot decide).
+This decision serves [R12](../../reference/requirements.md) (every clone gets the checks
+and the session rule), [R11](../../reference/requirements.md) (a person's own settings) and
+[R8](../../reference/requirements.md) (work goes on when the harness cannot decide).
 
 ## Decision
 
@@ -131,8 +131,8 @@ Claude Code still has to set it by hand.
 - `plugin/install.sh` (the settings merge and the `core.hooksPath` block)
 - `plugin/template/.claude/settings.json`
 - `plugin/reference/upgrades.md`
-- [README.md](../../README.md), "One gate, run by everyone"
-- [docs/backlog.md](../backlog.md), "Each clone needs the pre-commit hook set up"
+- [README.md](../../../README.md), "One gate, run by everyone"
+- [docs/backlog.md](../../backlog.md), "Each clone needs the pre-commit hook set up"
 - [ADR-0001](./0001-harness-owned-and-project-owned-files.md)
 - [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md)
 

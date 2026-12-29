@@ -90,47 +90,7 @@ upgrades still missing (`simple-session`, "Harness upgrades").
 | Each repository | `CLAUDE.md` facts, `scripts/check`, `docs/`, hook config, CI workflow | The project |
 | Each repository, harness-owned | `scripts/docs/*.mjs`, `.githooks/pre-commit`, the scripts in `.claude/yotamake/`, `.claude/yotamake/version` | Refreshed by the installer |
 
-How the parts connect. Solid arrows are what runs or reads what; the dotted arrow is the
-one-time copy the installer makes.
-
-```mermaid
-flowchart LR
-  market[".claude-plugin/<br/>marketplace.json"] -->|lists| plugin
-
-  subgraph plugin["The plugin (plugin/)"]
-    skills["skills/<br/>the method"]
-    reference["reference/<br/>read on demand"]
-    install["install.sh"]
-    template["template/"]
-    status["status/<br/>the status view, read-only"]
-    skills --> reference
-    skills --> status
-    status --> steps
-    install --> template
-    hooks --> steps --> stepsjson
-    hooks["hooks/*.sh<br/>enforcement"]
-    steps["steps.mjs<br/>step evaluator"]
-    stepsjson["steps.json<br/>step order"]
-  end
-
-  subgraph repo["Each repository"]
-    claudemd["CLAUDE.md<br/>project facts"]
-    conf[".claude/yotamake/<br/>project.conf, *.conf"]
-    check["scripts/check<br/>the one gate"]
-    precommit[".githooks/pre-commit"]
-    ci["CI workflow"]
-    settings[".claude/settings.json<br/>ask rules, SessionStart,<br/>push guard"]
-  end
-
-  template -.->|copied by install.sh| repo
-  skills -->|read named sections| claudemd
-  skills -->|run| check
-  hooks -->|read| conf
-  precommit -->|"run --staged"| check
-  ci -->|"run --all"| check
-  settings -->|sets core.hooksPath| precommit
-  settings -->|"runs the push guard, which reads"| conf
-```
+How these parts work together is in [design.md](./docs/reference/design.md), with a diagram.
 
 ### The plugin
 
@@ -153,7 +113,7 @@ plugin/
     status/           show where efforts, agents and gate steps stand, read-only; start the live page
     drawio/           draw.io diagrams
   hooks/
-    hooks.json                     registers the eight hooks below
+    hooks.json                     registers the nine hooks below
     pre-edit-protect.sh            blocks edits to protected files (.env, keys, certificates), and reads of them
     pre-edit-main-branch.sh        blocks edits while the repository is on its main branch
     pre-bash-git.sh                blocks --no-verify, git commit on the main branch, and a commit before the check and review
@@ -164,13 +124,13 @@ plugin/
     session-upgrades.sh            at session start, tells Claude when the repo's harness is older than the plugin
     session-tools.sh               at session start, tells Claude when toki, an optional duplicate checker, is installed
     lib.sh                         shared by the hooks: reads the hook input and project.conf, finds the gate files
-    steps.json                     the steps each gated action needs, in order (ADR-0015)
-    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0021)
-    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0021)
+    steps.json                     the steps each gated action needs, in order (ADR-0019)
+    plan.mjs                       the plan parser: an effort's sessions, and which are ready (ADR-0020)
+    run-file.mjs                   the autopilot run file, and when the Stop hook sends Claude back to the run (ADR-0020)
     autopilot.mjs                  the command Claude runs to start, resume and stop an autopilot run, and count attempts
     steps.mjs                      the step evaluator: logs events and agent runs, decides from steps.json, classifies docs
   status/
-    collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0017)
+    collect.mjs                    the status model: efforts, agent runs and gate steps, read-only (ADR-0015)
     view.mjs                       puts the model into words, for the text and the page
     text.mjs                       lays the words out as text, with symbols and colours
     cli.mjs                        prints that text, or the model as JSON; --serve starts the page
@@ -227,51 +187,17 @@ scripts/docs/                   docs linter and records index generator
 ```
 <!-- /inventory -->
 
-## How it holds
+## How it works
 
-Three ideas keep the method in place, and hooks back them up.
+- **Skills hold the method, and `CLAUDE.md` holds your project's facts.** Fill in its sections once.
+  `/yotamake:setup` proposes the lines, and a skill never guesses a deploy or migration command.
+- **`scripts/check` is the one gate.** Claude, the pre-commit hook and CI all run it, so your commits
+  and Claude's pass the same checks.
+- **Hooks back it up.** They refuse a commit before the check and the review, edits on the main branch,
+  and reads of secrets. Claude Code asks you before a merge, a rebase, a hard reset or a tag, and
+  before a push that you have not approved yet. They stop mistakes, not bad faith ([known gaps](./docs/reference/hooks.md#known-gaps-and-concerns)).
 
-**Skills hold the method. `CLAUDE.md` holds the facts.** Skills read named sections
-(Checks, Branching and releases, Migrations, Deploying, Conventions, Architecture). If one is
-missing or unfilled, the skill says so and uses a stated default, or stops and asks. It never
-guesses a deploy or migration command. Hooks and scripts read the facts they need, such as the
-main branch, the doc paths and `Autonomy`, from a copy in `.claude/yotamake/project.conf`, which
-`/yotamake:doctor` checks against `CLAUDE.md`.
-
-**Design comes before code.** The `Architecture` section of `CLAUDE.md` has seven lines the
-skills read: **Style**, **Modules**, **Boundaries**, **Shared code**, **Patterns**,
-**Constraints** and **Domain language**, plus the project's requirements, if it lists any,
-and the accepted ADRs in a full install.
-`/yotamake:setup` proposes those lines from the repo, naming the style from
-`plugin/reference/architecture-styles.md`. Before any edit, `simple-session` looks for code
-to reuse, and stops and asks when a change would break the design, even when told not to ask
-(`simple-session`, "Design and reuse"). `scripts/check` has commented examples for a
-boundary check and a duplicate-code check; the project picks the tool.
-
-**One gate, run by everyone.** `scripts/check` is the only list of checks. Claude runs it
-before proposing a commit. The pre-commit hook runs its fast checks on staged changes; slow
-ones (usually tests) sit behind `full` in the script and wait for Claude's run and CI. CI runs
-all of it. A person's commit passes the same gate as Claude's, once the clone has
-`core.hooksPath` set ([hooks.md](./docs/reference/hooks.md#the-pre-commit-hook-in-a-clone)).
-
-**Hooks.** Each guard in a line. How each one decides is in
-[docs/reference/hooks.md](./docs/reference/hooks.md); each rule in `CLAUDE.md` and what
-enforces it is in [rules-and-enforcers.md](./docs/reference/rules-and-enforcers.md).
-
-| Guard | What it does |
-|---|---|
-| [Stop gate](./docs/reference/hooks.md#the-stop-gate) | Blocks the end of a turn once when code changed since `scripts/check` last passed, and [sends Claude back](./docs/reference/hooks.md#the-run-rule) to its own autopilot run while a session is ready |
-| [Commit gate](./docs/reference/hooks.md#the-commit-gate) | Refuses `git commit` until the check has passed and `/simplify` and `/code-review` have run; a docs-only branch needs only the check |
-| [Stop points](./docs/reference/hooks.md#stop-points-the-ask-rules) | `ask` rules make Claude Code ask before `git merge`, `push`, `rebase`, `reset --hard` and `tag`; `git commit` waits for your yes and the commit gate |
-| [Push guard](./docs/reference/hooks.md#the-push-guard) | With `Autonomy: pr` in `CLAUDE.md` (the default is `ask`), takes the place of the `ask` rule for `push`: a plain push of a branch you approved goes ahead, and any other push, or `gh pr merge`, asks |
-| [Main branch](./docs/reference/hooks.md#no-edits-on-the-main-branch) | Refuses Edit and Write while the repository is on its main branch |
-| [Secrets](./docs/reference/hooks.md#no-reading-secrets) | Refuses edits and reads of protected files, such as `.env` and keys |
-| [Skipped hooks](./docs/reference/hooks.md#no-skipped-hooks-no-commits-on-main) | Refuses `--no-verify`, and `git commit` on the main branch |
-| [Event log](./docs/reference/hooks.md#the-check-stamp-and-the-event-log) | Records edits, reviews and prompts, and when the check passed, for the two gates |
-| [Worktrees](./docs/reference/hooks.md#worktrees) | Every hook acts on the repository of the file being edited (ADR-0005) |
-
-A shell command gets past the edit hooks, and the gates see that a review ran, not that its
-findings were fixed ([known gaps](./docs/reference/hooks.md#known-gaps-and-concerns)).
+[hooks.md](./docs/reference/hooks.md) says how each guard decides.
 
 ## Sessions
 
@@ -280,7 +206,7 @@ This section is an overview. Each skill's `SKILL.md` holds its rules and is the 
 A session is one change: one branch, one merge, one diff you can review and revert alone,
 with its decisions settled first
 ([`simple-session`](./plugin/skills/simple-session/SKILL.md);
-[ADR-0018](./docs/decisions/0018-session-size-principle.md)). It checks
+[DDR-0003](./docs/decisions/ddr/0003-session-size-principle.md)). It checks
 the size first, against the `Session size` line in `CLAUDE.md` (`simple-session`, "Check the
 size"). With `Test-first: yes` in `CLAUDE.md` it writes a failing test before a change in
 behaviour. A bug fix follows [`debugging`](./plugin/skills/debugging/SKILL.md): reproduce
@@ -294,7 +220,7 @@ are numbered: S0 analyses the work and writes the plan, and the work starts at S
 
 **Without the harness.** Claude may make a small change without a session, and says so.
 `scripts/check` still runs. [`without-harness`](./plugin/skills/without-harness/SKILL.md) says what
-counts as small ([ADR-0023](./docs/decisions/0023-small-changes-without-the-harness.md)). Say "use
+counts as small ([DDR-0005](./docs/decisions/ddr/0005-small-changes-without-the-harness.md)). Say "use
 the harness" for a full session, or "without the harness" to ask for this yourself.
 
 **Specs.** For a new feature, or a change where "done" is unclear, run `/yotamake:spec`
@@ -344,7 +270,7 @@ that branch, opening its pull request and answering its review. Claude then asks
 merge. It never covers the main branch, a tag, a release, a deploy or a force push, and a design
 conflict, a failed evaluation or a step that cannot be undone still stops the work before the push
 ([`autonomy-pr.md`](./plugin/reference/autonomy-pr.md);
-[ADR-0022](./docs/decisions/0022-one-approval-to-a-pull-request.md)).
+[DDR-0009](./docs/decisions/ddr/0009-one-approval-to-a-reviewed-pull-request.md)).
 
 - **Choose `pr`** when the project works through pull requests, you run Claude Code in auto mode,
   and others may see the work before you have. Otherwise keep `ask`. To switch, run
@@ -359,7 +285,7 @@ conflict, a failed evaluation or a step that cannot be undone still stops the wo
 
 **Parallel sessions.** Two sessions of one effort that need nothing from each other and
 change different files may run at once, each in a sibling `git worktree` with its own Claude
-Code conversation, and merge one at a time (ADR-0005; `multi-session`, "Running sessions in
+Code conversation, and merge one at a time (DDR-0001; `multi-session`, "Running sessions in
 parallel"). The `Worktree setup` line in `CLAUDE.md` says what a new worktree needs.
 
 **Autopilot.** On by default: approve S0's spec and plan, and the remaining sessions start at once
@@ -375,7 +301,8 @@ effort in a committed folder reviews, commits and pushes each session instead.) 
 request review on, Claude then answers that review as a single session does. Approving the plan is
 your yes for the checkpoints, which are never pushed or merged. At `Autonomy: ask`, the effort's
 own commit, a push and a merge each wait for another; at `pr`, only the merge does
-([ADR-0021](./docs/decisions/0021-autopilot-runs-to-the-end.md);
+([DDR-0008](./docs/decisions/ddr/0008-autopilot-parks-and-checkpoints.md), and
+[ADR-0020](./docs/decisions/adr/0020-autopilot-run-with-an-owner.md) for what keeps a run going;
 [`autopilot.md`](./plugin/reference/autopilot.md)).
 
 **Following an effort.** Ask "how is the effort going?" or type `/yotamake:status`

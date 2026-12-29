@@ -4,11 +4,11 @@ date: 2026-11-17
 status: current
 ---
 
-# ADR-0008: Hooks and scripts read their project facts from `.claude/yotamake/project.conf`
+# ADR-0007: Hooks and scripts read their project facts from `.claude/yotamake/project.conf`
 
-- **Status:** Accepted (2026-11-17)
+- **Status:** Accepted (2026-11-17), amended 2026-11-18 and 2026-12-25
 - **Date:** 2026-11-17
-- **Work record:** [2026-11-17, the second Medium backlog](../records/2026/2026-11-17-releases-short-skills-project-conf.md)
+- **Work record:** [2026-11-17, the second Medium backlog](../../records/2026/2026-11-17-releases-short-skills-project-conf.md)
 - **Amends:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md): the facts
   that hooks and scripts read get a copy in a config file, which ADR-0002 rejected. Skills
   still read facts only from named `CLAUDE.md` sections.
@@ -34,7 +34,7 @@ Prose is right for skills and people, who read it. A hook needs a value it can r
 no parsing. `.claude/yotamake/*.conf` already holds per-repository hook settings
 (`post-edit-checks.conf`, `protected-paths.conf`), each with its own reader.
 
-This decision serves [R8](../reference/requirements.md) (work goes on when the harness
+This decision serves [R8](../../reference/requirements.md) (work goes on when the harness
 cannot decide).
 
 ## Decision
@@ -108,11 +108,19 @@ accepting two copies of each fact and a check that they agree.
 - `plugin/template/.claude/yotamake/session-context.sh`, `plugin/template/scripts/check`,
   `scripts/check`
 - `plugin/install.sh`, `plugin/skills/setup/SKILL.md`, `plugin/skills/doctor/SKILL.md`
-- [Backlog](../backlog.md), "A facts file that hooks can read"
+- [Backlog](../../backlog.md), "A facts file that hooks can read"
 
 ## Amendment (2026-11-18): a second reader in Node
 
-[ADR-0010](./0010-commit-gate-by-step-table.md) adds the step evaluator,
+[ADR-0009](./0009-commit-gate-by-step-table.md) adds the step evaluator,
 `plugin/hooks/steps.mjs`, which reads `project.conf` with its own `readFact`. Item 4 then
 reads: `read_fact` in `lib.sh` serves the bash hooks, and `readFact` in `steps.mjs` serves
-the evaluator; a test keeps the two equal. ADR-0010 was accepted on 2026-11-18.
+the evaluator; a test keeps the two equal. ADR-0009 was accepted on 2026-11-18. It is superseded:
+[ADR-0019](./0019-one-step-evaluator.md), item 6, now says this.
+
+## Amendment (2026-12-25, written here 2026-12-29): more keys, more readers, and a drift check for all of them
+
+`project.conf` also holds `autonomy`, and the model, effort and budget of the pull request review and of
+the evaluator, read by project scripts as well as hooks (items 1 and 4). The drift check covers every key
+(item 6). ADR-0018 made this change, and [ADR-0022](./0022-paid-runs-as-capped-project-scripts.md), item 8,
+now says it. `CLAUDE.md` stays the source.

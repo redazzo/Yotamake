@@ -4,18 +4,18 @@ date: 2026-11-12
 status: superseded
 ---
 
-# ADR-0006: A project hook asks before commits, in place of the `ask` rule
+# ADR-0005: A project hook asks before commits, in place of the `ask` rule
 
-- **Status:** Superseded by [ADR-0013](./0013-commit-gated-not-prompted.md) (2026-11-20). Was Proposed, never built.
+- **Status:** Superseded by [ADR-0012](./0012-commit-gated-not-prompted.md) (2026-11-20). Was Proposed, never built.
 - **Date:** 2026-11-12
 - **Work record:** none (effort "Low-priority backlog items")
 - **Supersedes / amends:** would amend [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md)
-  for `git commit` only. Builds on [ADR-0005](./0005-parallel-sessions-in-worktrees.md),
+  for `git commit` only. Builds on [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md),
   rule 6.
 
 ## Context
 
-ADR-0005 lets an effort opt in to worktree sessions that commit as soon as the checks and the
+DDR-0001 lets an effort opt in to worktree sessions that commit as soon as the checks and the
 review pass (rule 6). Claude Code still prompts for each commit, because ADR-0003 puts
 `Bash(git commit:*)` under `ask`. With several worktree conversations open at once, that is
 one keypress per commit per conversation.
@@ -40,7 +40,7 @@ Claude Code facts are from its documentation (hooks and permissions pages), read
 
 ## Decision
 
-In the context of opted-in worktree sessions (ADR-0005, rule 6), facing one commit prompt per
+In the context of opted-in worktree sessions (DDR-0001, rule 6), facing one commit prompt per
 commit per conversation, we propose to replace the `git commit` `ask` rule with a project
 `PreToolUse` hook that fails closed, and against keeping the rule as it is, accepting that the
 commit stop then depends on a script and on Claude Code running hooks.
@@ -113,7 +113,7 @@ While Proposed, nothing changes.
 
 - [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md),
   [ADR-0004](./0004-project-session-start-hook-sets-hooks-path.md),
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md)
+  [DDR-0001](../ddr/0001-parallel-sessions-in-worktrees.md)
 - `plugin/template/.claude/settings.json` (the `ask` list and the project hooks)
 - `plugin/install.sh` (settings merge), `plugin/reference/upgrades.md`
-- [Backlog](../backlog.md), "Let a hook approve commits in opted-in worktrees"
+- [Backlog](../../backlog.md), "Let a hook approve commits in opted-in worktrees"

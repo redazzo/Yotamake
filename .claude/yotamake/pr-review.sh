@@ -8,7 +8,7 @@
 # and `claude` (signed in); comments show as the `gh` account. Each run costs money.
 #
 # The pin is pr-review-model and pr-review-effort in .claude/yotamake/project.conf,
-# copies of the CLAUDE.md line "Pull request review" (ADR-0008). With no model, or
+# copies of the CLAUDE.md line "Pull request review" (ADR-0007). With no model, or
 # `none`, the script does nothing and exits 0. Each run stops at a spend cap:
 # pr-review-budget there, in dollars, or 15. model-run.sh, beside this file, reads these
 # and starts the runs.
@@ -27,7 +27,7 @@
 # only after the user's yes.
 #
 # Fails loudly: exits non-zero when a run fails, hits its cap, returns nothing to post, or
-# used a model other than the pin, and when the summary is not posted (ADR-0022).
+# used a model other than the pin, and when the summary is not posted (ADR-0022, item 2).
 
 set -euo pipefail
 
