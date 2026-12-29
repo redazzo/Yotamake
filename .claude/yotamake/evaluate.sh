@@ -15,7 +15,7 @@
 # throwaway clone of HEAD, so nothing it does with git reaches this repository.
 #
 # Prints one line for each criterion, and keeps every round, by branch and spec, in
-# yotamake-evaluation.json in the git directory. Exits (ADR-0022, item 14):
+# yotamake-evaluation.json in the git directory. Exits (ADR-0030, item 6):
 #   0  every criterion asked for passed
 #   1  no verdict: the run failed, hit its cap, used another model or gave an incomplete answer,
 #      or it never started: uncommitted changes, no criteria, or something missing

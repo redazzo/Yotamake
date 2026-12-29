@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-12-25
-status: current
+status: superseded
 ---
 
 # ADR-0022: A project can let one approval reach a reviewed pull request, with a push guard and an independent evaluator
 
-- **Status:** Accepted (2026-12-25)
+- **Status:** Superseded by [ADR-0029](./0029-stop-points-and-push-guard.md), [ADR-0030](./0030-paid-runs-as-capped-project-scripts.md) and [DDR-0031](./0031-one-approval-to-a-reviewed-pull-request.md) (2026-12-29). Was Accepted (2026-12-25).
 - **Date:** 2026-12-25
 - **Work record:** [One approval to a pull request](../records/2026/2026-12-25-one-approval-to-a-pull-request.md)
 - **Supersedes:** [ADR-0013](./0013-commit-gated-not-prompted.md) and
@@ -18,22 +18,25 @@ status: current
   and readers (this takes the place of ADR-0020's amendment to them); item 6, the drift check
   covers every key.
   [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md), item 7, as ADR-0020 did: a fix that
-  answers the first review is followed by the final review only when item 16 below says so.
+  answers the first review is followed by the final review only when item 16 below says so. ADR-0015 is
+  superseded: [DDR-0026](./0026-what-a-commit-needs.md), item 4, now says this.
   [ADR-0021](./0021-autopilot-runs-to-the-end.md), at `Autonomy: pr` only: items 1, 7, 13, 15 and
   16, what the plan's approval covers and what the run asks at its end; item 12, a single session
   with a spec may be saved as a checkpoint too. At either setting, items 13 and 15: the
-  evaluator, when it is on, runs before the review.
+  evaluator, when it is on, runs before the review. ADR-0021 is superseded: these are
+  changes to [DDR-0028](./0028-autopilot-parks-and-checkpoints.md) now, in the same order to its items
+  1, 6, 8, 9 and 10, to item 7, and to items 8 and 9.
 - **Builds on:** [ADR-0001](./0001-harness-owned-and-project-owned-files.md) (the new scripts are
   harness-owned); [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md) (skills read the
   setting from a named `CLAUDE.md` section);
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md) (parallel worktree sessions, which stay as
-  they are); ADR-0021 (parking, checkpoints and the squash).
+  [DDR-0005](./0005-parallel-sessions-in-worktrees.md) (parallel worktree sessions, which stay as
+  they are); DDR-0028 (parking, checkpoints and the squash).
 
 ## Context
 
 The user wants to be asked twice in a build: to approve the plan, and to merge the pull request.
 In saved sessions of 20–24 December 2026, about 18 of 83 prompts only approved a commit, merge,
-push, tag or branch deletion. ADR-0021 keeps a run going between sessions. It still ends in a
+push, tag or branch deletion. ADR-0027 keeps a run going between sessions. It still ends in a
 question before the push, and the pull request review adds more: to commit and push the fixes, on
 each push, and about the final review.
 
@@ -185,7 +188,7 @@ published before the user looks.
      `push.recurseSubmodules` is unset, `no` or `check`; `submodule.recurse` is not true;
      `push.pushOption` is unset.
    - No commit it would send, those of `<b>` on none of the remote's branches, has a line that
-     starts with `Review-skipped: checkpoint` (ADR-0021: no checkpoint reaches a remote).
+     starts with `Review-skipped: checkpoint` (DDR-0028, item 7: no checkpoint reaches a remote).
 
    So a push of main, a tag, a deletion, a force push (`-f`, `--force*`, `+`), `--all`, `--mirror`,
    `--tags` and another branch all ask.
@@ -217,7 +220,7 @@ published before the user looks.
 
 11. **What it is.** `.claude/yotamake/evaluate.sh <spec> [--only A2,A5] [--reset]`, harness-owned:
     one fresh `claude -p` run that did not write the change, and judges each acceptance criterion
-    by trying it. It is not the *step evaluator* of ADR-0015. It works at either `Autonomy`.
+    by trying it. It is not the *step evaluator* of ADR-0025. It works at either `Autonomy`.
 12. **Its pin and cap.** The `**Evaluator:**` line in `CLAUDE.md`, **Branching and releases**, says
     `none`, the default, or a full model ID and an effort, as in `claude-fable-5-2, high`. It may
     add a cap: "at most `$8` a run". `project.conf` copies them as `evaluator-model`,
@@ -322,7 +325,7 @@ published before the user looks.
 
 **At `pr`, from the approval to the merge**
 
-17. **The question at the end of a run.** ADR-0021 ends a run with one question: commit and merge,
+17. **The question at the end of a run.** DDR-0028 ends a run with one question: commit and merge,
     or push and open a pull request. **At `pr` that question is not asked.** The plan's approval
     already answered it with "push and open a pull request". The order is:
     1. Close out, evaluate, `git reset --soft`, review, `scripts/check` (item 15).
@@ -333,9 +336,9 @@ published before the user looks.
        and the assumed decisions.
     4. Run and answer the review (item 16), when it is on.
     5. Write the report, and ask the user for one thing: to merge the pull request. With parked
-       sessions, the report starts with them and their questions, as ADR-0021 says.
+       sessions, the report starts with them and their questions, as DDR-0028 says.
 
-    The run still stops before the push, and asks, on ADR-0021's four stops, on a design conflict
+    The run still stops before the push, and asks, on DDR-0028's four stops, on a design conflict
     the review found and Claude cannot fix, and on item 15's failed evaluation. If no session
     finished, there is no pull request.
     - **A single session** goes the same way from its own commit on. Its report comes with the
@@ -347,7 +350,7 @@ published before the user looks.
 18. **After the merge.** When the user says it is merged, Claude switches to the main branch,
     pulls and revokes the approval. It then asks once before deleting the local branch and, in the
     local setup, the working folder. The folder stays while a session is parked.
-19. **Parallel worktree sessions (ADR-0005) stay as they are.** The approval is kept per worktree,
+19. **Parallel worktree sessions (DDR-0005) stay as they are.** The approval is kept per worktree,
     and Claude records none in a parallel session's, so a push there asks.
 
 **Facts**
@@ -379,7 +382,7 @@ published before the user looks.
 | ADR-0013, item 1: `ask` rules for merge, push, rebase, `reset --hard`, tag and the forced `switch` and `branch` forms; projects add their deploy command; `ask` wins over a matching `allow` | Holds, except that the push rule goes at `pr`, where the guard takes its place (items 6 to 10). The probes saw `ask` win again |
 | ADR-0013, item 2: `git commit` is under `allow`; the commit gate, the main-branch rule and the pre-commit hook still refuse | Holds |
 | ADR-0013, item 3: the installer removes the retired commit rule on every run; a local or user setting brings the prompt back | Holds. It is no longer the only rule the installer removes (item 10) |
-| ADR-0013, item 4: a worktree effort's opt-in is the yes for its commits, and its merges ask; an autopilot effort's commit waits for the yes to the report | The first half holds. The second holds at `ask`, as ADR-0021 amends it for checkpoints. At `pr`, the plan's approval is that yes (item 3) |
+| ADR-0013, item 4: a worktree effort's opt-in is the yes for its commits, and its merges ask; an autopilot effort's commit waits for the yes to the report | The first half holds. The second holds at `ask`, as DDR-0028, item 7, says for checkpoints. At `pr`, the plan's approval is that yes (item 3) |
 | ADR-0013, item 5: no working around the `ask` rules with another command | Holds, and covers the guard too |
 | ADR-0020, item 1: an opt-in, harness-owned script; two fresh runs; comments show as the `gh` login; without a pin it does nothing and exits 0 | Holds, with caps, the shared runner and fewer `git` commands |
 | ADR-0020, item 2: model and effort are pinned in `CLAUDE.md` and copied to `project.conf`; no skill or hook names one | Holds, for the evaluator too |
@@ -438,7 +441,7 @@ published before the user looks.
   - Claude judges whether its own fixes need the final review, and may be too kind. The ratings on
     the pull request let the user see that and ask for the review before the merge.
   - A pull request can cost up to $105 by default: $15 for the evaluator and $90 for reviews. The
-    building itself has no cap (ADR-0021).
+    building itself has no cap (ADR-0027).
   - A criterion that passed in round 1 is not tried again after later fixes. `scripts/check` and
     the review cover those.
   - The evaluator runs the project's code on the user's machine, as the author session does. The

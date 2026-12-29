@@ -4,9 +4,9 @@ date: 2026-11-11
 status: current
 ---
 
-# ADR-0005: Independent sessions of one effort may run in parallel worktrees
+# DDR-0005: Independent sessions of one effort may run in parallel worktrees
 
-- **Status:** Accepted (2026-11-11), amended 2026-11-20
+- **Status:** Accepted (2026-11-11), amended 2026-11-12, 2026-11-20 and 2026-12-25
 - **Date:** 2026-11-11
 - **Work record:** none yet (effort "Subagents and worktrees")
 - **Supersedes / amends:** none. Keeps [ADR-0003](./0003-stop-points-enforced-by-ask-rules.md)
@@ -120,10 +120,11 @@ new worktree may need setup, and that commits in parallel sessions still need a 
 
 ## Amendment (2026-11-12): autopilot may drive session subagents
 
-[ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) allows one option this ADR
+[ADR-0007](./0007-autopilot-runs-sessions-in-subagents.md) allows one option this DDR
 turned down, one conversation driving session subagents, for one case only: an effort the
 user put on autopilot after approving its spec, plan and Design. Those sessions run one at a
-time on one branch, not in parallel worktrees. Everything else here stands.
+time on one branch, not in parallel worktrees. Everything else here stands. ADR-0007 is superseded:
+[ADR-0027](./0027-autopilot-run-with-an-owner.md), item 1, now says this.
 
 ## Amendment (2026-11-20): worktree commits no longer prompt
 
@@ -132,4 +133,11 @@ Rule 6's safeguard ("The `ask` rule stays, so Claude Code still prompts for each
 longer holds: the effort's opt-in in `decisions.md` is now the user's yes for its worktree
 commits, and the commit gate still refuses a commit before the check and the review. Merge,
 push, rebase, `reset --hard`, tag and the release keep their full stop. Everything else here
-stands.
+stands. ADR-0013 is superseded: [ADR-0029](./0029-stop-points-and-push-guard.md),
+item 2, now says this.
+
+## Amendment (2026-12-25): a skipped session does not block
+
+A session may also start when one it needs is `skipped`, not only done (rule 3). ADR-0021 made this
+change, and [DDR-0028](./0028-autopilot-parks-and-checkpoints.md),
+item 2, now says it. Everything else here stands.

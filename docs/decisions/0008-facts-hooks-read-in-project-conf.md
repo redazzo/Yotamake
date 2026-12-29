@@ -6,7 +6,7 @@ status: current
 
 # ADR-0008: Hooks and scripts read their project facts from `.claude/yotamake/project.conf`
 
-- **Status:** Accepted (2026-11-17)
+- **Status:** Accepted (2026-11-17), amended 2026-11-18 and 2026-12-25
 - **Date:** 2026-11-17
 - **Work record:** [2026-11-17, the second Medium backlog](../records/2026/2026-11-17-releases-short-skills-project-conf.md)
 - **Amends:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md): the facts
@@ -115,4 +115,12 @@ accepting two copies of each fact and a check that they agree.
 [ADR-0010](./0010-commit-gate-by-step-table.md) adds the step evaluator,
 `plugin/hooks/steps.mjs`, which reads `project.conf` with its own `readFact`. Item 4 then
 reads: `read_fact` in `lib.sh` serves the bash hooks, and `readFact` in `steps.mjs` serves
-the evaluator; a test keeps the two equal. ADR-0010 was accepted on 2026-11-18.
+the evaluator; a test keeps the two equal. ADR-0010 was accepted on 2026-11-18. It is superseded:
+[ADR-0025](./0025-one-step-evaluator.md), item 6, now says this.
+
+## Amendment (2026-12-25): more keys, more readers, and a drift check for all of them
+
+`project.conf` also holds `autonomy`, and the model, effort and budget of the pull request review and of
+the evaluator, read by project scripts as well as hooks (items 1 and 4). The drift check covers every key
+(item 6). ADR-0022 made this change, and [ADR-0030](./0030-paid-runs-as-capped-project-scripts.md), item 8,
+now says it. `CLAUDE.md` stays the source.

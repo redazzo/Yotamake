@@ -1,7 +1,7 @@
 ---
 kind: reference
 status: current
-updated: 2026-12-25
+updated: 2026-12-29
 owns: [hooks, ask-rules, run-log]
 ---
 
@@ -9,8 +9,9 @@ owns: [hooks, ask-rules, run-log]
 
 How the harness's hooks and `ask` rules work: what each one blocks, how the `Stop` gate and
 the commit gate decide, and what gets past them. Each rule in `CLAUDE.md` and what enforces
-it is in [rules-and-enforcers.md](./rules-and-enforcers.md). The overview of the harness, with
-a line per hook, is the [README](../../README.md); each skill's `SKILL.md` owns its own rules.
+it is in [rules-and-enforcers.md](./rules-and-enforcers.md). How the hooks fit with
+the other parts is in [design.md](./design.md). The [README](../../README.md) has a line per hook, and
+each skill's `SKILL.md` owns its own rules.
 
 ## Hooks in one paragraph
 
@@ -18,8 +19,8 @@ The plugin's hooks live in `plugin/hooks/`, registered in `hooks.json`. Some blo
 as it happens: an edit on the main branch, an edit or read of a protected file, a git command
 with `--no-verify`. Two gate a step: the `Stop` hook and the commit gate ask one step
 evaluator, `steps.mjs`, which reads the step order from `steps.json` and the session's event
-log (ADR-0015). The `Stop` hook also keeps an autopilot run going (ADR-0021). One only records: it logs each start and stop of an agent, for the status view
-(ADR-0016). Beside them, the repository's `.claude/settings.json` puts risky git commands
+log (ADR-0025). The `Stop` hook also keeps an autopilot run going (ADR-0027). One only records: it logs each start and stop of an agent, for the status view
+(DDR-0016). Beside them, the repository's `.claude/settings.json` puts risky git commands
 under `ask` (not `git commit`, which the commit gate covers), and `.githooks/pre-commit` runs `scripts/check --staged`. At `Autonomy: pr` a project hook,
 the [push guard](#the-push-guard), takes the place of the `ask` rule for push. A hook that cannot
 decide lets the action through, except the push guard, which asks. One that cannot tell whether a
@@ -52,7 +53,7 @@ keeps only its newer half once it passes 512 KB.
 ### The run log
 
 When an agent (a subagent) starts or stops, `record-event.sh run` adds one JSON line to
-`yotamake-runs` ([ADR-0016](../decisions/0016-agent-run-log.md)). The file is
+`yotamake-runs` ([DDR-0016](../decisions/0016-agent-run-log.md)). The file is
 in the common git directory, which all worktrees share, so the runs of an isolated agent
 outlive its worktree. Like the other events, runs are logged only where `scripts/check`
 writes the stamp. No gate reads this log, so it cannot change what a gate decides.
@@ -79,7 +80,7 @@ writes the stamp. No gate reads this log, so it cannot change what a gate decide
 
 Claude cannot end a turn with unchecked code. When Claude ends a turn, a `Stop` hook asks the
 step evaluator (`plugin/hooks/steps.mjs`), which reads the `stop` row of `steps.json`
-([ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md)): if this session's last
+([DDR-0026](../decisions/0026-what-a-commit-needs.md), item 1): if this session's last
 code edit came after the last passing check, the hook blocks once and tells Claude to run the check. A
 second stop goes through, so Claude can still stop to ask a question. A turn that edited no
 code, such as a question or a docs-only change, is never blocked, and neither is a repository
@@ -91,7 +92,7 @@ evaluator cannot read its input, the log or git, the turn ends.
 ### The run rule
 
 Claude cannot let its own autopilot run end by accident. The same `Stop` hook sends Claude back
-([ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), items 8 to 11) when all of these
+([ADR-0027](../decisions/0027-autopilot-run-with-an-owner.md), items 3 to 6) when all of these
 hold:
 
 - this conversation owns the run in the worktree it works in, and the run is not marked stopped;
@@ -99,7 +100,9 @@ hold:
 - the hook input has `background_tasks`, and the list is empty. A running agent means Claude is
   waiting, not stopping;
 - Claude has not been sent back three times already with `plan.md` unchanged (`sendBacks` in
-  `steps.json`). Any change to the plan starts the count again, and so does resuming the run.
+  `steps.json`). Any change to the plan starts the count again, and so does resuming the run. Three
+  is under Claude Code's own cap ([probes](#what-claude-code-tells-the-hooks)), so this rule ends a run
+  that gets nowhere before Claude Code does.
 
 The message names the effort's folder and the session, and gives the command that stops the run.
 This rule ignores `stop_hook_active`; the check rule above still blocks once. When both apply,
@@ -141,18 +144,24 @@ length and the single line.
 
 Claude cannot commit before the check and the review. The Bash hook asks the same evaluator
 about each `git commit`, by the `commit` row of `steps.json`
-([ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md)). It refuses the commit,
+([DDR-0026](../decisions/0026-what-a-commit-needs.md)). It refuses the commit,
 and names what is missing and how to fix it, unless `scripts/check` passed after the last edit, code or
 doc, and both `/simplify` and `/code-review` ran in the review window. A review counts when it
 came after the window's first code edit. The window starts at the later of the last commit and
 the last user prompt before the last code edit, so fixes made in the review's own turn count
 as reviewed, and a change asked for in a later turn needs a new review. A hook records each
 review: a Skill call by Claude, or the command typed by the user (exact names only; a plugin's
-`x:simplify` is another skill). Another records each user prompt, but not the notice a
-background agent sends when it finishes.
+`x:simplify` is another skill). Another records each user prompt.
+
+Two kinds of prompt come from Claude Code and not from the user: the notice that a background agent
+finished, and the report a subagent hands back. If they counted, a fix made after an agent answered
+would start a new review window, and a reviewed change would need a second review. No field in the hook
+input tells them apart, so the hook goes by how the text starts: `<task-notification>` or
+`<agent-message `. The list is `MACHINE_PROMPTS` in `steps.mjs`, and `record-event.sh` mirrors it. A
+kind that is not in the list counts as the user's, so a gap costs an extra review, never a missed one.
 
 Two moves of HEAD start no new window
-([ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md), item 14): one that adds only
+([DDR-0026](../decisions/0026-what-a-commit-needs.md), item 3): one that adds only
 checkpoint commits, and one back to an ancestor. So when an autopilot run squashes its
 checkpoints with `git reset --soft`, the effort's commit still needs its review. The evaluator
 sees a commit only as a change of HEAD between two events, or since the last one, and asks
@@ -166,13 +175,73 @@ about to be `git add`ed is seen), and a commit message with a `Review-skipped: <
 trailer line. The gate accepts any reason; the refusal names five:
 `trivial` for a trivial branch, `release bump` for the version bump commit, which comes
 after the review, `pr-review` for a commit that answers a finding of the pull request
-review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)), `checkpoint` for a
+review ([DDR-0031](../decisions/0031-one-approval-to-a-reviewed-pull-request.md)), `checkpoint` for a
 checkpoint, of an autopilot run or of a single session the evaluator tries, and `no harness` for a
 small change made without the harness. The gate and the window rule read these lines with the same function. The hook reads the message from `-m`, `--message`, `-F`/`--file` and the
 `"$(cat <<'EOF' … EOF)"` form; one it cannot read counts as having no trailer. A commit that
 finishes a merge is not gated, nor is `git merge`. When the evaluator cannot read its input,
 the log or git, the commit goes through, and nothing else asks: `git commit` is under
-`allow` ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)).
+`allow` ([ADR-0029](../decisions/0029-stop-points-and-push-guard.md)).
+
+### What Claude Code tells the hooks
+
+The gates, the run rule and the push guard rest on what these probes saw. A new version of Claude Code could change
+any of it.
+
+For the gates (2026-11-18, Claude Code 2.1.327, and 2026-11-20 for the hand-back):
+
+- A Skill call by Claude fires `PreToolUse`, with the skill's name in `tool_input.skill`. A built-in
+  skill has no prefix, and a plugin's is `<plugin>:<name>`. A command the user types fires
+  `UserPromptExpansion` instead, with the name in `command_name`.
+- A subagent's hook calls carry its parent's `session_id`, plus an `agent_id` and `agent_type`. This
+  holds for the fork `/code-review` starts too.
+- `cwd` does not follow a `cd` in Bash. A subagent has its own only with `isolation: worktree`.
+- A Bash command that fails fires `PostToolUseFailure`, not `PostToolUse`.
+- `/simplify` runs inline and Claude applies its fixes afterwards. `/code-review` forks, and Claude
+  fixes its findings when the fork ends. So after a fix, the last review is older than the last edit.
+- A subagent's report reaches the conversation as a prompt that starts `<agent-message from="…">`, and
+  `UserPromptSubmit` fires for it.
+
+For the run rule (2026-12-25, Claude Code 2.1.358, headless runs with Haiku and a hook that logged
+every event):
+
+- A `Stop` hook that exits 2 sends Claude back, also when `stop_hook_active` is true. With a tool call
+  in most turns, 11 blocks in a row all worked.
+- Claude Code has a cap of its own, 8 blocks in a row without a tool call: it ended the turn at the
+  ninth. Any tool call resets the count, and `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` changes the cap.
+- After a few identical messages, Claude refused the instruction twice and read the hook's source.
+- While a background agent runs, the `Stop` input lists it in `background_tasks`, with `type` `subagent`
+  and `status` `running`. After its report the list is empty.
+- `PostToolUse` and the later `Stop` carry one `session_id`. It stays the same after `--resume` and
+  `/compact`, and changes with `--fork-session`. A Bash command sees it in `CLAUDE_CODE_SESSION_ID`,
+  which by the documentation changes on `/clear`.
+- Not probed: an interactive conversation, automatic compaction, and `/clear`.
+
+For the push guard (2026-12-25, Claude Code 2.1.358, headless runs with Haiku against a local bare
+repository, with the hook in the project's `.claude/settings.json`). A headless run denies what would
+prompt, so "asks" means a denial there.
+
+| The hook, and the rules | Default mode | Auto mode |
+|---|---|---|
+| Says "ask", with no allow rule | asks, as with no hook | asks |
+| Says "ask", with `Bash(git push:*)` or `Bash` allowed | asks | asks |
+| Says "allow", with no allow or `ask` rule | runs | runs |
+| Says "allow", with an `ask` rule on push | asks | asks |
+| Says nothing, with no rule | asks | runs, also for `main` |
+| Its script is missing, or it exits 1 with no output (push allowed) | runs | runs |
+| It passes its timeout (push allowed) | runs | not probed |
+| The guard's hook command, its script missing (push allowed) | asks | asks |
+| The same, with a script that prints and then fails | not probed | asks |
+
+- `"onFailure": "block"` on a hook refused the call after an exit 1 and after a timeout. Versions before
+  2.1.295 do not have it.
+- A project's own allow rules are ignored in a folder the user has not trusted. Its hooks ran.
+- Not probed: the prompt in an interactive conversation, where the documentation says a hook's "ask"
+  shows it, and the `acceptEdits`, `plan` and `dontAsk` modes.
+
+An agent can call `/simplify` and `/code-review`, but `/simplify` ran there without its parallel
+reviewers (2026-11-12, Claude Code 2.1.322). So the main conversation runs the review of an autopilot
+run.
 
 ### Stop points: the ask rules
 
@@ -182,7 +251,7 @@ branch. The repo's settings also put `git merge`, `push`, `rebase`,
 `reset --hard` and `tag` under `ask`, so Claude Code asks every time, whatever a skill says (at `pr`, not for push: see below).
 Add your deploy command there too. `git commit` is under `allow`, so it does not prompt: the
 skill has already asked, and the commit gate above refuses a commit before the check and the
-review ([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md)). Older versions put it
+review ([ADR-0029](../decisions/0029-stop-points-and-push-guard.md)). Older versions put it
 under `ask`; the installer removes that rule when it merges the settings. The only other rule it
 removes is the one for push, at `Autonomy: pr` ([the push guard](#the-push-guard)). To keep the prompt, put `Bash(git commit:*)` under `ask` in
 `.claude/settings.local.json` or your user settings. An `ask` rule wins over a matching `allow` rule, including
@@ -201,34 +270,70 @@ on is not caught.
 At `Autonomy: pr`, one approval covers pushing the work's branch, so an `ask` rule for every push
 would be in the way: a hook cannot lift one. The installer takes `Bash(git push:*)` out of
 `.claude/settings.json`, and `.claude/yotamake/push-guard.sh` decides instead
-([ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md), items 5 to 10). It is a
+([ADR-0029](../decisions/0029-stop-points-and-push-guard.md)). It is a
 project hook on Bash, so it works without the plugin. It never refuses a call.
 
 | The Bash call, at `pr` | Answer |
 |---|---|
-| One plain push of an approved branch, alone in its call | Goes ahead. In auto mode the guard says nothing, so Claude Code's classifier still reads it |
+| One [plain push](#a-plain-push) of an approved branch, alone in its call | Goes ahead. In auto mode the guard says nothing, so Claude Code's classifier still reads what it holds. In `default`, `acceptEdits`, `dontAsk` and `bypassPermissions` mode it says "allow". In `plan` mode, or one it does not know, it says nothing and Claude Code decides |
 | Any other push: the main branch, another branch, a tag, a deletion, a force push, or one joined to other commands | Asks, with the reason |
 | A `gh pr merge` | Asks |
-| Has the words `git` and `push`, in upper or lower case, but cannot be read, such as `"$GIT" push` | Asks |
+| Has the words `git` and `push`, in upper or lower case, but cannot be read, such as `"$GIT" push`, or a git or Node call fails | Asks |
 | Anything else, such as `git stash push` or a commit message that names `git push` | Nothing |
 
-A push asks too when git's settings would send something else (`push.default` set to `upstream`,
-say), or when the branch still holds checkpoint commits. ADR-0022, item 7, has the full list. At
-`ask` the guard says nothing about a push while the `ask` rule, or a `deny` one, is there. When it
-is missing, every push asks.
+At `ask` the guard says nothing about a push while the `ask` rule, or a `deny` one, is there. When
+both are missing, every push asks. It says nothing about `gh pr merge` there.
+
+**Finding a push.** The guard reads a command as the [Bash hook below](#no-skipped-hooks-no-commits-on-main)
+does, and also looks inside `$(…)` and backticks. The text of a quoted argument or a heredoc is not a
+command, unless a shell runs it.
+
+#### A plain push
+
+A push goes ahead without a question only when all of these hold. Any other asks.
+
+- **It is the only command in the call.** Allowed around it are `cd <path> &&` before it, and `2>&1`
+  and one `| tail` or `| head` with a line count after it. Any other command would be covered by the
+  same "allow", and an earlier `git switch` would change what is pushed.
+- **Its options are harmless.** Before `push`, only `-C <path>`. After it, only `-u`, `--set-upstream`,
+  `-v`, `--verbose`, `-q`, `--quiet`, `--progress` and `--porcelain`. So `-f`, `--force*`, `--all`,
+  `--mirror`, `--tags` and `--delete` ask.
+- **It is in this project's repository:** the same git common directory as `$CLAUDE_PROJECT_DIR`, with
+  `autonomy` at `pr` there, and no variable such as `GIT_DIR` set that points git elsewhere.
+- **The remote is git's own choice.** It is left out, or is the name git would choose for the branch:
+  `branch.<b>.pushRemote`, else `remote.pushDefault`, `branch.<b>.remote`, `origin`. A URL or a path
+  asks, and so does a name with no address in git's settings.
+- **It sends one approved branch to its own name.** The refspec is left out, `HEAD`, `<b>`, `HEAD:<b>` or
+  `<b>:<b>`, at most one, where `<b>` is a local branch approved in this worktree and not the main branch.
+  Without a refspec, or with `HEAD`, `<b>` must be checked out. No tag has the same name. The main branch is
+  `main-branch` in `project.conf`; without that key, `main`, `master` and the one `CLAUDE.md` names all
+  count.
+- **Git's settings do not redirect it.** `push.default` is unset, `simple` or `current`;
+  `remote.<r>.push`, `remote.<r>.mirror` and `push.pushOption` are unset; `push.followTags` and
+  `submodule.recurse` are not true; `push.recurseSubmodules` is unset, `no` or `check`. With
+  `push.default` at `upstream`, for example, `git push origin feat` updates main when `feat` tracks
+  `origin/main`.
+- **It sends no checkpoint.** No commit of `<b>` that is on none of the remote's branches has a line that
+  starts with `Review-skipped: checkpoint`.
+
+#### The approval and the installer
 
 **The approval.** `push-guard.sh approve <branch>` adds the branch and the time to
 `yotamake-approval` in the worktree's git directory, so an approval counts in that worktree only.
 It refuses the main branch, a branch that does not exist, and any branch when `autonomy` is not
-`pr`. `revoke [<branch>]` removes one line or all, and `show` prints them.
+`pr`. It also drops the lines of branches that are gone. `revoke [<branch>]` removes one line or all, and
+`show` prints them.
 
 **When the guard is missing.** Claude Code lets a call through when a hook's script is missing or
 fails, so the command in `.claude/settings.json` holds the fallback: it asks when the script
-fails or prints anything but a decision. It looks only at calls with the word "push" or "merge".
+fails or prints anything but a decision. It looks only at calls with the word "push" or "merge", so
+without the script a `git stash push` asks too. It sets no `timeout` and no `onFailure`: the guard reads
+only local files and git, never the network.
 
 **The installer** reads `autonomy` from the project's `project.conf` on each run, so run it again
 after a change. At `pr` it removes that one rule, and only when the guard is the harness's own copy
-and its hook is in the settings unchanged; otherwise it keeps the rule and says why. At `ask` it
+and its hook is in the settings unchanged, with `disableAllHooks` not on there; otherwise it keeps the
+rule and says why. At `ask` it
 puts the rule back. Other push rules, and `.claude/settings.local.json`, are left alone.
 
 ### No edits on the main branch
@@ -242,7 +347,7 @@ with an empty file at `.claude/yotamake/allow-edits-on-main`. The protected-path
 Claude creating it with Edit or Write; a person makes it.
 
 **A small change without the harness**
-([ADR-0023](../decisions/0023-small-changes-without-the-harness.md)) may be made on the main branch.
+([DDR-0023](../decisions/0023-small-changes-without-the-harness.md)) may be made on the main branch.
 When Claude calls the `without-harness` skill, `record-event.sh` logs a `without-harness` event in
 `yotamake-events`. The edit hook then lets that conversation edit there until the user's next prompt.
 The commit hook lets it commit there after that prompt too, since the prompt may be the user's yes,
@@ -282,7 +387,7 @@ says so in one line. A teammate who never opens Claude Code there must run
 Every hook acts on the repository of the file being edited, else on the session's own
 directory (the `cwd` in the hook's input), and only then on `CLAUDE_PROJECT_DIR`, which stays
 at the main checkout after `EnterWorktree`. So the protected-paths list, the per-file checks,
-the `Stop` gate and the upgrade notice work the same in a linked worktree (ADR-0005). The
+the `Stop` gate and the upgrade notice work the same in a linked worktree (DDR-0005). The
 `Stop` gate also looks in the repository's other worktrees, so an edit made by absolute path
 into a linked worktree from the main checkout still needs a passing `scripts/check` in that
 worktree. In a linked worktree, `session-context.sh` also lists the efforts in the main
@@ -295,9 +400,11 @@ What the hooks do not cover. The main-branch, protected-paths and edit-marking h
 Edit, Write and NotebookEdit only (the protected-paths hook Read too, but not Grep). The Bash
 hook above watches git commands only. A shell command gets past them: `sed -i`,
 `echo > .env`, `touch` on the opt-out file, or a code change made from the shell, which
-neither the `Stop` hook nor the commit gate sees (a known limit, ADR-0015). Claude Code's own
+neither the `Stop` hook nor the commit gate sees (a known limit, ADR-0025). Claude Code's own
 permission prompt for Bash is the guard there. The commit gate sees that a review skill was
-called, not that its findings were fixed. The `ask` rules are separate, and `git -C . commit`
+called, not that its findings were fixed, and it trusts the reason in a `Review-skipped:` line. A new
+change made in the same turn, after the review, passes unreviewed. A review counts for the worktree of
+the hook's `cwd`, whatever it read. The `ask` rules are separate, and `git -C . commit`
 still asked in a test (one run, Claude Code 2.1.312).
 
 The push guard stops mistakes, not bad faith. A git alias, a script that pushes, a call to
@@ -307,7 +414,8 @@ also not seen when the word "push" is split up, as in `git pu""sh`, and `git sen
 in `npx -c` are not recognised. A push started with the Monitor tool meets a `Bash` hook only from
 Claude Code 2.1.314 on. A person who sets
 `disableAllHooks` in their own settings has no guard, and at `pr` no `ask` rule for push. The
-guard was tested with made-up hook input; ADR-0022 lists what was probed in Claude Code.
+guard was tested with made-up hook input; what was probed in Claude Code is
+[above](#what-claude-code-tells-the-hooks).
 
 Nothing checks that a change made without the harness is small: Claude judges it. The user's prompt
 ends the exception only in the worktree the conversation is in, so one sent after Claude moved to
@@ -316,7 +424,7 @@ commit, so only the skill's text keeps other work out of it. A commit logs no ev
 away and back is seen only when something was logged in between; the second prompt ends it anyway.
 
 The run log holds only what Claude Code reports to hooks. An agent that ends any other way
-leaves a start with no stop (ADR-0016). Not tested: an agent the user interrupts, one that
+leaves a start with no stop (DDR-0016). Not tested: an agent the user interrupts, one that
 fails, and a session that crashes with agents running.
 
 The run rule covers only turns that end while a session is ready. A turn lost during close-out or
@@ -324,7 +432,7 @@ the review is not sent back, nor is one that ended on an API error or a usage li
 `Stop` hook runs. A background task that never ends, such as a development server, looks like
 waiting. The hook looks for a run only in the worktree of the conversation's current directory.
 The cap and the owner were tested with made-up hook input; in a real conversation only the
-probes in ADR-0021 were run.
+probes [above](#what-claude-code-tells-the-hooks) were run.
 
 ## Key files
 
@@ -347,12 +455,14 @@ probes in ADR-0021 were run.
 | You want | Read |
 |---|---|
 | Each `CLAUDE.md` rule and what enforces it | [rules-and-enforcers.md](./rules-and-enforcers.md) |
-| Why stop points are `ask` rules, and `git commit` is not | [ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md) |
-| Why a hook guards pushes at `Autonomy: pr` | [ADR-0022](../decisions/0022-one-approval-to-a-pull-request.md) |
-| Why agent runs have a log of their own | [ADR-0016](../decisions/0016-agent-run-log.md) |
-| Why a run is kept going, and who owns it | [ADR-0021](../decisions/0021-autopilot-runs-to-the-end.md) |
-| When a small change may go without a session | [ADR-0023](../decisions/0023-small-changes-without-the-harness.md) |
-| Why the gates read a step table | [ADR-0015](../decisions/0015-commit-gate-and-pr-review-fixes.md) |
+| Why stop points are `ask` rules, `git commit` is not, and a hook guards pushes at `Autonomy: pr` | [ADR-0029](../decisions/0029-stop-points-and-push-guard.md) |
+| What one approval covers at `Autonomy: pr` | [DDR-0031](../decisions/0031-one-approval-to-a-reviewed-pull-request.md) |
+| Why agent runs have a log of their own | [DDR-0016](../decisions/0016-agent-run-log.md) |
+| Why a run is kept going, and who owns it | [ADR-0027](../decisions/0027-autopilot-run-with-an-owner.md) |
+| Why a run parks, and saves checkpoints | [DDR-0028](../decisions/0028-autopilot-parks-and-checkpoints.md) |
+| When a small change may go without a session | [DDR-0023](../decisions/0023-small-changes-without-the-harness.md) |
+| Why the gates read a step table | [ADR-0025](../decisions/0025-one-step-evaluator.md) |
+| Why a commit needs what it needs | [DDR-0026](../decisions/0026-what-a-commit-needs.md) |
 | Why hooks read facts from `project.conf` | [ADR-0008](../decisions/0008-facts-hooks-read-in-project-conf.md) |
-| How the hooks behave in worktrees | [ADR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |
+| How the hooks behave in worktrees | [DDR-0005](../decisions/0005-parallel-sessions-in-worktrees.md) |
 | To change a hook | [changing-the-harness.md](../guides/changing-the-harness.md) and `scripts/test-hooks.sh` |

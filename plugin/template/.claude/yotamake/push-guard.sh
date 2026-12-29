@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The push guard: decides whether a `git push` by Claude needs the user's yes, when the project's
-# Autonomy line says one approval reaches a pull request (ADR-0022, items 5 to 9).
+# Autonomy line says one approval reaches a pull request (ADR-0029, items 3 to 7).
 #
 #   .claude/yotamake/push-guard.sh approve <branch>    record the user's approval of a branch
 #   .claude/yotamake/push-guard.sh revoke [<branch>]   remove it, or every one

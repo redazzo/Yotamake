@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-12-20
-status: current
+status: superseded
 ---
 
 # ADR-0015: A plugin hook refuses `git commit` until the check and the review are done, and a fix that answers a pull request review may skip the review
 
-- **Status:** Accepted (2026-12-20)
+- **Status:** Superseded by [ADR-0025](./0025-one-step-evaluator.md) and [DDR-0026](./0026-what-a-commit-needs.md) (2026-12-29). Was Accepted (2026-12-20), amended 2026-12-25 by ADR-0021, ADR-0022 and DDR-0023.
 - **Date:** 2026-12-20
 - **Work record:** [PR review loop](../records/2026/2026-12-19-pr-review-loop.md)
 - **Supersedes:** [ADR-0010](./0010-commit-gate-by-step-table.md) and its three amendments

@@ -27,7 +27,7 @@
 # only after the user's yes.
 #
 # Fails loudly: exits non-zero when a run fails, hits its cap, returns nothing to post, or
-# used a model other than the pin, and when the summary is not posted (ADR-0022).
+# used a model other than the pin, and when the summary is not posted (ADR-0030, item 2).
 
 set -euo pipefail
 

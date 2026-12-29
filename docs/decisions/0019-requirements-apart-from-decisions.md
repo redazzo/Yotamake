@@ -4,7 +4,7 @@ date: 2026-12-24
 status: current
 ---
 
-# ADR-0019: Lasting requirements have a reference doc of their own, apart from the ADRs
+# DDR-0019: Lasting requirements have a reference doc of their own, apart from the ADRs
 
 - **Status:** Accepted (2026-12-24), after a trial in this repository; amended 2026-12-24.
 - **Date:** 2026-12-24

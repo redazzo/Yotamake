@@ -4,15 +4,15 @@ date: 2026-12-22
 status: current
 ---
 
-# ADR-0016: Hooks log each agent run in a file of its own, one per repository
+# DDR-0016: Hooks log each agent run in a file of its own, one per repository
 
 - **Status:** Accepted (2026-12-22)
 - **Date:** 2026-12-22
 - **Work record:** [Agent run status](../records/2026/2026-12-22-agent-run-status.md)
-- **Builds on:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (the events log, which
+- **Builds on:** [ADR-0025](./0025-one-step-evaluator.md) (the events log, which
   this leaves alone; the evaluator that writes both; hooks that fail open);
-  [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (autopilot runs an effort's sessions in
-  subagents); [ADR-0005](./0005-parallel-sessions-in-worktrees.md) (sessions in linked
+  [ADR-0027](./0027-autopilot-run-with-an-owner.md), item 1 (autopilot runs an effort's sessions in
+  subagents); [DDR-0005](./0005-parallel-sessions-in-worktrees.md) (sessions in linked
   worktrees).
 
 ## Context

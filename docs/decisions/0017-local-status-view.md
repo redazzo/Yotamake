@@ -6,11 +6,11 @@ status: current
 
 # ADR-0017: A read-only viewer on the user's own machine shows where the work stands
 
-- **Status:** Accepted (2026-12-22)
+- **Status:** Accepted (2026-12-22), amended 2026-12-25
 - **Date:** 2026-12-22
 - **Work record:** [Agent run status](../records/2026/2026-12-22-agent-run-status.md)
-- **Builds on:** [ADR-0016](./0016-agent-run-log.md) (the run log, where the viewer gets agent
-  runs); [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md) (the evaluator, whose judgement
+- **Builds on:** [DDR-0016](./0016-agent-run-log.md) (the run log, where the viewer gets agent
+  runs); [ADR-0025](./0025-one-step-evaluator.md) (the evaluator, whose judgement
   of the missing steps the viewer shows).
 
 ## Context
@@ -75,3 +75,9 @@ accepting a new kind of part to maintain.
 
 - `plugin/status/`, `plugin/skills/status/SKILL.md`
 - [status-view.md](../reference/status-view.md): how it works now
+
+## Amendment (2026-12-25): the viewer uses the hooks' plan parser
+
+The viewer reads `plan.md` with a parser that the hooks own, and can say that an unfinished effort has
+nothing ready (item 1). ADR-0021 made this change, and [ADR-0027](./0027-autopilot-run-with-an-owner.md), item 2,
+now says it. Nothing depends on the viewer, as before.

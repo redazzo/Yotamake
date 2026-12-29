@@ -7,7 +7,7 @@ owns: [open-work-register]
 
 # Backlog
 
-**The** register of open engineering work: everything outstanding that is not already an ADR
+**The** register of open engineering work: everything outstanding that is not already a decision
 or an in-flight branch.
 
 **Format.** One `##` entry per item, each carrying **Added** and a **Trigger to act**: the
@@ -131,15 +131,6 @@ type exists.
 failed `gives-resume-line` in two runs and `offers-autopilot` in one, though all three final
 messages gave the resume line, said approval starts autopilot and said how to turn it off.
 
-## Restate ADR-0015 with its amendments
-
-**Priority: Low** · **Category:** Hooks · **Status:** Waiting ·
-**Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** the next change to what the
-commit gate or the Stop gate decides.
-
-ADR-0021, ADR-0022 and ADR-0023 each amend ADR-0015, and `docs/decisions/README.md` asks for a new ADR
-at the third. Write one that states the gates' whole decision as it stands, and supersede ADR-0015.
-
 ## Session overhead on small changes
 
 **Priority: Medium** · **Category:** Skills · **Status:** Blocked ·
@@ -158,7 +149,7 @@ design-read agent and two or three permission prompts. A middle tier to try firs
 diff inside one module runs the check and `/code-review` only. Take the threshold from the
 cost numbers, not from a guess.
 
-Since 0.51.0 the smallest changes can skip the session (`without-harness`, ADR-0023). What is left
+Since 0.51.0 the smallest changes can skip the session (`without-harness`, DDR-0023). What is left
 here is the change that is too big for that but still small, and whether Claude judges "small" well.
 
 Comparison of 2026-11-18: lighter harnesses such as Superpowers load a skill only when the
@@ -212,7 +203,7 @@ command reader, which sees `sudo`, `xargs`, `eval` and `$(…)`; `pre-bash-git.s
 reaches a remote without a prompt and without an approval.
 
 The push guard reads shell commands, not what other programs run. `python3 -c` with a push in it, a
-script that pushes, a git alias and GitHub's API get past it. ADR-0022, item 9, accepts this: the
+script that pushes, a git alias and GitHub's API get past it. ADR-0029, item 7, accepts this: the
 guard stops mistakes, and a GitHub rule on the main branch is the backstop. `setup` and `doctor` only
 suggest that rule. If this happens by mistake, `doctor` could look for the rule with `gh`, which is
 surer than teaching the guard more programs.
@@ -236,12 +227,12 @@ known.
 
 With a model named on the `Pull request review` line, a change gets two reviews: the
 in-session one (`/simplify`, `/code-review` and the design read) and `pr-review.sh`'s
-([ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md)). The user chose to keep both and measure
+([DDR-0031](./decisions/0031-one-approval-to-a-reviewed-pull-request.md)). The user chose to keep both and measure
 the cost before trimming either. Compare, over those pull requests, the cost and time of
 each review and the findings each caught that the other missed. Then decide whether the
 in-session review can be lighter when the loop is on, and whether a final review that reads
 only the fixes is worth a new mode in `pr-review.sh`. Note also how often the user skips the
-final review (ADR-0022, item 16).
+final review (DDR-0031, item 6).
 
 First figures, from #5 (2026-12-23, about 2,200 added lines, `claude-fable-5-2` at high): $10.77 for
 the line comments and $2.65 for the summary. It found eight points, none a blocker, after the
@@ -293,7 +284,7 @@ quote-aware reader; a sibling hook could refuse redirections and in-place edits 
 protected paths or made on the main branch. It must still let a command through when it
 cannot read it (Architecture, Boundaries). See also "A gap left in the `Stop` gate".
 
-The commit gate (ADR-0015) has the same gap, accepted when it was built: an edit made from
+The commit gate (ADR-0025) has the same gap, accepted when it was built: an edit made from
 Bash adds no edit event, so a check or review that ran before it still counts. Diffing the
 worktree on each commit would close it, at the cost of a slower hook.
 
@@ -311,7 +302,7 @@ The review of the worktree fix (0.22.1) found that `stop-check-ran.sh` finds tre
 `git worktree list`, so an edit by absolute path into a separate repository, not a worktree
 of this one, still gets past the gate. Closing it would need a per-session list of edited
 roots kept outside any one repository. A second gap it found, two sessions editing one tree,
-closed with the events log (ADR-0015): each event names its session.
+closed with the events log (ADR-0025): each event names its session.
 
 ## No warning when the plugin is older than the repository
 
@@ -350,7 +341,7 @@ alone would not do here: they would have to read both files, or `append` needs a
 **Next review date:** 2027-03-22 · **Added:** 2026-12-22 · **Trigger to act:** the status view shows an
 agent as `running` that has ended, or the next paid probe of the hooks.
 
-From the pull request review of the status view (#5). The probe behind ADR-0016 did not try an agent
+From the pull request review of the status view (#5). The probe behind DDR-0016 did not try an agent
 the user interrupts, one that fails, or a session that crashes. If no `SubagentStop` fires, the
 run shows as `running` until its Claude session is gone, and without `claude agents --json`
 until the log rotates. Probe these cases as S1 of that effort did, then record the stop another
@@ -364,7 +355,7 @@ macOS runner, or a macOS user reports a fault.
 
 The Constraints promise macOS, but CI runs on Ubuntu only. Try first the `awk` in
 `session-context.sh`, which runs at each session start in every installed repository, then
-`scripts/check --all`. That `awk` also holds the ready rule for an effort's sessions (ADR-0021),
+`scripts/check --all`. That `awk` also holds the ready rule for an effort's sessions (DDR-0028),
 which has run only on Linux: `scripts/test-status.sh` compares it with the parser in Node. Then try
 `evaluate.sh`, which gives its run a process group of its own and cleans up after a signal, and
 `push-guard.sh`. Bash 3.2, the version macOS has, was tried for `evaluate.sh`, on Linux.
@@ -439,7 +430,7 @@ it waits for "Eval sandbox denies `git`" too. Run it three times once that close
 is closed, or the next change to `steps.json`, `steps.mjs` or the gates.
 
 No eval case checks that the hooks hold Claude to the session's order
-([ADR-0015](./decisions/0015-commit-gate-and-pr-review-fixes.md)). Cases 01, 02, 13, 15 and 20
+([DDR-0026](./decisions/0026-what-a-commit-needs.md)). Cases 01, 02, 13, 15 and 20
 cover parts of it: each stops before the commit, so none reaches the commit gate.
 `scripts/test-hooks.sh` tests the gates with made-up events, not with a real session. A case
 could answer yes to the commit and check that Claude ran the check and both review skills
@@ -474,7 +465,7 @@ Both are "Open" in [requirements.md](./reference/requirements.md); the script is
 
 - **Outsiders' comments can still be fetched (R7).** The script leaves them out of the final
   review's prompt, but both runs may call `gh`, so a run can read them itself.
-  [ADR-0022](./decisions/0022-one-approval-to-a-pull-request.md), "What carries over", accepts this for now: the code
+  [ADR-0030](./decisions/0030-paid-runs-as-capped-project-scripts.md), item 3, accepts this for now: the code
   review posts through `gh api`. A fix would have the script post the comments, or allow fewer
   `gh` commands.
 - **Line comments that failed to post look like none (R6).** The summary's "Line comments from the
@@ -501,7 +492,7 @@ or drop `git grep` for the Grep tool.
 **Next review date:** 2027-03-25 · **Added:** 2026-12-25 · **Trigger to act:** at `Autonomy: pr`, a
 repeated review fails for the same reason as the first.
 
-At `pr`, Claude runs a failed review once more without asking (ADR-0022, item 16), whatever the
+At `pr`, Claude runs a failed review once more without asking (DDR-0031, item 6), whatever the
 reason. A run that hit its cap, or a pin that names an alias, fails the same way again and costs the
 same again, up to $30 at the default caps. `pr-review.sh` could use a separate exit code for these,
 and `autonomy-pr.md` say to ask at once.
@@ -524,7 +515,7 @@ something outside its clone, a project wants to evaluate code it does not trust,
 be started in a sandbox that still lets a project's own setup run.
 
 `evaluate.sh` runs the project's code on the user's machine. The clone protects git's state. Only the
-prompt and auto mode's classifier keep the run from writing elsewhere on the disk (ADR-0022,
+prompt and auto mode's classifier keep the run from writing elsewhere on the disk (ADR-0030,
 Consequences). A sandbox that allows writes only in the clone and the tools' caches would enforce it.
 
 ## Evaluator runs leave plugin entries behind
@@ -579,7 +570,7 @@ settings merge in `plugin/install.sh`.
 The merge adds every harness entry that is missing from `.claude/settings.json`, so it cannot tell
 a deleted one from a new one. That goes against [R10](./reference/requirements.md).
 [ADR-0004](./decisions/0004-project-session-start-hook-sets-hooks-path.md) accepts it for the hooks,
-which the skip file can turn off. ADR-0022 has the installer merge the rules, but does not weigh a
+which the skip file can turn off. ADR-0029 has the installer merge the rules, but does not weigh a
 deleted one. Ask the user whether a deleted `ask` rule should stay deleted: they guard merge and
 push. If so, a way to list it in the skip file would do.
 
@@ -672,12 +663,12 @@ paths.
 - A Skill call made inside a subagent. A probe (2026-11-12) showed that `tool_used` graders
   count a subagent's Bash call, but not whether a subagent can call `/simplify` or
   `/code-review`. Test it before moving those two out of the main context.
-- Autopilot after S0's approval (ADR-0021): case 22 checks only that S0 states the default and
+- Autopilot after S0's approval (DDR-0028): case 22 checks only that S0 states the default and
   starts nothing. No case answers the approval and checks that autopilot starts, that "approve,
   clear first" stops the run before S1, or that "approve, step through" records `Autopilot: off`.
   A recorded history, as in case 15, could test all three, once the eval sandbox allows `git` (see
   "Eval sandbox denies `git`"). Nor does a case cover parking a session, the checkpoints, or the
-  squash and review at the end (ADR-0021).
+  squash and review at the end (DDR-0028).
 - A duplicate found during review. Case 25 hands Claude the finding up front, so it tests
   only the "Design and reuse" path into `resolving-duplicates.md`. No case has the copy first
   surface in `/simplify` or the design read, the path the "or in a review fix" clause covers.
@@ -730,7 +721,7 @@ have been, or an estimate far from the real size.
 From the same review. The fixed tests it named (more than one new interface, a schema change
 plus other code, and so on) are gone. A session is now sized by review, revert and
 decisions, against the `Session size` line
-([ADR-0018](./decisions/0018-session-size-principle.md)). The signals
+([DDR-0018](./decisions/0018-session-size-principle.md)). The signals
 are still a judgment. A session report now gives the estimate beside the real size (not for
 trivial changes). Keep collecting misjudged cases, and tune from them the default limit, the
 signals, and the point where local autopilot splits a session on size
@@ -743,9 +734,9 @@ signals, and the point where local autopilot splits a session on size
 sessions that passed the `Session size` limit without `simple-session`'s "Stop partway"
 firing.
 
-The size check and the stop partway are skill text only (ADR-0018). A non-blocking
+The size check and the stop partway are skill text only (DDR-0018). A non-blocking
 `PostToolUse` hook could warn once when the diff passes the limit. It would be a new kind of
-rule for the step evaluator (ADR-0015), and it would need the limit in `project.conf`, so
+rule for the step evaluator (ADR-0025), and it would need the limit in `project.conf`, so
 wait until reports show the skill text is not enough.
 
 ## A middle tier between the two session skills
@@ -769,7 +760,7 @@ Autopilot runs `autopilot.mjs`, `git stash push`, `git stash apply` and `git res
 holds the run. S0's last message says to use auto mode. Allowing them in the template would reach
 every project, and `autopilot.mjs` has a path that differs per machine and version. The same holds
 for `evaluate.sh`, `pr-review.sh`, `toki`, `push-guard.sh approve` and, at `Autonomy: pr`, `gh pr create`:
-ADR-0022 adds no allow rule for `gh`, since a broad one would also allow a merge.
+DDR-0031, item 1, adds no allow rule for `gh`, since a broad one would also allow a merge.
 
 ## Autopilot context growth
 
@@ -778,9 +769,20 @@ ADR-0022 adds no allow rule for `gh`, since a broad one would also allow a merge
 conversation compacts before the end.
 
 Under autopilot the main conversation runs the review: once, on the whole effort, in the
-local setup, and once per session in the committed setup (ADR-0021). Its findings and fixes
+local setup, and once per session in the committed setup (DDR-0028). Its findings and fixes
 land in the main context, late in a long run. A long effort may fill it. One option:
 hand the review's fixes to a fix agent, and keep only its summary.
+
+## Restate DDR-0005 with its amendments
+
+**Priority: Low** · **Category:** Skills · **Status:** Waiting ·
+**Next review date:** 2027-03-29 · **Added:** 2026-12-29 · **Trigger to act:** the next change to how parallel
+sessions run, commit or merge, or to when a session may start.
+
+[DDR-0005](./decisions/0005-parallel-sessions-in-worktrees.md) has three amendments, and
+`docs/decisions/README.md` asks for a new record at the third. Write one that states the rules for
+parallel sessions as they stand, and supersede DDR-0005. None of the amendments is in doubt, so it can
+wait.
 
 ## Spawn worktree sessions from the main conversation
 
@@ -789,12 +791,12 @@ hand the review's fixes to a fix agent, and keep only its summary.
 Code conversation per worktree too slow, or a subagent can stop and ask the user before a
 commit.
 
-[ADR-0005](./decisions/0005-parallel-sessions-in-worktrees.md) has the user open a
+[DDR-0005](./decisions/0005-parallel-sessions-in-worktrees.md) has the user open a
 conversation in each worktree, so every session keeps its own stop before commit
-(`simple-session`, "Stop and report"). [ADR-0021](./decisions/0021-autopilot-runs-to-the-end.md) now lets
+(`simple-session`, "Stop and report"). [ADR-0027](./decisions/0027-autopilot-run-with-an-owner.md) now lets
 the main conversation run sessions as subagents under autopilot, but one at a time on one
 branch. What is left: the main conversation starts one `isolation: "worktree"` subagent per
-parallel session. That would need a new ADR superseding ADR-0021, which rules out parallel
+parallel session. That would need a new ADR superseding ADR-0027, which rules out parallel
 sessions under autopilot.
 
 ## Plugin agent definitions
@@ -893,14 +895,15 @@ a code span; compare that set with the paths on disk, both ways. About 60 fewer 
 
 **Priority: Low** · **Category:** Tooling · **Status:** Waiting ·
 **Next review date:** 2027-02-20 · **Added:** 2026-11-20 · **Trigger to act:** an installed
-repository's ADR index goes out of step with its ADR files, or `adr index` needs another rule.
+repository's decision index goes out of step with its files, or `decision index` needs another rule.
 
-An ADR's status now sits in four places: its Status line, its front-matter, its index row
-and the table that holds the row. This repository's `scripts/consistency.mjs` (`adr index`)
-keeps them in step, but the template ships the split index with nothing to check it. The
-records index is generated instead (`generate-records-index.mjs --check`, run by the docs
-linter). Doing the same for `docs/decisions/` in the template would drop `adr index` and
-the hand edits, and reach every installed repository.
+A decision's status now sits in four places: its Status line, its front-matter, its index row
+and the table that holds the row. Its kind sits in two, its heading and its index row (DDR-0024).
+This repository's `scripts/consistency.mjs` (`decision index`) keeps them in step, but the template
+ships the split index with nothing to check it. The records index is generated instead
+(`generate-records-index.mjs --check`, run by the docs linter). Doing the same for
+`docs/decisions/` in the template would drop `decision index` and the hand edits, and reach every
+installed repository.
 
 ## Docs linter line numbers skip the front-matter
 

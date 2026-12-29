@@ -26,7 +26,8 @@ branch as you pushed it, run in the background:
 
 It makes two `claude` runs with the pinned model and effort: one posts line comments, the
 other a summary comment. Each run stops at a spend cap: $15, or what the `Pull request
-review` line names. It takes some minutes. Wait for it to end; do not poll GitHub
+review` line names. They edit no file, and of `git` they get only `diff`, `log`, `show`, `status`,
+`blame`, `grep`, `ls-files`, `cat-file`, `merge-base` and `rev-parse`. It takes some minutes. Wait for it to end; do not poll GitHub
 meanwhile. A draft pull request is reviewed like any other.
 
 If it exits non-zero, nothing may have been posted, or only part. Tell the user its last
@@ -110,8 +111,8 @@ If they change their mind before the merge, the final review can still run.
 It gives the reviewer the threads and replies from the repository's owners, members,
 collaborators and bots only, and marks its summary `<!-- yotamake:pr-review final -->`.
 It refuses a second final review; one that failed before its summary was posted may run
-again. At `Autonomy: pr` it also refuses a fourth start for one pull request, without `--again`
-(`autonomy-pr.md`, "Answering the pull request review").
+again. At `Autonomy: pr` it also limits the starts (`autonomy-pr.md`, "Answering the pull request
+review").
 
 When the final review is in, read and answer it the same way, from "Read the review" through
 "On yes: commit, push, reply". Then ask the user to merge, whatever its result; say what is

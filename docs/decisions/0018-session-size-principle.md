@@ -4,16 +4,16 @@ date: 2026-12-24
 status: current
 ---
 
-# ADR-0018: A session is sized by review, revert and decisions; the limits are details of the skills
+# DDR-0018: A session is sized by review, revert and decisions; the limits are details of the skills
 
 - **Status:** Accepted (2026-12-24)
 - **Date:** 2026-12-24
 - **Work record:** none; the context is below.
 - **Supersedes:** [ADR-0011](./0011-session-sized-by-review-revert-and-decisions.md) (with its
-  two amendments). This ADR restates the parts that last, and leaves the rest to the skills.
+  two amendments). This DDR restates the parts that last, and leaves the rest to the skills.
 - **Builds on:** [ADR-0002](./0002-project-facts-in-named-claude-md-sections.md), for the limit
   as a fact in a named `CLAUDE.md` line;
-  [ADR-0012](./0012-autopilot-one-commit-per-effort.md), which reviews and reverts a local
+  [DDR-0028](./0028-autopilot-parks-and-checkpoints.md), item 8, which reviews and reverts a local
   autopilot effort as one diff. Where ADR-0012 names ADR-0011, this one
   now holds the rule; ADR-0011's Context still gives the reasons.
 
@@ -42,7 +42,7 @@ that are cheap to change, accepting that a reader must open the skills to see th
 
 1. **The basis.** A session is one change that can be reviewed as one diff and reverted on its
    own, with its decisions settled before it starts. It runs on one branch with one merge.
-   Under autopilot in the local setup, the effort is what is reviewed and reverted (ADR-0012).
+   Under autopilot in the local setup, the effort is what is reviewed and reverted (DDR-0028).
 2. **Context is a backstop.** Work that clearly will not fit in one context is too big, but
    fitting does not make it small enough.
 3. **A judgment on signals, not fixed tests.** What a change touches (a schema, several
@@ -68,7 +68,7 @@ that are cheap to change, accepting that a reader must open the skills to see th
 - **Negative / accepted trade-offs:** a change to a limit leaves no ADR, only its commit and
   changelog line. The limits are still judgments, not measurements.
 - **Invariants this protects:** a session is one branch and one merge, except that autopilot's
-  sessions share a branch (ADR-0012). Every change runs as a session. The skills stay generic.
+  sessions share a branch (ADR-0027). Every change runs as a session. The skills stay generic.
 
 ## References
 

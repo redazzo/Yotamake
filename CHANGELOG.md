@@ -8,6 +8,14 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- **More in the texts Claude reads about paid runs.** `evaluate.md` now says where the evaluator works,
+  what it is given and what it may do. `pr-review.md` lists the `git` commands the reviewer gets. Both
+  behave as before.
+- **New names for decisions in comments and one message.** Yotamake now keeps two kinds of decision
+  record, and split three long ones. The commit gate's refusal names DDR-0026 instead of ADR-0015. It refuses the same commits.
+
 ## 0.53.0 — 2026-12-29
 
 - **A graphical status page.** The live page of `/yotamake:status` now starts with one headline:

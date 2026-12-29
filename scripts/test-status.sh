@@ -175,7 +175,7 @@ text_has "a repository with a submodule" "$sm" '0 uncommitted files'
 cmp -s "$sm/.git/modules/sub/index" "$tmp/index.before" || fail "the view wrote a submodule's index"
 
 # The session-start hook has its own reader of plan.md, since it runs without Node. Both give
-# the same answer: the same next session, or the same words when there is none (ADR-0021).
+# the same answer: the same next session, or the same words when there is none (DDR-0028).
 n=$tmp/next
 git init -q -b main "$n"; mkdir -p "$n/.scratchpad/p"
 same_answer() { # <name> <what both say of the effort>; the plan is on stdin
@@ -212,7 +212,7 @@ printf '```\n## S0 — An example — `todo`\n```\n## S1 — A — `done: early`
 printf '## S1 — A — `skipped`\n## S2 — B — `done`  \n' | same_answer "next when all is over" "$all_done"
 printf '## S1 — The `done` flag — `in progress`\n' | same_next "next with a status word in the title" S1
 
-# The ready rule (ADR-0021, item 3).
+# The ready rule (DDR-0028, item 2).
 same_next "past a session whose needs are not met" S3 <<'P'
 ## S1 — A — `parked: a yes`
 ## S2 — B — `todo`

@@ -2,7 +2,7 @@
 
 `autopilot.md` sends you here at the end of a run, and `autonomy-pr.md` for a single session.
 `.claude/yotamake/evaluate.sh` starts a fresh run that did not write the change and tries each
-acceptance criterion in a throwaway clone (ADR-0022). It costs money.
+acceptance criterion in a throwaway clone (ADR-0030). It costs money.
 
 **It runs only when** the `Evaluator` line in CLAUDE.md, **Branching and releases**, names a model
 and an effort, and the work has a spec with criteria. Otherwise skip this, and say in the report
@@ -32,8 +32,28 @@ nothing in the tree until it ends, and read its exit code:
 | 5 | The three rounds are used; nothing ran | It has not passed (below) |
 
 A round is one run that started, a failed one too. A spec has three rounds on one branch. The
-script counts them in this worktree's git directory, so in a new container, count the rounds in
-`log.md` first: with three there, start no more.
+script counts them in `yotamake-evaluation.json` in this worktree's git directory, which keeps each
+round's commit, model, cost and results. When it cannot read that file, nothing runs. In a new
+container, count the rounds in `log.md` first: with three there, start no more.
+
+## Where it works, and what it may do
+
+The script clones the repository into a temporary folder, detached at HEAD and with no remote, and
+deletes the clone at the end. The clone has its own refs, stash, settings and gate log, so git there
+touches nothing here. Its main branch is the commit where this branch began, so `scripts/check` finds
+its base.
+
+- **It gets** the text of the spec, the criteria to judge, that commit, and the path of this checkout,
+  only to copy what `Worktree setup` names. It never gets the plan, the log or your report: in the
+  committed setup, the script deletes these from the clone.
+- **It finds** how to run the project under **Commands** in CLAUDE.md. `project.conf` has no key for it.
+- **It may** read files, and run what auto mode allows, one Bash command at a time. No flag skips
+  permissions. Where auto mode is not available, commands are denied and the result is
+  `could-not-check`.
+- **It may not** use `Edit`, `Write`, `NotebookEdit`, `Agent`, `Skill`, `git push` or `gh`, and gets none
+  of the user's MCP servers.
+- **It runs the project's code on this machine.** The clone protects git's state. Only its
+  instructions and auto mode keep it from changing the rest of the disk.
 
 ## Evaluate, fix, evaluate
 

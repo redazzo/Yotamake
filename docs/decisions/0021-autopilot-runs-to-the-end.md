@@ -1,12 +1,12 @@
 ---
 kind: decision
 date: 2026-12-25
-status: current
+status: superseded
 ---
 
 # ADR-0021: An autopilot run parks what is blocked, saves each session as a checkpoint, and is kept going until nothing is ready
 
-- **Status:** Accepted (2026-12-25)
+- **Status:** Superseded by [ADR-0027](./0027-autopilot-run-with-an-owner.md) and [DDR-0028](./0028-autopilot-parks-and-checkpoints.md) (2026-12-29). Was Accepted (2026-12-25), amended 2026-12-25 by ADR-0022 and 2026-12-29 by DDR-0026.
 - **Date:** 2026-12-25
 - **Work record:** [Autopilot runs that do not stall](../records/2026/2026-12-25-durable-autopilot.md)
 - **Supersedes:** [ADR-0012](./0012-autopilot-one-commit-per-effort.md) (with its amendment).
@@ -16,16 +16,18 @@ status: current
 - **Amends:** [ADR-0015](./0015-commit-gate-and-pr-review-fixes.md): item 5, a checkpoint commit
   or a move back to an ancestor starts no new review window; item 7, one more trailer reason,
   `checkpoint`; items 1, 2 and 6, the `stop` action also has the run rule (item 9 below).
+  ADR-0015 is superseded: [DDR-0026](./0026-what-a-commit-needs.md), items 3 and 4,
+  and [ADR-0025](./0025-one-step-evaluator.md), item 1, now say this.
   [ADR-0017](./0017-local-status-view.md), item 1: the viewer reads `plan.md` with a parser that
   the hooks own, and can say that an unfinished effort has nothing ready. Nothing depends on the
   viewer, as before.
   [ADR-0013](./0013-commit-gated-not-prompted.md), item 4: approving the plan is the user's yes
   for the checkpoint commits; the effort's own commit still waits for the yes to the report.
-  [ADR-0005](./0005-parallel-sessions-in-worktrees.md), rule 3: a session may also start when one
+  [DDR-0005](./0005-parallel-sessions-in-worktrees.md), rule 3: a session may also start when one
   it needs is `skipped`, not only `done`.
-- **Builds on:** [ADR-0005](./0005-parallel-sessions-in-worktrees.md) (the `Needs:` line);
-  [ADR-0016](./0016-agent-run-log.md) (an agent's hook calls carry its parent's session id);
-  [ADR-0018](./0018-session-size-principle.md) (how a session is sized; where it names
+- **Builds on:** [DDR-0005](./0005-parallel-sessions-in-worktrees.md) (the `Needs:` line);
+  [DDR-0016](./0016-agent-run-log.md) (an agent's hook calls carry its parent's session id);
+  [DDR-0018](./0018-session-size-principle.md) (how a session is sized; where it names
   ADR-0012, this one applies).
 
 ## Context
@@ -149,7 +151,7 @@ that the one review still reads the whole effort at once.
    `background_tasks` is present and empty, and the plan has a ready session. The message says
    which effort this is, names the session, and says how to stop the run properly, so that it
    does not read as a stray instruction. This rule ignores `stop_hook_active`; the check rule of
-   ADR-0015, item 6, still blocks once only.
+   DDR-0026, item 1, still blocks once only.
 10. **The no-progress cap.** The hook sends Claude back at most three times while `plan.md` stays
     the same. After that the turn ends, until the plan changes. Three is under Claude Code's own
     cap of 8, which stays as it is.

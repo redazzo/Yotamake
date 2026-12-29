@@ -5,13 +5,13 @@
 #   - `git commit` while the repository is on its main branch, read as
 #     pre-edit-main-branch.sh reads it (`simple-session`, "Branch"). Finishing a merge
 #     (MERGE_HEAD exists) is allowed, and so is a repository with
-#     .claude/yotamake/allow-edits-on-main, and a small change without the harness (ADR-0023).
-#   - `git commit` while a session step it needs is missing: the commit gate (ADR-0015).
+#     .claude/yotamake/allow-edits-on-main, and a small change without the harness (DDR-0023).
+#   - `git commit` while a session step it needs is missing: the commit gate (DDR-0026).
 #     The step evaluator (steps.mjs) decides by the "commit" row of steps.json: the check
 #     has passed since the last edit, and both review skills ran in the review window,
 #     unless the branch changes only docs or the message has a `Review-skipped:` trailer
 #     (any reason; the refusal names the five the skills use). A checkpoint commit starts no
-#     new window, so the squashed effort still needs its review (ADR-0021).
+#     new window, so the squashed effort still needs its review (DDR-0026).
 #     The message comes from -m/--message (several join as paragraphs, and the
 #     `"$(cat <<'EOF' ... EOF)"` form is read), or -F/--file (a file, or `-` with the
 #     command's first heredoc after "commit"). A message it cannot read counts as none.
@@ -195,7 +195,7 @@ while IFS=$'\t' read -r dir sub skip msg; do
     missing=$(node "$here/steps.mjs" decide commit --tree "$root" --message-json "${msg:-null}" <<<"$input" 2>/dev/null | cut -f2)
     [[ -n "$missing" ]] || continue
     names=$(tr ',' '\n' <<<"$missing" | sed '/^check$/s//scripts\/check/; /^scripts\/check$/!s/^/\//' | paste -sd ',' - | sed 's/,/, /g')
-    echo "BLOCKED: this commit is missing session steps in $root: $names (the commit gate, ADR-0015)." >&2
+    echo "BLOCKED: this commit is missing session steps in $root: $names (the commit gate, DDR-0026)." >&2
     case ,$missing, in *,check,*)
         echo "- scripts/check has not passed since the last edit: run it from $root and fix what fails." >&2 ;;
     esac

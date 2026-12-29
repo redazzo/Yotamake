@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// The step evaluator (ADR-0015). Hooks call it with the hook input on stdin:
+// The step evaluator (ADR-0025). Hooks call it with the hook input on stdin:
 //
 //   node steps.mjs record edit|review|prompt
 //       Append one event to the events log of the worktree it belongs to.
 //   node steps.mjs record run
-//       Append an agent's start or stop to the repository's run log (ADR-0016).
+//       Append an agent's start or stop to the repository's run log (DDR-0016).
 //   node steps.mjs without-harness edit|commit --tree <dir>
 //       Print "yes" when the conversation is making a small change without the harness there,
-//       so the main-branch hooks let that action through (ADR-0023), and nothing otherwise.
+//       so the main-branch hooks let that action through (DDR-0023), and nothing otherwise.
 //   node steps.mjs decide stop|commit [--tree <dir>] [--message <text> | --message-json <json>]
 //       Print one line per worktree with a missing step, "<tree>\t<step>,<step>", and
 //       nothing when the action may go ahead. stop looks in every worktree of the
 //       repository; commit in --tree, else the hook's own tree. --message is the commit
 //       message, for the Review-skipped: trailer; --message-json gives it as a JSON string
 //       (null: the message could not be read). stop also prints a line when the
-//       conversation's autopilot run must go on (ADR-0021), and counts it in the run file:
+//       conversation's autopilot run must go on (ADR-0027), and counts it in the run file:
 //       "run\t<folder>\t<session>\t<count>\t<most>".
 //
 // The steps each action needs are in steps.json beside this file. The events log is
@@ -311,7 +311,7 @@ export function record(kind, input) {
   const small = extra.event === 'without-harness';
   if (!usesStamp(tree) && !small && !(kind === 'prompt' && isFile(path.join(gd, LOG)))) return;
   if (small) {
-    // Not while an autopilot run is under way here (ADR-0023, item 4).
+    // Not while an autopilot run is under way here (DDR-0023, item 4).
     const run = readRun(gd);
     if (run && !run.stopped) return;
   }
@@ -385,7 +385,7 @@ export function judge(action, tree, ctx) {
 export const stepsOf = (action) => [...(action.inReviewWindow?.steps ?? []), ...(action.afterLastEdit?.steps ?? [])];
 
 // askedSteps(action, tree, ctx, events, stampNow): the steps of the action asked for in this
-// tree, and those of them that are missing, by the rules in ADR-0015 (items 5 and 6).
+// tree, and those of them that are missing, by the rules in DDR-0026 (items 1 and 2).
 function askedSteps(action, tree, ctx, events, stampNow) {
   // done(step, i): the step came after event i.
   const done = (step, i) => step === 'check'
@@ -434,7 +434,7 @@ function windowStart(events, from, tree, reason) {
 }
 
 // sameWindow(tree, a, b, reason): true when HEAD's move from a to b starts no new window
-// (ADR-0021, item 14): every commit b has and a lacks gives this reason. A move back to an
+// (DDR-0026, item 3): every commit b has and a lacks gives this reason. A move back to an
 // ancestor adds no commit. False when git cannot say, as for a commit it no longer has. The
 // answer for two commits never changes, so the status page, which asks again and again, keeps it.
 const windows = new Map();
@@ -474,7 +474,7 @@ export function decide(name, input, opts = {}) {
     const root = hookTree(input);
     if (!root) return [];
     // Every worktree, this one included: an edit by absolute path into a linked worktree
-    // is logged there (ADR-0005). One whose folder is gone is skipped.
+    // is logged there (DDR-0005). One whose folder is gone is skipped.
     trees = (git(root, 'worktree', 'list', '--porcelain') ?? '').split('\n')
       .filter((l) => l.startsWith('worktree ')).map((l) => l.slice(9))
       .filter(isDir);
