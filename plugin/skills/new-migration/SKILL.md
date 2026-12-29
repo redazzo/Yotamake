@@ -1,25 +1,37 @@
 ---
 name: new-migration
-description: Scaffold a new database migration file with correct timestamp naming, and remind the user how to apply it locally and remotely, using the Migrations section of CLAUDE.md
+description: Scaffold a new database migration file named the way the project names them, and remind the user how to apply it locally and remotely, using the Migrations section of CLAUDE.md
 disable-model-invocation: true
 ---
 
 Create a new database migration file for this project.
 
 Read the **Migrations** section of CLAUDE.md first. It names the migrations directory, the
-filename pattern, the header comment, and the apply commands. If the section is missing or
-still holds `<!-- FILL IN -->` placeholders, stop and ask the user for the directory and the
-apply commands. Do not guess them.
+filename pattern, the header comment, the apply commands and sometimes a `Create with` command.
+If the section is missing or still holds `<!-- FILL IN -->` placeholders, stop and ask the user
+for the directory and the apply commands. Do not guess them.
+
+## With a `Create with` command
+
+The migration tool names and writes the file itself. Run the command, with the description filled
+in, instead of steps 1 to 4, and do not rename the file. **Do not run it if it would change a
+database in any way,** by applying this migration or an earlier one that is still pending, or by
+resetting anything, or if you cannot tell. Say so and ask.
+
+Without that line, write the file by hand, unless a tool plainly made the existing migrations.
+Then ask for its command.
 
 ## Steps
 
-1. Run `date +%Y%m%d` to get today's date.
-2. Count the migrations already created today in the migrations directory:
-   `ls <dir> | grep "^$(date +%Y%m%d)" | wc -l`. Add 1 for the next sequence number.
-3. Build the filename from the pattern in CLAUDE.md. The default pattern is
+1. Take the filename pattern from CLAUDE.md. The default is
    `YYYYMMDD{sequence}_{description}.sql`, with the sequence zero-padded to 6 digits
-   (`000001`, `000002`, …) and `{description}` a snake_case summary of the invocation
-   argument.
+   (`000001`, `000002`, …). If existing migrations clearly follow another pattern, say so and
+   ask which one to use.
+2. Fill in the pattern's date, if it has one, from `date`. For its number, list the migrations in
+   the directory and its subfolders, take those with the same date (all of them, when the pattern
+   has no date), and add 1 to the highest number. Compare as numbers, so 10 comes after 9, and
+   keep the zero-padding. With none, start at 1.
+3. Build the filename, with `{description}` a snake_case summary of the invocation argument.
 4. Create the file with a header comment and a placeholder body:
 
    ```sql

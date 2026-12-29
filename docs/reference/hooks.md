@@ -382,6 +382,13 @@ teammate's first Claude Code session in the clone, with or without the plugin lo
 says so in one line. A teammate who never opens Claude Code there must run
 `git config core.hooksPath .githooks` themselves. CI covers everyone.
 
+### The per-file check
+
+`post-edit-check.sh` runs the first line of `post-edit-checks.conf` that matches the edited file. It
+skips files git ignores, so a project's build output is left alone whatever its folder is called. It
+also skips `node_modules`, `dist`, `.venv` and `vendor` folders when they are committed. A failing
+check does not undo the edit: it shows Claude the output.
+
 ### Worktrees
 
 Every hook acts on the repository of the file being edited, else on the session's own

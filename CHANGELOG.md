@@ -8,6 +8,18 @@ except 0.49.0 and 0.50.0, which came out as part of 0.50.1.
 Each change adds its line under `## Unreleased`; CLAUDE.md, "Branching and releases", says
 how a release closes it.
 
+## Unreleased
+
+- **Examples for TypeScript, Python and Java.** The files a new project gets now hold example commands for
+  all three, in `scripts/check` and the CI workflow, and a Java linter for the per-edit checks.
+  `/yotamake:setup` also looks in build files, uses the project's own wrapper or package manager, and
+  keeps slow-starting build tools out of the pre-commit and per-edit checks.
+- **`/yotamake:new-migration` fits more migration tools.** It follows version numbers, such as Flyway's
+  `V7__add_index.sql`, not only dates. For a tool that makes the file itself, such as Alembic or Drizzle,
+  name its command on the new `Create with` line in `CLAUDE.md`, **Migrations**.
+- **The per-edit check skips files git ignores,** so build output of any stack is left alone. A source
+  folder named `build` is now checked; before, it was skipped.
+
 ## 0.54.1 — 2026-12-29
 
 - **The design document tells one story first.** Its template now starts with the system's main flow, from

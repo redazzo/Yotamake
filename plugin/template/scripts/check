@@ -10,8 +10,8 @@
 # Prints one PASS/FAIL line per check, and the tail of a failing check's output.
 # Exit 0 when everything passes.
 #
-# Edit the FILL IN blocks below. This file belongs to the project: the harness
-# installer never overwrites it.
+# Started from the Yotamake template; this project owns it, and the harness installer
+# never overwrites it. Edit the FILL IN blocks below.
 
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
@@ -74,6 +74,8 @@ full() { [[ "$mode" != --staged ]]; }
 # Keep these to a few seconds. FILL IN, e.g.:
 # run type-check  pnpm run type-check
 # run lint        pnpm run lint
+# run type-check  uv run mypy src
+# run lint        uv run ruff check .
 
 # Design gates: they turn the Boundaries and Shared code lines in CLAUDE.md
 # (Architecture) from requests into checks. Pick a tool for the stack, and put it
@@ -81,6 +83,8 @@ full() { [[ "$mode" != --staged ]]; }
 # run boundaries  npx depcruise src --config .dependency-cruiser.cjs
 # run boundaries  lint-imports
 # run duplication npx jscpd src --threshold 1
+# full && run duplication pmd cpd --language java --minimum-tokens 100 --dir src/main/java
+# Java: ArchUnit rules are tests, so the test line below runs them.
 
 # yotamake:docs begin
 run docs node scripts/docs/lint-docs.mjs
@@ -89,6 +93,9 @@ run docs node scripts/docs/lint-docs.mjs
 # --- Full: not in the pre-commit hook -----------------------------------------
 # Slow checks. They still run before Claude proposes a commit, and in CI. FILL IN, e.g.:
 # full && run tests  pnpm run test --run
+# full && run tests  uv run pytest -q
+# full && run verify ./mvnw -q -B verify
+# full && run verify ./gradlew --quiet check
 
 # --- When the diff touches ----------------------------------------------------
 # FILL IN, e.g.:
