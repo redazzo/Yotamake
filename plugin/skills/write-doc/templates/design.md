@@ -29,11 +29,13 @@ follow are in [CLAUDE.md](../../CLAUDE.md), **Architecture**. The reasons are in
 
 ## The main flow: <from start to end>
 
-<!-- The one flow that explains the system best, such as a request, an order or a nightly job. Start with
-one or two sentences: what the flow does, and the idea or loop behind it. Then a diagram of the steps in
-order, in Mermaid or ASCII: number the steps, draw the loops back when one fails, and mark where a person
-decides and where the system checks or refuses. Keep it to about ten steps. Leave setup and other side matters out of it. A library or a set
-of tools may have no such flow: then follow its most common use, and say so in the opening lines. -->
+<!-- The one flow that explains the system best, such as a request, an order or a nightly job. Start
+with one or two sentences: what the flow does, and the idea or loop behind it. Then a diagram of the
+steps in order, in Mermaid or ASCII: number the steps, draw the loops back when one fails, and mark
+where a person decides and where the system checks or refuses. In Mermaid, write "Step 1: …" in a label,
+not "1. …", which some versions take for a list and do not show. Keep it to about ten steps. Leave setup
+and other side matters out of it. A library or a set of tools may have no such flow: then follow its
+most common use, and say so in the opening lines. -->
 
 <!-- One row for each step in the diagram, with the same numbers. Put the steps that matter most in bold.
 Link the decision record behind a step that looks odd. -->
@@ -45,7 +47,8 @@ Link the decision record behind a step that looks odd. -->
 ## Variations on the main flow
 
 <!-- Only when there are some. Do not tell the whole flow again. A flow that shares nothing with the main
-one gets a `##` section of its own after The parts. -->
+one gets a `##` section of its own after The parts. A variation that needs more than its row gets a `###`
+section below the table. -->
 
 | Variation | What is different |
 |---|---|

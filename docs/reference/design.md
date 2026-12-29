@@ -30,21 +30,21 @@ Claude goes back to do it.
 
 ```mermaid
 flowchart TD
-  ask(["You ask for a change"]) --> size{"1. Fits one session?"}
+  ask(["You ask for a change"]) --> size{"Step 1: Fits one session?"}
   size -->|no, and you agree| multi["multi-session<br/>splits it into sessions"]
   multi -->|each session| branch
-  size -->|yes| branch["2. Cut a branch"]
-  branch --> design["3. Design:<br/>reuse code, fit the rules"]
+  size -->|yes| branch["Step 2: Cut a branch"]
+  branch --> design["Step 3: Design:<br/>reuse code, fit the rules"]
   design -->|conflict| you(["You decide"])
   you --> design
-  design --> edit["4. Edit the code<br/>and the doc that owns it"]
-  edit --> check["5. Run scripts/check"]
+  design --> edit["Step 4: Edit the code<br/>and the doc that owns it"]
+  edit --> check["Step 5: Run scripts/check"]
   check -->|fails| edit
-  check -->|passes| review["6. Review the whole diff once,<br/>fix, and check again"]
-  review --> gate{"7. Commit gate:<br/>checked and reviewed?"}
+  check -->|passes| review["Step 6: Review the whole diff once,<br/>fix, and check again"]
+  review --> gate{"Step 7: Commit gate:<br/>checked and reviewed?"}
   gate -->|a step is missing| check
-  gate -->|yes| pr["8. Push and<br/>open a pull request"]
-  pr --> merge(["9. You merge"])
+  gate -->|yes| pr["Step 8: Push and<br/>open a pull request"]
+  pr --> merge(["Step 9: You merge"])
 
   log[("The record:<br/>check stamp, event log")]
   edit -.->|recorded| log
@@ -73,9 +73,12 @@ path, if nothing else uses it, and say when the harness is out of date or toki i
 | 4. Edit | Claude changes the code and the doc that owns it | Hooks log the edit, run the project's check for that file, and show Claude a failure |
 | **5. Check** | `scripts/check` runs the checks that match the change, and stamps a pass | `stop-check-ran.sh` sends Claude back once when it ends a turn with unchecked code |
 | **6. Review** | `/simplify`, `/code-review` and a design read by a fresh agent. Claude fixes what they find and runs the check again, without a second review | `record-event.sh` logs the two commands, for the commit gate. No gate checks that the design read ran |
-| **7. Commit** | Claude commits. The commit is refused on main, or when the check has not passed since the last edit or a review is missing. A branch of docs only needs no review, nor does a commit whose message says why it was skipped | `pre-bash-git.sh` with the step evaluator, then git's own pre-commit hook, which runs the fast checks |
+| **7. Commit** | Claude commits. The commit is refused on main, or when the check has not passed since the last edit or a review is missing. A branch of docs only needs no review, nor does a commit whose message says why it was skipped. A version bump, where the project has one, is a commit of its own after this | `pre-bash-git.sh` with the step evaluator, then git's own pre-commit hook, which runs the fast checks |
 | 8. Push | Claude pushes the branch and opens the pull request | An `ask` rule or the push guard, then CI, which runs every check |
 | **9. Merge** | You merge. For a pull request, Claude never does | An `ask` rule on `git merge`; at `Autonomy: pr`, the push guard asks about `gh pr merge` |
+
+The numbers are this document's own. [`simple-session`](../../plugin/skills/simple-session/SKILL.md) owns the
+steps and numbers them differently from step 7 on.
 
 **Where it stops for you.** A session stops when the work is too big, at a design conflict, and at the merge.
 What lies between depends on the `Autonomy` line. At `ask`, Claude reports after step 6, and waits for your

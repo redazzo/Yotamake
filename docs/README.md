@@ -54,7 +54,7 @@ Yotamake" section says how it is published and kept in step.
 | Document | Owns |
 |---|---|
 | [reference/glossary.md](./reference/glossary.md) | Domain language: the harness's own words and what each means |
-| [reference/design.md](./reference/design.md) | The design as a whole: the parts and what each hides, the main flows, every state file, what works without the plugin, what the harness relies on in Claude Code, and what is held in two places |
+| [reference/design.md](./reference/design.md) | The design as a whole: the main flow and its variations, the parts and what each hides, every state file, what works without the plugin, what the harness relies on in Claude Code, and what is held in two places |
 | [reference/requirements.md](./reference/requirements.md) | What must stay true of the harness, however it is built: each requirement, the decisions that serve it and what checks it |
 | [reference/hooks.md](./reference/hooks.md) | The hooks and `ask` rules: what each blocks, how the `Stop` and commit gates and the autopilot run rule decide, the push guard, and what gets past them; the run log of agent starts and stops |
 | [evaluate.md](../plugin/reference/evaluate.md) | The evaluator: when it runs, its clone and what it may do, its exit codes, the rounds, and what a result means |
