@@ -120,11 +120,11 @@ Commit and merge into main?</span></div>
     <div class="grid two">
       <div class="card">
         <h3>Edits on the main branch</h3>
-        <p>Edit and Write are refused while the repository is on its main branch.</p>
+        <p>Edit and Write are refused while the repository is on its main branch. The one exception is a small change made <a href="skills.html#without-harness">without the harness</a>, which may be committed there too.</p>
       </div>
       <div class="card">
         <h3>Unchecked or unreviewed code</h3>
-        <p>If code was edited and <code>scripts/check</code> has not passed since, the Stop hook sends Claude back to run it once. A <code>git commit</code> is refused until the check has passed and both review skills have run on the change.</p>
+        <p>If code was edited and <code>scripts/check</code> has not passed since, the Stop hook sends Claude back to run it once. A <code>git commit</code> is refused until the check has passed and both review skills have run on the change. Docs-only, trivial and small changes need the check but no review.</p>
       </div>
       <div class="card">
         <h3>Commits, merges and pushes you did not approve</h3>
@@ -143,7 +143,7 @@ Commit and merge into main?</span></div>
   <div class="wrap">
     <div class="section-head">
       <h2>Set up in three commands</h2>
-      <p>Install the plugin once per machine, then set up each repository. Setup reads your code and proposes the facts, so you review rather than write them.</p>
+      <p>Install the plugin once per machine, then set up each repository. Setup reads your code and proposes the facts, so you review rather than write them. It works with any language, and comes with example checks for TypeScript, Python and Java.</p>
     </div>
     <div class="grid two">
       <div>

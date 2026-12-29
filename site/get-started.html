@@ -45,7 +45,7 @@
 
     <h2 id="requirements">Requirements</h2>
     <ul>
-      <li><a href="https://docs.anthropic.com/en/docs/claude-code">Claude Code</a>.</li>
+      <li><a href="https://code.claude.com/docs/en/overview">Claude Code</a>.</li>
       <li><code>bash</code>, <code>git</code> and Node 18 or later. The hooks and the installer use Node to read JSON.</li>
       <li>Linux or macOS.</li>
     </ul>
@@ -92,18 +92,18 @@ claude plugin install yotamake@yotamake</code></pre></div>
     <p><code>/yotamake:setup</code> does most of this for you. Whatever it cannot work out is left as a <code>FILL IN</code> placeholder in <code>CLAUDE.md</code>. The sections the skills read are:</p>
     <ul>
       <li><strong>Checks</strong>: how <code>scripts/check</code> works, and whether to write tests first.</li>
-      <li><strong>Branching and releases</strong>: the main branch, branch prefixes, merge or pull request, how far one approval reaches (<code>Autonomy</code>: <code>ask</code>, the default, or <code>pr</code>; see <a href="how-it-works.html#stops">stop points</a>), whether Claude runs and answers a pull request review, and with which model and effort, version bumps, which files count as docs, and the largest change one session takes.</li>
-      <li><strong>Architecture</strong>: Style, Modules, Boundaries, Shared code, Patterns and Constraints.</li>
-      <li><strong>Migrations</strong> and <strong>Deploying</strong>: only if the project has them.</li>
+      <li><strong>Branching and releases</strong>: the main branch, branch prefixes, merge or pull request, version bumps, what a new worktree needs, which files count as docs, and the largest change one session takes. Also how far one approval reaches (<code>Autonomy</code>: <code>ask</code>, the default, or <code>pr</code>; see <a href="how-it-works.html#stops">stop points</a>), and whether a pull request review and an <a href="how-it-works.html#one-approval">evaluator</a> run, and with which model and effort.</li>
+      <li><strong>Architecture</strong>: Style, Modules, Boundaries, Shared code, Patterns, Constraints and Domain language.</li>
+      <li><strong>Migrations</strong> and <strong>Deploying</strong>: only if the project has them. When a migration tool such as Alembic or Drizzle makes the file itself, name its command here.</li>
       <li><strong>Conventions</strong>: anything else Claude should follow.</li>
     </ul>
     <p>A skill that finds a section missing says so and uses a stated default, or stops and asks. It never guesses a deploy or migration command.</p>
-    <p>Then open <code>scripts/check</code> and add your project's checks: type-check, lint, tests. Put slow ones behind <code>full</code> so the pre-commit hook stays fast.</p>
+    <p>Then open <code>scripts/check</code> and add your project's checks: type-check, lint, tests. Put slow ones behind <code>full</code> so the pre-commit hook stays fast. The file has commented examples for TypeScript, Python and Java, and so does the CI workflow. Any other stack works the same way.</p>
 
     <h2 id="lite">Lite mode</h2>
     <p>For a small repository that does not want decision records, work records and a backlog:</p>
     <div class="code"><pre><code>./plugin/install.sh /path/to/repo --lite</code></pre></div>
-    <p>Or ask <code>/yotamake:setup</code> for lite mode. You get <code>CLAUDE.md</code>, <code>scripts/check</code>, the pre-commit hook, the hook config and the settings, but nothing under <code>docs/</code>. You can add the docs system later. The <a href="https://github.com/redazzo/Yotamake/blob/main/README.md#install">README</a> says how.</p>
+    <p>Or ask <code>/yotamake:setup</code> for lite mode. You get <code>CLAUDE.md</code>, <code>scripts/check</code>, the pre-commit hook, the CI workflow, the hook config and scripts, and the settings, but nothing under <code>docs/</code>. You can add the docs system later. The <a href="https://github.com/redazzo/Yotamake/blob/main/README.md#install">README</a> says how.</p>
 
     <h2 id="first-session">4. Your first session</h2>
     <p>Ask for a change as usual. There is no need to name a skill. Claude picks <code>simple-session</code> for any edit to code, tests or docs, except a small one it may make <a href="skills.html#without-harness">without the harness</a>, and works through it:</p>
