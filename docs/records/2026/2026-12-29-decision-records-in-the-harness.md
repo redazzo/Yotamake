@@ -56,8 +56,9 @@ rest was assumed on autopilot, and the user has yet to confirm it.
 - **No generated decisions index.** It would add a script and a check to every project.
 - **The stop at a DDR is tested with a one-line change that looks right:** it reuses the shared helper and
   breaks no boundary, so only the record says no.
-- **No new decision record.** These choices are details of DDR-0006, and the texts that own them give the
-  reasons.
+- **One new decision record, after the pull request review.** The first two choices are in
+  [DDR-0010](../../decisions/ddr/0010-existing-adrs-stay-in-place.md), Proposed: a later change could easily
+  undo them. The rest are details of DDR-0006.
 
 ## What is left
 

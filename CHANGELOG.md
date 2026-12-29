@@ -11,8 +11,8 @@ how a release closes it.
 ## 0.54.0 — 2026-12-29
 
 - **Two kinds of decision record in your projects.** Next to an ADR, for the system's structure, there is
-  now a DDR (design decision record), for a choice within it. `write-doc` has one bar for both and a test
-  for the kind. The bar is new: a real choice that someone could undo by mistake. That it is costly to
+  now a DDR (design decision record), for a choice within it. One bar covers both, with a test
+  for the kind, in your project's `docs/decisions/README.md`. The bar is new: a real choice that someone could undo by mistake. That it is costly to
   reverse is only a sign. Claude asks before it writes an ADR; it may write a DDR as Proposed, and the report
   asks for your yes. A new project gets a folder for each. In an existing project the upgrade offers the
   change and leaves your ADRs where they are, with their numbers.

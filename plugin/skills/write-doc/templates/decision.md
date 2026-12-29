@@ -13,14 +13,15 @@ status: current
 
 # <ADR or DDR>-NNNN: <Decision as a short statement>
 
-<!-- Keep the lines that apply. Status is Accepted, Proposed, Superseded or Withdrawn; the
+<!-- Keep the lines that apply. Status is Proposed until the user has said yes to this record, then
+Accepted; later it may be Superseded or Withdrawn. The
 index row in docs/decisions/README.md shows the same word. The Status line may add "live in
 <version> since YYYY-MM-DD" when that differs from the Date. "Amends" is for a new record
 that corrects or adds a detail to an older one; a small change to this record goes in an amendment
 section at the end instead; "Supersede or amend" in docs/decisions/README.md says when a
 change needs a new record instead. Always name a record with its kind, e.g. DDR-0003. -->
 
-- **Status:** Accepted
+- **Status:** Proposed
 - **Date:** YYYY-MM-DD
 - **Work record:** <link>
 - **Supersedes:** <links to records, of either kind>

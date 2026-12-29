@@ -141,7 +141,8 @@ above stops the work, do not write the report or ask its question yet:
    link, and notify the user. If the folder is gone, give the report in the chat only. Parked sessions
    and their questions come first. Ask for one thing: to merge the pull request, and to mark it ready first
    if it is a draft. Proposed decision records and new requirements stay proposed until the user
-   confirms them.
+   confirms them. Take their answer into the branch before the merge: for a record as `write-doc`,
+   "Write it", says; a refused requirement comes out. Commit and push that like any change they ask for.
 
 - **No session finished:** there is no pull request. Report what is parked, and ask only for those
   answers.

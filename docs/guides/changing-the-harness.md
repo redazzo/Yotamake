@@ -23,6 +23,11 @@ When you change a project-owned file, add an entry to `plugin/reference/upgrades
 check it is applied, and how to apply it. Older installs get the change from there.
 `scripts/check` (`upgrades`) fails when the entry is missing.
 
+Do not add a file under `plugin/template/docs/`. A refresh would copy it into older projects, where
+nothing links it and the docs linter then fails. Give `write-doc` a template instead, so that the file
+is made on first use, as for `requirements.md` and `design.md`. `scripts/check` (`install`) holds a frozen
+list of the files.
+
 ## Header lines of harness-owned files
 
 The installer knows a harness-owned file by a header line (`harness_wrote` in `install.sh`).

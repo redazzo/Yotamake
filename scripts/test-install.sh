@@ -2,6 +2,7 @@
 # Installs the harness into scratch repositories and checks the result: a full
 # install, a lite one, the eval fixture, and a refresh. Exit 1 if any step fails.
 set -uo pipefail
+unset CHECK_BASE # the scratch repositories have their own main branch, not the caller's
 plugin="$(cd "$(dirname "$0")/../plugin" && pwd)"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

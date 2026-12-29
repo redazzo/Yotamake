@@ -92,6 +92,10 @@ within that structure.
   come with a harness upgrade the user agrees to. Never move or renumber the records that are there.
 - **Its number** is one above the highest of its kind. Add a row to that kind's index, under "In force"
   where it has one.
+- **The user's yes.** Where the README does not say who is asked, ask before you write any record. One
+  written before the yes is Proposed, in its Status line and its index row. On a yes, set both to
+  Accepted. On a no, withdraw it, and ask what to do with the code that follows it. Then run
+  `scripts/check`.
 - **One that would break a requirement stops:** ask the user first.
 
 **Changing a decision record.** Amend or supersede as "Supersede or amend" in

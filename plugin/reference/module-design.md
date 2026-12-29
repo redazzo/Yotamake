@@ -106,7 +106,8 @@ trivial one never does. Skip this too where an accepted decision or the **Archit
 already gives the answer.
 
 1. **Sketch two designs that really differ:** the parts are split in another place, or each hides
-   something else. The same design with other names is not a second one. A few lines each: the parts,
+   something else. For a choice of policy, such as what happens after a failed payment, they are the
+   two best options. The same design with other names is not a second one. A few lines each: the parts,
    what callers see, and one use.
 2. **Compare them** on what callers must know, what each hides, which likely changes stay in one
    place, and what happens when something fails. A design that breaks a rule of the project is not a way

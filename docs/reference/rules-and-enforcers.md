@@ -85,6 +85,7 @@ header comments of `scripts/consistency.mjs` and `scripts/docs/lint-docs.mjs`, n
 | Every key in `project.conf` matches its `CLAUDE.md` line | Check (`project conf`), here and in the template; its cases are in `scripts/test-consistency.sh`. In other projects, `/yotamake:doctor` when someone runs it |
 | A project-owned template change, a section rename, a pointer to another skill's step: [changing-the-harness.md](../guides/changing-the-harness.md) | Check (`upgrades`, `sections`, `step refs`) |
 | A harness-owned file keeps its header line, and a new one gets one | Check (`install`): the lines are frozen in `test-install.sh` |
+| No new file goes under `plugin/template/docs/`, since a refresh would copy it into older projects | Check (`install`): the list of files is frozen in `test-install.sh` |
 | A branch that changes something a site page sums up updates that page | Nothing. `scripts/check` names the pages to read |
 | The plugin and the marketplace pass `claude plugin validate --strict` | Check (`validate`) |
 | A new or changed rule, or `steps.json` step, updates its row in this table | Nothing |

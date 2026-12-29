@@ -263,7 +263,7 @@ sessions in parallel" for a worktree session, "Autopilot" under autopilot.) Tell
   task ticked off, and whether to delete the spec file once this is merged;
 - for a major choice, the design chosen, and why the other lost;
 - any requirement added, quoted, and any decision record left Proposed, asking for a yes to each
-  (on a yes to a record, set its Status line and index row to Accepted, and run `scripts/check`);
+  (`write-doc`, "Write it", says what to do on a yes and on a no to a record);
 - with `Test-first: yes`, the test you saw fail before the change;
 - for a bug fix, what `debugging`, "Report", asks for;
 - the check results (one line each);
